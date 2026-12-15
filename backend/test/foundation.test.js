@@ -94,7 +94,7 @@ test('CORS rejects another origin without allowing it', async () => {
 
 test('unknown endpoints and future Phase endpoints remain JSON 404', async () => {
   await withApp({}, async (url) => {
-    for (const endpoint of ['/api/missing', '/api/teams']) {
+    for (const endpoint of ['/api/missing', '/api/registrations']) {
       const response = await fetch(url + endpoint);
       assert.equal(response.status, 404);
       assert.deepEqual(await response.json(), { message: 'Không tìm thấy endpoint.' });

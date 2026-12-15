@@ -1,6 +1,15 @@
 # Tiến độ dự án
 
-## Checkpoint hiện tại — Phase 3 chờ nghiệm thu
+## Checkpoint hiện tại — Phase 4 Team & Task: chờ nghiệm thu
+
+- Phạm vi (2026-12-15): người dùng hủy Registration trong lượt này, xác nhận `IMPLEMENTATION_PLAN.md` là kế hoạch chính thức và cho phép toàn bộ Phase 4 Team/Task. Nhánh `feature/teams-tasks`; giữ thay đổi PROGRESS từ task trước. Không commit/push/deploy/chuyển Phase.
+- Đã làm: models/router/controller Team/Task, middleware membership, unique index một đội/người/cuộc thi, transaction serialize thay đổi thành viên/Task; UI danh sách/tạo đội, thành viên, Task CRUD/status/board/progress/overdue. Tái sử dụng Auth/Axios/ProtectedRoute/layout, không thêm dependency. Điểm tích hợp `app.js`/`App.jsx` đã thông báo trước sửa.
+- Chốt Q05/Q07/Q08/Q09 phần Team/Task theo trả lời người dùng: name 1–100, title 1–200, description mặc định rỗng/tối đa 10000, assignee/deadline required, cho quá khứ, status todo, 400/403/404, summary/timestamps, progress làm tròn; ghi tại API_SPEC/DATABASE. Q06–Q08 Registration vẫn mở để Phase 5. Q11/Q12 đóng: dùng số Phase trong kế hoạch chính thức (toàn hệ thống Phase 6).
+- Kiểm tra: 26 regression Auth/Hackathon/Foundation PASS; 1 test validation Task PASS; production build PASS. `npm run test:teams` tại backend: 47 kiểm tra T05/T06 HTTP/Atlas thật PASS và hai race PASS (unique tạo đội, giao Task/xóa thành viên); cleanup giới hạn fixture PASS. Diff whitespace PASS. Script/metadata smoke tạm đã xóa; không credential trong mã nguồn, không đổi .env/lockfile.
+- Browser smoke Edge native PASS: guest /teams → login; đăng nhập → đội/detail; hiển thị overdue; chuyển Task done; reload giữ done/progress 100%; mở /teams/:id/board. Chưa kiểm tra UI chi tiết/mobile hoặc toàn bộ CRUD qua browser; người dùng nghiệm thu UI. Connector browser không khả dụng, dùng skill computer-use; fixture test riêng, đã dọn cả lần xung đột cổng :5000, không chạm server có sẵn. Server smoke :5004/:5176 đã dừng.
+- Tiếp theo: nghiệm thu /teams bằng Leader/Member/người ngoài; tạo đội, thêm tài khoản có sẵn, giao/sửa Task, Member chỉ đổi status việc mình, giao lại trước xóa thành viên; reload kiểm tra lưu DB. Chưa chuyển Phase 5; không còn blocker contract Phase 4, yêu cầu môi trường Atlas/replica set hỗ trợ transaction.
+
+### Checkpoint trước — Phase 3 chờ nghiệm thu
 
 - Workflow Lean (2026-12-15): chỉ cập nhật `AGENTS.md` và checkpoint này; đọc chọn lọc/tái sử dụng/MVP, test theo ảnh hưởng, giữ nghiệp vụ/bảo mật/phân quyền/DB Integration, browser smoke và luồng quan trọng, tài liệu/phản hồi ngắn. Đã rà soát nội dung và whitespace; không chạy lại test ứng dụng vì không đổi mã nguồn, không triển khai Phase mới.
 - Q11 — Mốc kiểm thử toàn hệ thống: người dùng yêu cầu tập trung tại Phase 9, nhưng `IMPLEMENTATION_PLAN.md` hiện chỉ có Phase 0–7 (tích hợp/E2E ở Phase 6). Chưa có ánh xạ Phase 9; giữ các gate bắt buộc hiện tại, chỉ làm rõ ánh xạ khi cập nhật kế hoạch được yêu cầu. Không chặn cập nhật workflow này.
@@ -37,7 +46,7 @@ Cập nhật: 2026-12-15 (Asia/Saigon). Baseline: PDF v1.0, 13 trang. Người d
 | 1 Nền tảng local | Hoàn thành - người dùng đã nghiệm thu | Atlas/health/UI thật, npm ci/build/15 test và test:atlas đạt; không tự chuyển Phase 2 |
 | 2 Auth | Hoàn thành - người dùng đã nghiệm thu | 22 local tests, 25 Atlas integration checks và browser E2E đạt; không chuyển Phase 3 |
 | 3 Hackathon | Hoàn tất kỹ thuật - chờ người dùng nghiệm thu | 26 local tests, 53 HTTP/Atlas checks, 25 Auth regression checks, browser/build PASS; xem báo cáo Phase 3 |
-| 4 Team/Task | Chưa bắt đầu | Không triển khai sớm |
+| 4 Team/Task | Đã triển khai, chờ nghiệm thu | T05/T06: 47 HTTP/Atlas + 2 race PASS; 27 local/regression tests, build và browser smoke PASS; xem checkpoint đầu file |
 | 5 Registration/Dashboard | Chưa bắt đầu | Không triển khai sớm |
 | 6 Tích hợp/deploy/bàn giao | Chưa bắt đầu | Cần yêu cầu deploy rõ ràng |
 | 7 Mở rộng tùy chọn | Chưa chọn | Tối đa một sau T01-T08 |
@@ -56,7 +65,7 @@ Kiểm tra cuối sau cleanup: 22/22 local tests và 25 integration checks + cle
 - Blocker: Atlas ping PASS nhưng tạo index User trên database test bị từ chối (MongoServerError 8000). Đã yêu cầu readWrite riêng hackathonhub_auth_test; test chỉ cleanup các ID tự tạo, không drop DB hoặc xóa dữ liệu có sẵn. Chưa báo PASS integration Auth.
 - Đã tách scripts/check-auth.js khỏi auto-discovery node --test; npm run test:auth gọi rõ ràng. Không commit/push hoặc Phase 3.
 - Checkpoint kiểm thử: 22/22 local tests PASS; Atlas health integration PASS; frontend build sau sửa race PASS; secret scan/diff check PASS. JWT_SECRET trống đã được sinh cục bộ, không in hoặc ghi Git, URI giữ nguyên. Đã sửa race response cũ sau logout/đổi phiên. Chi tiết tiếp tục trong PHASE_2_TEST_REPORT.md; browser/integration ghi DB test vẫn chưa nghiệm thu. Đang chờ người dùng cấp quyền readWrite riêng hackathonhub_auth_test để tiếp tục.
-Các đoạn checkpoint Phase 2 ở trên là lịch sử; trạng thái hiện tại theo bảng Phase và checkpoint đầu file. Phase 4-7 chưa được phép bắt đầu.
+Các đoạn checkpoint Phase 2 ở trên là lịch sử; trạng thái hiện tại theo bảng Phase và checkpoint đầu file. Phase 5-7 chưa được phép bắt đầu.
 
 ## Kết quả Phase 1 đến điểm dừng cấu hình Atlas
 

@@ -1,6 +1,6 @@
 # Hợp đồng API
 
-Nguồn: PDF trang 4, 6-10. Health, bốn endpoint Auth và sáu endpoint Hackathon đã triển khai/kiểm thử với Atlas thật; Team/Task/Registration/Dashboard chưa triển khai. Tất cả đường dẫn trong bảng có prefix `/api`. Không tự điền chi tiết chưa chốt; xem Q05-Q08, Q10 tại [PROGRESS](PROGRESS.md).
+Nguồn: PDF trang 4, 6-10. Health, Auth, Hackathon và Team/Task đã triển khai/kiểm thử với Atlas thật; Registration/Dashboard chưa triển khai. Tất cả đường dẫn trong bảng có prefix `/api`. Không tự điền chi tiết chưa chốt; xem Q05-Q08, Q10 tại [PROGRESS](PROGRESS.md).
 
 ## Quy ước chung
 
@@ -52,6 +52,8 @@ Ví dụ response list theo hợp đồng phân trang chi tiết trang 7 (trang 
 
 ## Team - TV3 (trang 8)
 
+Chốt Phase 4 ngày 2026-12-15: name trim 1–100; body/query lạ 400. ID sai 400; không tồn tại/không thuộc đội 404 (Admin cũng vậy); Member thiếu quyền thao tác 403. GET list trả mảng, sort createdAt giảm rồi _id giảm. Team record giữ `_id,name,hackathonId,leaderId,memberIds,createdAt,updatedAt`, thêm `hackathon` summary `{_id,title,archived,registrationDeadline,startDate,registrationUrl}` và `members` `{_id,name,email}`; không `__v`. Không thêm endpoint detail Hackathon archived; summary đủ cho Team. Q06–Q08 của Registration giữ đến Phase 5.
+
 | Method | Path | Quyền | Body | Thành công: data |
 | --- | --- | --- | --- | --- |
 | POST | /teams | Login | {name,hackathonId} | 201 team; leaderId=req.user, memberIds=[Leader] |
@@ -64,6 +66,8 @@ Kiểm tra Hackathon còn hiển thị khi tạo. Một đội/người/cuộc t
 
 ## Task - TV3 (trang 9)
 
+Chốt Phase 4: title trim 1–200; description tùy chọn mặc định rỗng, tối đa 10000; assigneeId/dueDate bắt buộc, dueDate ISO 8601 có timezone và ngày tồn tại, cho phép quá khứ; status mặc định todo. PATCH không rỗng, whitelist đúng trường bảng; không nhận teamId. GET mảng sort createdAt tăng rồi _id tăng. Record giữ ID gốc, timestamps, không __v. DELETE tài nguyên không còn 404. Progress làm tròn số nguyên ở UI, 0% khi rỗng; overdue khi chưa done và dueDate < now.
+
 | Method | Path | Quyền | Body | Thành công: data |
 | --- | --- | --- | --- | --- |
 | GET | /teams/:id/tasks | Member/Leader | Không | 200 danh sách Task đội |
@@ -72,7 +76,7 @@ Kiểm tra Hackathon còn hiển thị khi tạo. Một đội/người/cuộc t
 | PATCH | /teams/:id/tasks/:taskId/status | Leader hoặc người được giao | {status} | 200 task |
 | DELETE | /teams/:id/tasks/:taskId | Leader | Không | 200 null |
 
-teamId từ URL; mọi thao tác taskId tìm theo cả `_id` và `teamId`. assigneeId phải thuộc đội, status todo/in_progress/done. Endpoint status chỉ nhận status; Member không đổi title/assignee. Deadline hợp lệ, required/default còn thiếu xem Q05. Không thêm endpoint Task toàn cục.
+teamId từ URL; mọi thao tác taskId tìm theo cả `_id` và `teamId`. assigneeId phải thuộc đội, status todo/in_progress/done. Endpoint status chỉ nhận status; Member không đổi title/assignee. Deadline và required/default theo quyết định Phase 4 ở trên. Không thêm endpoint Task toàn cục.
 
 ## Registration và Dashboard - TV4 (trang 10)
 

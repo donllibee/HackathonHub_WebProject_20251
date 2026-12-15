@@ -46,6 +46,8 @@ Unique compound index `(userId, hackathonId)`. Lưu trùng 409; chỉ chủ sở
 
 ## teams - TV3
 
+Chốt Phase 4 (2026-12-15): name trim 1–100, timestamps; unique multikey index `(hackathonId,memberIds)` bảo đảm một đội/người/cuộc thi, duplicate 409. Thay đổi thành viên và Task dùng transaction có ghi tăng version bản ghi Team để serialize theo đội, retry conflict và kiểm tra lại membership/assignee. Cần replica set/Atlas hỗ trợ transaction; không có bypass DB. Không xóa thành viên còn Task kể cả done.
+
 | Trường | Kiểu / ràng buộc |
 | --- | --- |
 | name | String; ngưỡng validate chưa chốt |
@@ -56,6 +58,8 @@ Unique compound index `(userId, hackathonId)`. Lưu trùng 409; chỉ chủ sở
 Tối đa một đội/người/cuộc thi, kiểm tra backend. Thêm qua email chính xác của tài khoản đã có: không tồn tại 404, đã có trong đội/đội khác cùng cuộc thi 409. Không xóa Leader/đội. Có Task đang gán (kể cả done) thì không xóa thành viên, trả 409 và yêu cầu giao lại.
 
 ## tasks - TV3
+
+Chốt Phase 4: title trim 1–200; description mặc định rỗng/tối đa 10000; assigneeId/dueDate required, deadline hợp lệ có timezone, cho phép quá khứ; status mặc định todo, timestamps. Index teamId; không trả __v. Quyết định này thay ghi chú chưa chốt trong bảng bên dưới; không chốt thay các Q của Registration/Dashboard.
 
 | Trường | Kiểu / ràng buộc |
 | --- | --- |

@@ -1,1 +1,11 @@
-// TV3: TODO Phase 4 - Task schema; resolve required/default fields before implementation.
+const mongoose = require('mongoose');
+const schema = new mongoose.Schema({
+  teamId: { type: mongoose.Schema.Types.ObjectId, ref: 'Team', required: true, index: true },
+  title: { type: String, trim: true, required: true, maxlength: 200 },
+  description: { type: String, default: '', maxlength: 10000 },
+  assigneeId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  dueDate: { type: Date, required: true },
+  status: { type: String, enum: ['todo', 'in_progress', 'done'], default: 'todo' },
+}, { timestamps: true });
+schema.set('toJSON', { transform(doc, ret) { delete ret.__v; } });
+module.exports = mongoose.model('Task', schema);

@@ -1,5 +1,7 @@
 # Kiến trúc hệ thống
 
+Phase 4: `/api/teams` mount router Team riêng và router Task lồng theo teamId; dùng lại Auth, teamAccess không có Admin bypass. Frontend `/teams`, `/teams/:id`, `/teams/:id/board` dùng Axios/Auth/ProtectedRoute hiện có. Unique multikey index và transaction ghi Team bảo vệ race membership/Task; cần Atlas/replica set hỗ trợ transaction. Test thực: `backend/npm run test:teams`, DB riêng `hackathonhub_auth_test`, cleanup theo ID fixture. Registration/Dashboard giữ Phase 5.
+
 Phase 3: router Hackathon riêng mount tại `/api`, dùng lại authenticate/requireAdmin; model/validation/controller hỗ trợ public list/detail và Admin CRUD mềm. Frontend `/`, `/hackathons/:id`, `/admin/hackathons` đã có màn hình thật, dùng Axios/Auth/layout hiện có; các module Phase 4/5 giữ placeholder. Seed demo và integration test ở backend/scripts. Các mô tả Foundation chưa có nghiệp vụ bên dưới là lịch sử; xem [PHASE_3_TEST_REPORT](PHASE_3_TEST_REPORT.md).
 
 Phase 2 đã có Auth backend/frontend: User/index, bcrypt 12 rounds, JWT HS256 2h (secret ≥32 byte), middleware tải user hiện tại từ DB và requireAdmin; seed Admin CLI không ghi đè email tồn tại. Axios Bearer/sessionStorage/AuthProvider/route guards/401/logout đã tích hợp; response cũ không khôi phục session sau logout. JWT không bị thu hồi bởi logout client. Auth guards không thay kiểm tra quyền backend và không cấp quyền đội cho Admin. Các phần ghi chưa Auth bên dưới mô tả mốc Phase 1 trong lịch sử, không phải trạng thái hiện tại.
