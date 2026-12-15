@@ -1,6 +1,6 @@
 # Hợp đồng API
 
-Nguồn: PDF trang 4, 6-10. Health và bốn endpoint Auth đã triển khai/kiểm thử với Atlas thật; Hackathon/Team/Task/Registration/Dashboard vẫn là hợp đồng thiết kế chưa triển khai. Tất cả đường dẫn trong bảng có prefix `/api`. Không tự điền chi tiết PDF chưa chốt; xem Q05-Q08, Q10 tại [PROGRESS](PROGRESS.md).
+Nguồn: PDF trang 4, 6-10. Health, bốn endpoint Auth và sáu endpoint Hackathon đã triển khai/kiểm thử với Atlas thật; Team/Task/Registration/Dashboard chưa triển khai. Tất cả đường dẫn trong bảng có prefix `/api`. Không tự điền chi tiết chưa chốt; xem Q05-Q08, Q10 tại [PROGRESS](PROGRESS.md).
 
 ## Quy ước chung
 
@@ -27,16 +27,20 @@ Email lowercase, trùng 409. Password tối thiểu 8 ký tự, tối đa 72 byt
 
 ## Hackathon - TV1 (trang 7)
 
+Quyết định Phase 3 do người dùng xác nhận (2026-12-15), thay thế các ghi chú chưa chốt của mục Hackathon bên dưới: page mặc định 1; limit mặc định 12, tối đa 50; số nguyên dương, vượt giới hạn/sai định dạng trả 400. openOnly chỉ nhận `true`/`false`, true lọc registrationDeadline >= now. Sort startDate tăng dần rồi _id tăng dần. Admin list dùng cùng query và `{items,total,page,limit}`, gồm active/archived. Query lạ hoặc lặp trả 400; topic khớp chính xác, q tìm chuỗi literal không phân biệt hoa thường. ID sai định dạng 400, không tồn tại 404; DELETE lặp lại 200; PATCH archived 404, không có restore endpoint.
+
+POST yêu cầu title/organizer/topic/location/description/format/registrationDeadline/startDate/registrationUrl. Giới hạn title/organizer/location 200, topic 100, description 10000, URL 2048 ký tự sau trim. endDate/sourceUrl tùy chọn và nhận null để xóa. PATCH chỉ nhận các trường POST trên cùng endDate/sourceUrl, phải có ít nhất một trường; không nhận archived hoặc field lạ. Ngày là ISO 8601 có timezone, phải hợp lệ và thỏa registrationDeadline <= startDate <= endDate (nếu có), kể cả khi PATCH một phần. URL chỉ HTTP/HTTPS. Response là record Hackathon gồm _id, các trường model, archived, createdAt, updatedAt; không populate thêm. Các quyết định này chỉ đóng phần Hackathon của Q05/Q07/Q08; Q06 và các module khác giữ nguyên.
+
 | Method | Path | Quyền | Input | Thành công: data |
 | --- | --- | --- | --- | --- |
 | GET | /hackathons | Public | Query q,topic,format,openOnly,page,limit | 200 {items,total,page,limit} |
 | GET | /hackathons/:id | Public | id | 200 record; không tồn tại/archived 404 |
-| GET | /admin/hackathons | Admin | Query chưa nêu | 200 danh sách active và archived; shape chưa chốt |
+| GET | /admin/hackathons | Admin | Cùng query public | 200 {items,total,page,limit}, active và archived |
 | POST | /hackathons | Admin | Trường Hackathon được phép | 201 record |
 | PATCH | /hackathons/:id | Admin | Trường được phép sửa | 200 record |
 | DELETE | /hackathons/:id | Admin | id | 200 null; archived=true |
 
-q tìm theo tên, escape regex; topic/format lọc; openOnly là hạn đăng ký còn hiệu lực. List công khai ẩn archived. page mặc định chưa ghi; limit mặc định 12, tối đa 50. Sort, cú pháp boolean, xử lý page/limit không hợp lệ và mốc deadline bằng now chưa chốt. Trường Hackathon ở DATABASE; PATCH phải validate cả quan hệ ngày sau cập nhật, không nhận trường tùy ý. Không suy ra endpoint phục hồi archived hoặc chi tiết admin khi PDF chưa có.
+q tìm theo tên, escape regex; topic/format lọc; openOnly là hạn đăng ký còn hiệu lực. List công khai ẩn archived. Quy tắc phân trang/boolean/sort đã chốt ở đầu mục. Trường Hackathon ở DATABASE; PATCH validate cả quan hệ ngày sau cập nhật, không nhận trường tùy ý. Không có endpoint phục hồi archived hoặc chi tiết admin riêng; màn hình Admin sửa từ record trong admin list.
 
 Ví dụ response list theo hợp đồng phân trang chi tiết trang 7 (trang 4 chỉ minh họa envelope):
 
@@ -44,7 +48,7 @@ Ví dụ response list theo hợp đồng phân trang chi tiết trang 7 (trang 
 {"data":{"items":[],"total":0,"page":1,"limit":12}}
 ```
 
-`page:1` trong ví dụ không phải quyết định default. Phần minh họa `{data:[...]}` ở trang 4 không thay shape phân trang cụ thể.
+`page:1` đã được xác nhận là default trong Phase 3; trước đó chỉ là ví dụ PDF. Phần minh họa `{data:[...]}` ở trang 4 không thay shape phân trang cụ thể.
 
 ## Team - TV3 (trang 8)
 

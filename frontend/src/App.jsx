@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout.jsx';
-import Foundation from './pages/Foundation.jsx';
+import Hackathons from './pages/Hackathons.jsx';
+import HackathonDetail from './pages/HackathonDetail.jsx';
+import AdminHackathons from './pages/AdminHackathons.jsx';
 import Placeholder from './pages/Placeholder.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
@@ -11,12 +13,12 @@ export default function App() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        <Route index element={<Foundation />} />
-        <Route path="hackathons/:id" element={<Placeholder title="Chi tiết Hackathon" />} />
+        <Route index element={<Hackathons />} />
+        <Route path="hackathons/:id" element={<HackathonDetail />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
         <Route element={<ProtectedRoute role="admin" />}>
-          <Route path="admin/hackathons" element={<Placeholder title="Quản lý Hackathon" />} />
+          <Route path="admin/hackathons" element={<AdminHackathons />} />
         </Route>
         <Route element={<ProtectedRoute />}>
         <Route path="profile" element={<Profile />} />

@@ -23,6 +23,8 @@ Tiến độ thực tế: Phase 1 đã hoàn tất triển khai và kiểm thử
 
 ## Gate MVP giữ nguyên PDF trang 12
 
+Phase 3 đã triển khai và kiểm tra T01/T02 trên `feature/hackathons`: 26 local tests, 53 HTTP/Atlas checks, hồi quy 25 Auth checks, browser public/Admin/mobile/loading/empty/error và production build đạt. Đang chờ người dùng nghiệm thu; bằng chứng và cách kiểm tra tại [PHASE_3_TEST_REPORT](PHASE_3_TEST_REPORT.md). Không chuyển Phase 4, commit/push/deploy khi chưa có yêu cầu.
+
 Phase 2 đã hoàn tất và được người dùng nghiệm thu trên feature/auth; 22 local tests, 25 integration checks và browser E2E/build đạt. Chi tiết và giới hạn kiểm thử tại [PHASE_2_TEST_REPORT](PHASE_2_TEST_REPORT.md). Không triển khai Phase 3 khi chưa có yêu cầu mới.
 
 | ID | Kịch bản | Kết quả |
@@ -36,6 +38,6 @@ Phase 2 đã hoàn tất và được người dùng nghiệm thu trên feature/
 | T07 | Dashboard | Count/deadline đúng, dữ liệu giữ sau reload |
 | T08 | Deployment | Online FE/BE/DB, refresh route, không lỗi console nghiêm trọng |
 
-Mọi T01-T08 hiện **chưa chạy**, không áp dụng để tuyên bố ứng dụng đạt ở Phase 0. Mỗi test Phase sau phải lưu bước thực hiện, dữ liệu/role, expected/actual và kết quả. Chốt deadline/rubric giảng viên trước khi gắn lịch; đối chiếu kế hoạch 4 tuần ở TEAM_ASSIGNMENT.
+Phase 0 chỉ kiểm tra tài liệu; T01/T02 đã chạy ở Phase 3 theo báo cáo trên, Auth có bằng chứng Phase 2. Các gate module chưa triển khai và deployment chưa đạt; không tuyên bố toàn bộ T01-T08 hoàn thành. Mỗi test Phase phải lưu bước thực hiện, dữ liệu/role, expected/actual và kết quả. Chốt deadline/rubric giảng viên trước khi gắn lịch; đối chiếu kế hoạch 4 tuần ở TEAM_ASSIGNMENT.
 
 Definition of Done PR nghiệp vụ: chạy thật API/DB, UI loading/error/empty, validate/quyền backend, test ca đúng/sai, không secret, review khác người và mô tả cách test. Phase 0 nghiệm thu bằng tài liệu/skeleton, không giả lập tiêu chí chạy ứng dụng.

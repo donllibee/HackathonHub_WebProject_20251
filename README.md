@@ -5,7 +5,11 @@ A web platform for discovering hackathons, tracking registrations, managing team
 
 ## Trạng thái
 
-**Phase 2 đã được người dùng nghiệm thu thành công trên feature/auth.** 22 local tests, 25 Atlas integration checks và browser E2E đạt. Xem [báo cáo Phase 2](docs/PHASE_2_TEST_REPORT.md). Không triển khai Phase 3.
+**Phase 3 đã triển khai và kiểm thử kỹ thuật trên feature/hackathons, chờ người dùng nghiệm thu.** Có danh sách/tìm kiếm/lọc/phân trang, chi tiết và Admin thêm/sửa/lưu trữ. 26 local tests, 53 HTTP/Atlas checks, 25 Auth regression checks, browser và build đạt. Xem [báo cáo Phase 3](docs/PHASE_3_TEST_REPORT.md). Không tự chuyển Phase 4 hoặc commit/push/deploy. Phase 2 đã được người dùng nghiệm thu; [báo cáo Phase 2](docs/PHASE_2_TEST_REPORT.md).
+
+Hackathon: `/` (Public), `/hackathons/:id` (Public), `/admin/hackathons` (Admin). Backend có sáu endpoint theo [API_SPEC](docs/API_SPEC.md). Chạy từ backend: `npm.cmd run seed:hackathons` tạo tối đa 10 cuộc thi minh họa (có hết hạn) trong DB cấu hình cục bộ; chạy lại bỏ qua sourceUrl đã có, không ghi đè/khôi phục record. URL example.org chỉ minh họa, không phải sự kiện thật. Không seed tài khoản/mật khẩu demo vào Git.
+
+Kiểm tra Phase 3: `npm.cmd test` và `npm.cmd run test:hackathons` ở backend, `npm.cmd run build` ở frontend. Integration dùng database riêng `hackathonhub_auth_test` đã dùng Phase 2, cần readWrite; script tạo fixtures riêng và chỉ cleanup ID tự tạo, không drop DB. Hướng dẫn nghiệm thu UI và giới hạn ở báo cáo Phase 3. Các đoạn Foundation bên dưới mô tả lịch sử Phase 1; Auth/Hackathon hiện đã có, Team/Task/Registration/Dashboard vẫn placeholder.
 
 Auth: `/register`, `/login`, `/profile`; đăng ký tạo User, đăng nhập lưu token trong sessionStorage của tab, reload khôi phục qua `/api/auth/me`; logout xóa token. JWT HS256 hết hạn sau 2 giờ; logout không thu hồi token đã cấp. Backend luôn quyết định quyền bằng role hiện tại trong DB, Admin không mặc nhiên có quyền đội.
 

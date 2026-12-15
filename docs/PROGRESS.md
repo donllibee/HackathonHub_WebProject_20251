@@ -1,5 +1,20 @@
 # Tiến độ dự án
 
+## Checkpoint hiện tại — Phase 3 chờ nghiệm thu
+
+- Workflow Lean (2026-12-15): chỉ cập nhật `AGENTS.md` và checkpoint này; đọc chọn lọc/tái sử dụng/MVP, test theo ảnh hưởng, giữ nghiệp vụ/bảo mật/phân quyền/DB Integration, browser smoke và luồng quan trọng, tài liệu/phản hồi ngắn. Đã rà soát nội dung và whitespace; không chạy lại test ứng dụng vì không đổi mã nguồn, không triển khai Phase mới.
+- Q11 — Mốc kiểm thử toàn hệ thống: người dùng yêu cầu tập trung tại Phase 9, nhưng `IMPLEMENTATION_PLAN.md` hiện chỉ có Phase 0–7 (tích hợp/E2E ở Phase 6). Chưa có ánh xạ Phase 9; giữ các gate bắt buộc hiện tại, chỉ làm rõ ánh xạ khi cập nhật kế hoạch được yêu cầu. Không chặn cập nhật workflow này.
+- Cập nhật: 2026-12-15 (Asia/Saigon). Người dùng cho phép toàn bộ Phase 3; nhánh `feature/hackathons`, giữ thay đổi AGENTS/PROGRESS từ task trước. Không commit/push/deploy hoặc chuyển Phase.
+- Đã làm: sáu API Hackathon/model/validation, UI public list/detail/Admin CRUD mềm, seed 10 cuộc thi minh họa và script HTTP/Atlas. Tái sử dụng Auth/RBAC/Axios/layout. Không triển khai nút Lưu (Phase 5).
+- Quyết định: người dùng đã xác nhận bộ quy tắc Q05/Q07 Hackathon trong chat; ghi tại [API_SPEC](API_SPEC.md) và [DATABASE](DATABASE.md). Phần liên quan module khác của các Q vẫn mở; không thêm endpoint archived detail/restore (Q06).
+- Kiểm tra: 26/26 local tests, 53 HTTP/Atlas Hackathon checks, 25 Auth regression checks và production build PASS. Browser public/Admin CRUD, guest redirect/User 403, reload, mobile 400px, loading 3G/empty/Offline/retry PASS; chi tiết và giới hạn tại [PHASE_3_TEST_REPORT](PHASE_3_TEST_REPORT.md).
+- Dữ liệu: đã seed 10 cuộc thi minh họa vào DB ứng dụng, không ghi đè dữ liệu sẵn có. Fixtures integration/browser trong DB test đã cleanup theo ID (0 còn lại), server test :5003/:5175 đã dừng. Không đổi .env/dependencies/lockfiles.
+- Blocker: không còn blocker Phase 3. Browser connector lỗi đã xử lý bằng Edge native/InPrivate; profile thường có lỗi extension, không dùng để kết luận lỗi ứng dụng.
+- Kiểm tra cuối: diff whitespace, UTF-8/literal nhạy cảm ở 29 file thay đổi/mới và 28 link tài liệu nội bộ PASS; đã xóa script/metadata browser tạm có credential test, không ghi credential vào Git.
+- Tiếp theo: người dùng nghiệm thu theo báo cáo; không chuyển Phase 4, commit/push/deploy khi chưa có yêu cầu mới.
+
+Quy ước checkpoint: cập nhật mục hiện tại sau mốc công việc/trước khi dừng, chỉ ghi trạng thái, file liên quan, kiểm tra thực tế/giới hạn, blocker và bước tiếp theo; dẫn báo cáo thay vì lặp chi tiết. Khi tiếp tục, đọc mục này và phần kế hoạch liên quan, kiểm tra Git thực tế; chỉ đọc lịch sử bên dưới khi cần đối chiếu. Quyền thực hiện luôn theo yêu cầu hiện hành của người dùng.
+
 ## Kiểm tra môi trường phát triển bổ sung (lịch sử trước Phase 1)
 
 Kiểm tra ngày 2026-12-15 theo yêu cầu riêng của người dùng; không bắt đầu Phase 1.
@@ -21,6 +36,11 @@ Cập nhật: 2026-12-15 (Asia/Saigon). Baseline: PDF v1.0, 13 trang. Người d
 | 0 Project Initialization | Hoàn thành | Đọc nguồn, chuẩn hóa 9 Markdown, tạo skeleton/env/gitignore, kiểm tra tĩnh |
 | 1 Nền tảng local | Hoàn thành - người dùng đã nghiệm thu | Atlas/health/UI thật, npm ci/build/15 test và test:atlas đạt; không tự chuyển Phase 2 |
 | 2 Auth | Hoàn thành - người dùng đã nghiệm thu | 22 local tests, 25 Atlas integration checks và browser E2E đạt; không chuyển Phase 3 |
+| 3 Hackathon | Hoàn tất kỹ thuật - chờ người dùng nghiệm thu | 26 local tests, 53 HTTP/Atlas checks, 25 Auth regression checks, browser/build PASS; xem báo cáo Phase 3 |
+| 4 Team/Task | Chưa bắt đầu | Không triển khai sớm |
+| 5 Registration/Dashboard | Chưa bắt đầu | Không triển khai sớm |
+| 6 Tích hợp/deploy/bàn giao | Chưa bắt đầu | Cần yêu cầu deploy rõ ràng |
+| 7 Mở rộng tùy chọn | Chưa chọn | Tối đa một sau T01-T08 |
 
 ## Checkpoint Phase 2
 
@@ -36,13 +56,7 @@ Kiểm tra cuối sau cleanup: 22/22 local tests và 25 integration checks + cle
 - Blocker: Atlas ping PASS nhưng tạo index User trên database test bị từ chối (MongoServerError 8000). Đã yêu cầu readWrite riêng hackathonhub_auth_test; test chỉ cleanup các ID tự tạo, không drop DB hoặc xóa dữ liệu có sẵn. Chưa báo PASS integration Auth.
 - Đã tách scripts/check-auth.js khỏi auto-discovery node --test; npm run test:auth gọi rõ ràng. Không commit/push hoặc Phase 3.
 - Checkpoint kiểm thử: 22/22 local tests PASS; Atlas health integration PASS; frontend build sau sửa race PASS; secret scan/diff check PASS. JWT_SECRET trống đã được sinh cục bộ, không in hoặc ghi Git, URI giữ nguyên. Đã sửa race response cũ sau logout/đổi phiên. Chi tiết tiếp tục trong PHASE_2_TEST_REPORT.md; browser/integration ghi DB test vẫn chưa nghiệm thu. Đang chờ người dùng cấp quyền readWrite riêng hackathonhub_auth_test để tiếp tục.
-| 3 Hackathon | Chưa bắt đầu | Không triển khai sớm |
-| 4 Team/Task | Chưa bắt đầu | Không triển khai sớm |
-| 5 Registration/Dashboard | Chưa bắt đầu | Không triển khai sớm |
-| 6 Tích hợp/deploy/bàn giao | Chưa bắt đầu | Cần yêu cầu deploy rõ ràng |
-| 7 Mở rộng tùy chọn | Chưa chọn | Tối đa một sau T01-T08 |
-
-Người dùng đã xác nhận Phase 1 và cho phép Phase 2. Phase 2 hoàn tất kỹ thuật, chờ nghiệm thu; Phase 3-7 chưa được phép bắt đầu.
+Các đoạn checkpoint Phase 2 ở trên là lịch sử; trạng thái hiện tại theo bảng Phase và checkpoint đầu file. Phase 4-7 chưa được phép bắt đầu.
 
 ## Kết quả Phase 1 đến điểm dừng cấu hình Atlas
 
@@ -85,10 +99,11 @@ Người dùng đã nghiệm thu Phase 1 và cho phép commit với message `fea
 | D09 | Người dùng chốt bộ phiên bản Phase 1, cho phép cài và chọn MongoDB Atlas | Đã xác nhận; phiên bản thực tế ở README/lockfiles |
 | D10 | Health 503 khi DB disconnected, JSON limit 100kb/413; lỗi startup generic không log URI | Quyết định hạ tầng Phase 1, không đổi endpoint nghiệp vụ |
 | D11 | test:atlas là integration check gọi tường minh, chỉ ping và kiểm tra health 200/503 với connection riêng; npm test không cần Atlas | Đã thực thi đạt, không ghi dữ liệu |
+| D12 | Q05/Q07 Hackathon đã được người dùng chốt: required/limits/optional null, whitelist PATCH, pagination/query/sort, ID 400, archive idempotent/PATCH archived 404; admin list cùng shape public, record đầy đủ | Chat Phase 3 ngày 2026-12-15; chi tiết API_SPEC/DATABASE. Các phần của Q thuộc module khác vẫn mở |
 
 ## Vấn đề cần thống nhất
 
-Các mục chưa ghi đã chốt vẫn mở. Chốt trước phần triển khai phụ thuộc và cập nhật đồng bộ tài liệu.
+Các mục chưa ghi đã chốt vẫn mở. Phần Hackathon của Q05/Q07 và record/admin list shape đã đóng theo D12; Auth theo checkpoint Phase 2. Các dòng Q dưới đây tiếp tục áp dụng cho phần còn lại, không yêu cầu chốt lại quyết định đã xác nhận. Chốt trước phần triển khai phụ thuộc và cập nhật đồng bộ tài liệu.
 
 | ID | Nội dung chưa rõ / thiếu | Người phối hợp / trước khi |
 | --- | --- | --- |
