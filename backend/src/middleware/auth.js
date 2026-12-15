@@ -1,1 +1,24 @@
-// TV2: TODO Phase 2 - token verification, current user and requireAdmin.
+const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
+const User = require('../models/User');
+const { secret } = require('../utils/auth');
+async function authenticate(req, res, next) {
+  const match = /^Bearer (\S+)$/.exec(req.get('Authorization') || '');
+  if (!match) return res.status(401).json({ message: 'Vui lòng đăng nhập.' });
+  let payload;
+  try { payload = jwt.verify(match[1], secret(), { algorithms: ['HS256'] }); }
+  catch { return res.status(401).json({ message: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.' }); }
+  if (!payload || !mongoose.isObjectIdOrHexString(payload.userId)) return res.status(401).json({ message: 'Token không hợp lệ.' });
+  try {
+    const user = await User.findById(payload.userId);
+    if (!user) return res.status(401).json({ message: 'Vui lòng đăng nhập lại.' });
+    req.user = user;
+    next();
+  } catch (error) { next(error); }
+}
+function requireAdmin(req, res, next) {
+  if (!req.user) return res.status(401).json({ message: 'Vui lòng đăng nhập.' });
+  if (req.user.role !== 'admin') return res.status(403).json({ message: 'Bạn không có quyền thực hiện thao tác này.' });
+  next();
+}
+module.exports = { authenticate, requireAdmin };

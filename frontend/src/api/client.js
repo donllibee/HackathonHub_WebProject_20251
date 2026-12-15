@@ -5,5 +5,17 @@ const client = axios.create({
   timeout: 10000,
 });
 
-// TODO Phase 2: add token handling only when Authentication is implemented.
+client.interceptors.request.use(config => {
+  const token = sessionStorage.getItem('authToken');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  config.authTokenAtRequest = token;
+  return config;
+});
+client.interceptors.response.use(response => response, error => {
+  if (error.response?.status === 401 && sessionStorage.getItem('authToken') === error.config?.authTokenAtRequest && !/\/auth\/(login|register)$/.test(error.config?.url || '')) {
+    sessionStorage.removeItem('authToken');
+    window.dispatchEvent(new Event('auth:expired'));
+  }
+  return Promise.reject(error);
+});
 export default client;

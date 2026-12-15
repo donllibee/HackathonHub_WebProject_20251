@@ -1,6 +1,6 @@
 # Hợp đồng API
 
-Nguồn: PDF trang 4, 6-10. Phase 1 chỉ triển khai GET /api/health, đã kiểm thử với Atlas thật; các endpoint nghiệp vụ dưới đây vẫn là hợp đồng thiết kế chưa triển khai. Tất cả đường dẫn trong bảng có prefix `/api`. Không tự điền chi tiết PDF chưa chốt; xem Q05-Q08, Q10 tại [PROGRESS](PROGRESS.md).
+Nguồn: PDF trang 4, 6-10. Health và bốn endpoint Auth đã triển khai/kiểm thử với Atlas thật; Hackathon/Team/Task/Registration/Dashboard vẫn là hợp đồng thiết kế chưa triển khai. Tất cả đường dẫn trong bảng có prefix `/api`. Không tự điền chi tiết PDF chưa chốt; xem Q05-Q08, Q10 tại [PROGRESS](PROGRESS.md).
 
 ## Quy ước chung
 
@@ -14,6 +14,8 @@ Nguồn: PDF trang 4, 6-10. Phase 1 chỉ triển khai GET /api/health, đã ki�
 
 ## Auth - TV2 (trang 6)
 
+Phase 2 đã triển khai/kiểm thử bốn endpoint Auth (xem PHASE_2_TEST_REPORT), chờ người dùng nghiệm thu. Người dùng đã chốt user response {_id,name,email,role}, JWT HS256 2 giờ, name 1–100, email ≤254, password ≥8 ký tự/≤72 byte; field ngoài allowlist bị 400. Prefix/path và envelope giữ nguyên. JWT_SECRET tối thiểu 32 byte, không có endpoint nâng quyền hoặc logout server.
+
 | Method | Path | Quyền | Body | Thành công: data |
 | --- | --- | --- | --- | --- |
 | POST | /auth/register | Guest | {name,email,password} | 201 {user,token}; role=user |
@@ -21,7 +23,7 @@ Nguồn: PDF trang 4, 6-10. Phase 1 chỉ triển khai GET /api/health, đã ki�
 | GET | /auth/me | Login | Không | 200 user {_id,name,email,role} |
 | PATCH | /auth/me | Login | {name} | 200 user đã cập nhật |
 
-Email lowercase, trùng 409. Password tối thiểu 8 ký tự, tối đa 72 byte cho bcrypt. Login sai trả 401 chung. Không cho chọn role admin khi register; cách từ chối/bỏ qua trường cấm cần chốt. User trong auth response không chứa passwordHash; shape chính xác register/login chờ Q08. JWT chứa userId, có hạn (2 giờ chỉ là ví dụ), secret từ env. Middleware lấy user hiện tại từ DB. Logout ở client xóa sessionStorage, không có endpoint logout trong PDF và không thu hồi token đã phát hành.
+Email lowercase, trùng 409. Password tối thiểu 8 ký tự, tối đa 72 byte cho bcrypt. Login sai trả 401 chung. Register gửi role hoặc field ngoài allowlist bị 400. User trong mọi auth response là {_id,name,email,role}, không chứa passwordHash. JWT chứa userId, hết hạn sau 2 giờ theo quyết định đã chốt, secret từ env. Middleware lấy user hiện tại từ DB. Logout ở client xóa sessionStorage, không có endpoint logout trong PDF và không thu hồi token đã phát hành.
 
 ## Hackathon - TV1 (trang 7)
 
