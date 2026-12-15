@@ -1,6 +1,6 @@
 # Kiến trúc hệ thống
 
-Nguồn: PDF trang 2-4, 6-11. Mô tả thiết kế đích; Phase 0 chưa có ứng dụng chạy được.
+Nguồn: PDF trang 2-4, 6-11. Kiến trúc đích giữ nguyên. Phase 1 Foundation đã kiểm thử kết nối Atlas thật và được người dùng nghiệm thu thành công; Auth và nghiệp vụ vẫn chưa triển khai.
 
 ```mermaid
 flowchart TD
@@ -23,7 +23,7 @@ Một repository, một backend, một database ứng dụng; dữ liệu test t
 | Database | MongoDB Atlas; có thể MongoDB local lúc phát triển |
 | Hosting đích | Một host static frontend và một host Node backend, HTTPS; nhà cung cấp chưa chốt |
 
-Backend dùng CommonJS. Phiên bản Node LTS/npm/Vite/Tailwind và các package chưa chốt (Q02). Không có dependencies hoặc lockfile ở Phase 0.
+Backend dùng CommonJS, frontend ESM. Người dùng đã xác nhận Q02 và chọn MongoDB Atlas; bảng phiên bản cụ thể ở README và manifest/lockfile. Node 24.24.0/npm 11.21.3; Tailwind 4.3.5 qua plugin Vite. Không trộn cấu hình Tailwind 3. Auth dependencies chưa cài vì thuộc Phase 2.
 
 ## Vai trò thư mục
 
@@ -60,6 +60,10 @@ Không render HTML không tin cậy. Link bên ngoài mở tab mới với `rel=
 
 Backend: PORT=5000, MONGODB_URI, JWT_SECRET, CLIENT_ORIGIN=http://localhost:5173. Frontend: VITE_API_URL=http://localhost:5000/api. Copy `.env.example` thành `.env` riêng; seed admin cần biến riêng, tên chờ chốt.
 
-Sau khi chốt phiên bản ở Phase 1 mới cài, tạo lockfile và cấu hình Tailwind theo đúng phiên bản. Lần cài sau dùng npm ci ở từng thư mục. Backend đích: `dev = nodemon src/server.js`, `start = node src/server.js`; frontend đích có dev/build. Phase 0 chưa khai báo script thực thi để tránh hiểu nhầm skeleton chạy được.
+Phase 1 đã có hai lockfile và scripts. Lần cài sau dùng npm ci ở từng thư mục. Backend: dev = nodemon src/server.js, start = node src/server.js, test = node --test. Frontend có dev/build/preview. CORS kiểm tra chính xác CLIENT_ORIGIN, Express JSON limit 100kb, lỗi parser/404/500 trả message. server.js đọc backend/.env bằng đường dẫn tuyệt đối, kiểm tra config trước khi connectDB, chỉ listen sau await kết nối. Driver serverSelectionTimeoutMS=5000. Health dùng Mongoose readyState, trả 503 nếu DB ngắt; test dùng hàm kiểm tra trạng thái được inject để không cần Atlas. Không có chế độ bỏ qua DB trong runtime.
+
+Axios client Phase 1 chỉ có baseURL/timeout, chưa token interceptor; AuthContext/middleware auth/models nghiệp vụ giữ TODO. Foundation có nút gọi health và trạng thái chờ/đang kiểm tra/thành công/lỗi; các route nghiệp vụ chỉ placeholder. Chi tiết cấu hình Atlas và kiểm thử ở ATLAS_SETUP/PHASE_1_TEST_REPORT.
+
+`npm run test:atlas` là kiểm tra tích hợp tùy chọn, chỉ chạy khi gọi rõ ràng: dùng .env cục bộ, ping DB, tạo HTTP server tạm ở loopback/port ngẫu nhiên, xác minh health 200/CORS rồi disconnect connection riêng để xác minh 503. Không ghi dữ liệu, không ngắt connection của backend process khác, không in lỗi driver/credential. `npm test` vẫn chạy độc lập không cần Atlas URI.
 
 Deploy chỉ ở Phase được yêu cầu: DB demo riêng/user giới hạn quyền/network theo host → backend npm ci/npm start và secrets → frontend npm ci/npm run build, publish dist, VITE_API_URL trước build và SPA fallback → CORS/seed/test HTTPS. Không chọn host hay deploy trong Phase 0.

@@ -1,6 +1,6 @@
 # Hợp đồng API
 
-Nguồn: PDF trang 4, 6-10. Đây là hợp đồng thiết kế, chưa có endpoint chạy. Tất cả đường dẫn trong bảng có prefix `/api`. Không tự điền chi tiết PDF chưa chốt; xem Q05-Q08, Q10 tại [PROGRESS](PROGRESS.md).
+Nguồn: PDF trang 4, 6-10. Phase 1 chỉ triển khai GET /api/health, đã kiểm thử với Atlas thật; các endpoint nghiệp vụ dưới đây vẫn là hợp đồng thiết kế chưa triển khai. Tất cả đường dẫn trong bảng có prefix `/api`. Không tự điền chi tiết PDF chưa chốt; xem Q05-Q08, Q10 tại [PROGRESS](PROGRESS.md).
 
 ## Quy ước chung
 
@@ -9,6 +9,7 @@ Nguồn: PDF trang 4, 6-10. Đây là hợp đồng thiết kế, chưa có endp
 - 400 dữ liệu sai, 401 thiếu/sai/hết hạn token, 403 không quyền, 404 không tồn tại, 409 xung đột, 500 lỗi server. Chuỗi message cụ thể chưa chốt.
 - ID là chuỗi ObjectId, ngày ISO 8601 UTC; UI hiển thị giờ địa phương. Cách trả 400/404 cho ID sai định dạng và tài nguyên không thuộc người gọi cần chốt Q07, không suy ra từ ví dụ.
 - Ngoại lệ: `GET /api/health` Public, 200 `{ "status": "ok" }` sau khi kết nối DB thành công.
+- Chi tiết Foundation: health có Cache-Control: no-store; Mongoose mất kết nối trả 503 `{message:"Database chưa sẵn sàng."}`. Thiếu/sai DB khi startup thì không listen. Origin ngoài CLIENT_ORIGIN bị 403; endpoint không tồn tại 404, malformed JSON 400, body vượt 100kb trả 413, lỗi nội bộ 500; chỉ message, không stack/URI. Đây là xử lý hạ tầng Phase 1, không bổ sung API nghiệp vụ.
 - Bảng dùng `data` là nội dung bên trong envelope, không phải response thô. Các record không chứa passwordHash; shape populate/tóm tắt chưa đầy đủ phải chốt trước tích hợp.
 
 ## Auth - TV2 (trang 6)

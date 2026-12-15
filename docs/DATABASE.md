@@ -1,6 +1,6 @@
 # Thiết kế cơ sở dữ liệu
 
-Nguồn: PDF trang 5-10. Đây là schema logic; chưa có Mongoose schema thực thi hoặc kết nối DB. `_id` là ObjectId; reference dùng ObjectId, API serialize thành chuỗi. Tất cả collection dùng timestamps Mongoose `createdAt`, `updatedAt`; ngày trao đổi ISO 8601 UTC.
+Nguồn: PDF trang 5-10. Đây là schema logic; chưa có Mongoose schema nghiệp vụ thực thi. Phase 1 đã kiểm tra kết nối Mongoose/Atlas thật và ping, chưa tạo collection, seed hoặc ghi dữ liệu nghiệp vụ. `_id` là ObjectId; reference dùng ObjectId, API serialize thành chuỗi. Tất cả collection nghiệp vụ sẽ dùng timestamps Mongoose `createdAt`, `updatedAt`; ngày trao đổi ISO 8601 UTC.
 
 Kiểu dưới đây chuẩn hóa theo ý nghĩa trường và quy ước ObjectId/ngày trong PDF. PDF chưa liệt kê required/default/giới hạn độ dài cho từng trường; chỉ các optional/default được ghi rõ mới được coi là đã chốt. Xem Q05 trước khi viết model.
 

@@ -19,6 +19,8 @@ Nguồn: PDF trang 3, 6-13; Phase 0 và quy trình dừng do người dùng quy 
 
 Phase 1 có kết nối DB/health vì thuộc nền tảng PDF, nhưng **không được thực hiện trong Phase 0**. Vấn đề cần chốt được xử lý trước phần phụ thuộc; không tự lựa chọn phiên bản hoặc payload để vượt gate.
 
+Tiến độ thực tế: Phase 1 đã hoàn tất triển khai và kiểm thử kỹ thuật, gồm clean install, backend unit/HTTP tests, Atlas ping thật, health 200/503, browser FE–BE–DB và các trạng thái UI, mobile, build/preview. Bộ phiên bản ở README; ma trận F01-F12 và bằng chứng tại [PHASE_1_TEST_REPORT](PHASE_1_TEST_REPORT.md). Người dùng đã trực tiếp nghiệm thu Phase 1 thành công; không chuyển Phase 2 khi chưa có yêu cầu mới. Tài liệu cài máy mới ở [ATLAS_SETUP](ATLAS_SETUP.md).
+
 ## Gate MVP giữ nguyên PDF trang 12
 
 | ID | Kịch bản | Kết quả |
