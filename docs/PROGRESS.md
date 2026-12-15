@@ -1,6 +1,15 @@
 # Tiến độ dự án
 
-## Checkpoint hiện tại — Product Review & Enhancement Planning
+## Checkpoint hiện tại — Technical Handover, dừng phát triển
+
+- Phạm vi 2026-12-16: dừng tại checkpoint, chuyển Product Enhancement từ Phase 7 trở đi cho thành viên khác; chỉ bàn giao tài liệu, chưa cấp quyền triển khai Phase mới.
+- Git trước sửa: sạch trên `main`, HEAD `ef53c87`, tracking origin/main không ahead/behind theo ref local; không fetch. Baseline mã MVP `743ec04`, chưa xác nhận deployed commit. Người dùng đã yêu cầu commit/push tài liệu qua nhánh `docs/technical-handover`; không merge hoặc deploy.
+- Đã làm: [HANDOVER](HANDOVER.md) là điểm bắt đầu trên máy/tài khoản Codex khác; setup/runtime/env/Atlas, quyền và tách môi trường, chỉ mục đề xuất U01–U06/F01–F03/A01, việc nghiệm thu/BTL/slide/demo. README và AGENTS dẫn tới bàn giao; giữ kế hoạch chính thức và các gate.
+- Kiểm tra: đối chiếu manifests/scripts/env templates/config; 49 link nội bộ không hỏng, bốn file UTF-8 hợp lệ, diff whitespace không lỗi; không thấy dấu hiệu credential theo mẫu trong tài liệu thay đổi. Không cài/chạy app/build/DB/browser/test; setup máy mới và online chưa được kiểm chứng lại. Chỉ sửa bốn file Markdown, không business code/commit/push/deploy.
+- Blocker/gate: Q13 browser/console, Q14 runtime hosting và chi tiết T08 còn mở; chưa hoàn tất mọi gate Phase 6. Các đề xuất chưa được lựa chọn; Phase 7 tối đa một mở rộng sau T01–T08 và yêu cầu rõ ràng, chưa có Phase 8+ được phê duyệt.
+- Tiếp theo: review nhánh/PR bàn giao trước merge, mời quyền riêng và chỉ định người nhận; người nhận xác minh setup, bổ sung nghiệm thu còn thiếu, chỉ thực hiện ID/phạm vi được giao. Minh chứng chính thức, báo cáo BTL, slide/demo vẫn chưa làm; dừng phát triển tại đây.
+
+### Checkpoint trước — Product Review & Enhancement Planning
 
 - Phạm vi 2026-12-16: review và lập kế hoạch theo yêu cầu người dùng; chỉ tài liệu, chưa triển khai hoặc chuyển Phase. Git sạch trước review.
 - Đã làm: [PRODUCT_ENHANCEMENT_PLAN](PRODUCT_ENHANCEMENT_PLAN.md), đánh giá các trang đang định tuyến, Design System tối thiểu, phân loại UI/UX / Functional / Advanced, ưu tiên và tiêu chí hoàn thành. Khuyến nghị U01–U04 + F01, chờ người dùng lựa chọn.

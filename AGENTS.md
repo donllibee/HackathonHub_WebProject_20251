@@ -1,5 +1,10 @@
 # Quy tắc làm việc với HackathonHub
 
+## Trạng thái bàn giao
+
+- Ngày 2026-12-16: dừng phát triển tại checkpoint hiện tại, chuyển Product Enhancement từ Phase 7 trở đi cho thành viên khác. Đọc thêm [docs/HANDOVER.md](docs/HANDOVER.md) khi tiếp nhận trên máy/tài khoản Codex mới; không cần lịch sử session cũ.
+- [docs/PRODUCT_ENHANCEMENT_PLAN.md](docs/PRODUCT_ENHANCEMENT_PLAN.md) chỉ là đề xuất chờ lựa chọn. Bàn giao không cho phép tự triển khai Phase 7 hoặc Phase mới; giữ gate T01–T08 và yêu cầu rõ ràng trước mở rộng. Q13/Q14 và chi tiết T08 còn mở theo PROGRESS.
+
 ## Nguồn yêu cầu và giới hạn
 
 - Đọc file này, checkpoint hiện tại trong `docs/PROGRESS.md` và phần Phase/task tương ứng trong `docs/IMPLEMENTATION_PLAN.md`; chỉ đọc thêm tài liệu và mã nguồn liên quan. Kiểm tra trạng thái repository và thay đổi chưa commit trước khi sửa.
