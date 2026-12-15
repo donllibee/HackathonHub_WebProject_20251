@@ -5,6 +5,8 @@ A web platform for discovering hackathons, tracking registrations, managing team
 
 ## Trạng thái và baseline MVP
 
+**Đã dừng phát triển để bàn giao ngày 2026-12-16.** Người kế thừa bắt đầu tại [HANDOVER](docs/HANDOVER.md): setup máy mới, quyền truy cập, gate còn mở và cách tiếp tục với Codex. Product Enhancement chuyển cho thành viên khác, vẫn là đề xuất chờ chọn; chưa triển khai Phase 7. HEAD khi bắt đầu bàn giao là `ef53c87`; phân biệt với baseline mã MVP bên dưới.
+
 Ngày 2026-12-16, người dùng xác nhận đã triển khai và nghiệm thu website online:
 
 - [Frontend Vercel](https://hackathon-hub-web-project-20251.vercel.app/)
@@ -21,6 +23,8 @@ Nguồn yêu cầu: [PDF v1.0, 13 trang](HackathonHub_Phan_cong_va_huong_dan_tri
 
 ## Tài liệu
 
+- [Technical Handover](docs/HANDOVER.md)
+- [Đề xuất Product Enhancement](docs/PRODUCT_ENHANCEMENT_PLAN.md)
 - [Quy tắc Codex](AGENTS.md)
 - [Yêu cầu và phạm vi MVP](docs/PROJECT_SPEC.md)
 - [Kiến trúc](docs/ARCHITECTURE.md)
