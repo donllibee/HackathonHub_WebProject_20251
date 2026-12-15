@@ -4,7 +4,7 @@ const createApp = require('./app');
 const connectDB = require('./config/db');
 const readConfig = require('./config/env');
 
-async function startServer({ env = process.env, connect = connectDB, makeApp = createApp, initUsers = () => require('./models/User').init() } = {}) {
+async function startServer({ env = process.env, connect = connectDB, makeApp = createApp, initUsers = () => Promise.all([require('./models/User').init(), require('./models/Registration').init()]) } = {}) {
   const config = readConfig(env);
   if (!env.JWT_SECRET || Buffer.byteLength(env.JWT_SECRET) < 32) throw new Error('JWT_SECRET needs at least 32 bytes');
   await connect(config.mongodbUri);

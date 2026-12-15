@@ -23,7 +23,7 @@ Tiến độ thực tế: Phase 1 đã hoàn tất triển khai và kiểm thử
 
 ## Gate MVP giữ nguyên PDF trang 12
 
-Phase 4 đã triển khai trên `feature/teams-tasks`, chờ người dùng nghiệm thu: T05/T06 47 HTTP/Atlas checks và hai race PASS; 26 regression + 1 validation test, production build và browser smoke PASS. Chi tiết ngắn, giới hạn và cách nghiệm thu tại checkpoint [PROGRESS](PROGRESS.md). Các trạng thái Phase trước dưới đây là lịch sử; chưa chuyển Phase 5.
+Phase 5 đã được người dùng yêu cầu và triển khai trên `feature/registration-dashboard` từ main `6f2889b` (merge PR #4 Phase 4). T04/T07: 55 HTTP/Atlas checks, duplicate race, local/regression, build và browser smoke PASS; chi tiết/giới hạn tại [PHASE_5_TEST_REPORT](PHASE_5_TEST_REPORT.md). Chờ nghiệm thu Phase 5, chưa chuyển Phase 6. Phase 4 giữ bằng chứng T05/T06 47 HTTP/Atlas + hai race, 27 local/regression, build/browser smoke PASS; checkpoint [PROGRESS](PROGRESS.md). Các trạng thái Phase trước dưới đây là lịch sử.
 
 Phase 3 đã triển khai và kiểm tra T01/T02 trên `feature/hackathons`: 26 local tests, 53 HTTP/Atlas checks, hồi quy 25 Auth checks, browser public/Admin/mobile/loading/empty/error và production build đạt. Đang chờ người dùng nghiệm thu; bằng chứng và cách kiểm tra tại [PHASE_3_TEST_REPORT](PHASE_3_TEST_REPORT.md). Không chuyển Phase 4, commit/push/deploy khi chưa có yêu cầu.
 

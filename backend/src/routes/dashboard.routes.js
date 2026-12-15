@@ -1,1 +1,4 @@
-// TV4: TODO Phase 5 - export module router following API_SPEC.
+const router = require('express').Router();
+router.use(require('../middleware/auth').authenticate);
+router.get('/', (req, res, next) => Object.keys(req.query).length ? res.status(400).json({ message: 'Query không được hỗ trợ.' }) : next(), require('../controllers/dashboard.controller').get);
+module.exports = router;

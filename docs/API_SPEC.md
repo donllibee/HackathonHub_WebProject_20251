@@ -1,6 +1,6 @@
 # Hợp đồng API
 
-Nguồn: PDF trang 4, 6-10. Health, Auth, Hackathon và Team/Task đã triển khai/kiểm thử với Atlas thật; Registration/Dashboard chưa triển khai. Tất cả đường dẫn trong bảng có prefix `/api`. Không tự điền chi tiết chưa chốt; xem Q05-Q08, Q10 tại [PROGRESS](PROGRESS.md).
+Nguồn: PDF trang 4, 6-10. Health, Auth, Hackathon, Team/Task và Registration/Dashboard đã triển khai/kiểm thử với Atlas thật. Tất cả đường dẫn trong bảng có prefix `/api`. Quyết định Phase 5 bên dưới đóng Q06–Q08 và Q10 cho Registration/Dashboard.
 
 ## Quy ước chung
 
@@ -95,10 +95,16 @@ Dashboard chỉ từ registration của mình và Task được giao thuộc đ�
 - savedCount: tổng registration đã lưu (mọi status).
 - registeredCount: số registration status=registered.
 - assignedCount: tổng Task được giao trong phạm vi trên; doneCount: số trong đó đã done.
-- upcomingDeadlines: hạn đăng ký chưa qua của cuộc thi đã lưu chưa registered, không archived; và deadline Task chưa done. Sắp tăng dần, tối đa 5. PDF chưa nói rõ Task quá hạn có trong danh sách không; không tự loại/thêm (Q10).
+- upcomingDeadlines: hạn đăng ký >= now của cuộc thi đã lưu chưa registered, không archived; và deadline Task chưa done, gồm Task quá hạn theo xác nhận người dùng ngày 2026-12-15 (Q10). Sắp tăng dần, tối đa 5.
 - recentTasks: tối đa 5 Task được giao, updatedAt giảm dần.
 
-Shape từng phần tử deadline hỗn hợp, recentTasks và Hackathon tóm tắt chưa chốt (Q08). Không tự thiết kế discriminator hoặc field mới trong Phase 0.
+Chốt kỹ thuật Phase 5 ngày 2026-12-15 theo ủy quyền người dùng (Q06–Q08):
+
+- Registration trả `_id,userId,hackathonId,status,createdAt,updatedAt,hackathon`; không `__v`. `hackathon` summary `{_id,title,archived,registrationDeadline,startDate,registrationUrl}` giống Team; null nếu reference bị mất. Summary đủ giữ dữ liệu cũ qua GET /registrations, không thêm endpoint archived detail/restore. Archived vẫn đổi status/bỏ lưu được; cuộc thi hết hạn chưa archived vẫn được lưu. Status tự khai báo, không đăng ký tự động bên ngoài.
+- List trả mảng, sort createdAt giảm rồi _id giảm. Chỉ nhận đúng body trong bảng; field/query lạ, thiếu field, sai enum/ID trả 400. ID hợp lệ không tồn tại/không sở hữu trả 404 kể cả Admin; DELETE lặp lại 404. Trùng `(userId,hackathonId)` trả 409 bằng unique index, kể cả request đồng thời.
+- Deadline Hackathon `{type:'hackathon',_id,title,dueDate}` với `_id` cuộc thi; Task `{type:'task',_id,title,dueDate,teamId}`. Sort dueDate tăng, tie type tăng rồi _id tăng; lấy 5 sau khi gộp.
+- recentTasks `{_id,teamId,title,status,dueDate,updatedAt,team:{_id,name}}`; sort updatedAt giảm, tie _id tăng; tối đa 5. Không trả mô tả, thành viên hay email đội. Count và cả hai danh sách chỉ gồm Task assignee hiện tại trong đội có user ở memberIds; Admin không bypass. Không nhận query cho Dashboard; trả Cache-Control no-store.
+- UI giữ `/my-hackathons`, `/dashboard`; nút Lưu ở list/detail, link ngoài HTTP(S) từ Hackathon đã validate và dùng target=_blank/rel=noopener noreferrer. Thời gian hiển thị địa phương.
 
 ## Ma trận quyền
 

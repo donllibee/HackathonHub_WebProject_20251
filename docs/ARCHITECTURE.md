@@ -1,5 +1,7 @@
 # Kiến trúc hệ thống
 
+Phase 5: mount router riêng `/api/registrations`, `/api/dashboard`, tái sử dụng authenticate và helpers validation có sẵn. Registration có unique compound index; Dashboard đọc Registration/Team/Task và lọc membership hiện tại, không Admin bypass. Frontend thay placeholder `/my-hackathons`, `/dashboard`, dùng Axios/Auth/ProtectedRoute/layout; SaveButton dùng chung list/detail. Không thêm dependency hoặc endpoint ngoài contract. Kiểm tra HTTP/Atlas: `backend/npm run test:registration-dashboard`; xem [PHASE_5_TEST_REPORT](PHASE_5_TEST_REPORT.md).
+
 Phase 4: `/api/teams` mount router Team riêng và router Task lồng theo teamId; dùng lại Auth, teamAccess không có Admin bypass. Frontend `/teams`, `/teams/:id`, `/teams/:id/board` dùng Axios/Auth/ProtectedRoute hiện có. Unique multikey index và transaction ghi Team bảo vệ race membership/Task; cần Atlas/replica set hỗ trợ transaction. Test thực: `backend/npm run test:teams`, DB riêng `hackathonhub_auth_test`, cleanup theo ID fixture. Registration/Dashboard giữ Phase 5.
 
 Phase 3: router Hackathon riêng mount tại `/api`, dùng lại authenticate/requireAdmin; model/validation/controller hỗ trợ public list/detail và Admin CRUD mềm. Frontend `/`, `/hackathons/:id`, `/admin/hackathons` đã có màn hình thật, dùng Axios/Auth/layout hiện có; các module Phase 4/5 giữ placeholder. Seed demo và integration test ở backend/scripts. Các mô tả Foundation chưa có nghiệp vụ bên dưới là lịch sử; xem [PHASE_3_TEST_REPORT](PHASE_3_TEST_REPORT.md).
