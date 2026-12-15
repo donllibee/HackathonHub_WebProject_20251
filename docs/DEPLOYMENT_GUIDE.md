@@ -1,6 +1,8 @@
 # Deployment — Vercel / Render / MongoDB Atlas
 
-Chuẩn bị ngày 2026-12-15; chưa tạo tài khoản/service hoặc deploy. Các bước dashboard bên dưới dành cho người dùng thực hiện **khi cho phép deploy sau này**, không phải việc đã chạy trong Phase 6B. Code cần được review/merge vào `main` trước; chỉ deploy nhánh `main`. Không deploy trực tiếp feature branch.
+Cấu hình tham chiếu chuẩn bị ở Phase 6B ngày 2026-12-15. Cập nhật Phase 6D ngày 2026-12-16: người dùng xác nhận đã triển khai và nghiệm thu online; [PHASE_6C_TEST_REPORT](PHASE_6C_TEST_REPORT.md) ghi nguồn xác nhận và giới hạn. Các bước bên dưới phục vụ tái lập/vận hành, không phải log thao tác hosting đã kiểm chứng trong 6D.
+
+URL do người dùng cung cấp: [frontend Vercel](https://hackathon-hub-web-project-20251.vercel.app/), [backend Render](https://hackathonhub-api.onrender.com). API base tương ứng `https://hackathonhub-api.onrender.com/api`; CLIENT_ORIGIN theo URL này là `https://hackathon-hub-web-project-20251.vercel.app` (không slash cuối). Chưa đối chiếu dashboard env hoặc test online lại. Repo main `743ec04` đã merge 6A/6B; chưa xác nhận deployed commit/build logs. Q13/Q14 giữ mở; không suy cấu hình dashboard thực tế từ YAML/JSON. Không tự deploy lại khi sửa tài liệu.
 
 ## Môi trường và biến
 
@@ -68,7 +70,7 @@ Tham khảo: [Web services/PORT](https://render.com/docs/web-services), [Node ve
 
 Tham khảo: [Vite SPA routing](https://vercel.com/docs/frameworks/frontend/vite), [Node versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), [Hobby plan](https://vercel.com/docs/plans/hobby).
 
-## 4. Kiểm tra sau deploy — chưa chạy ở Phase 6B
+## 4. Checklist sau deploy — chưa có kết quả chi tiết trong xác nhận 6C
 
 - Mở HTTPS backend `/api/health`: 200; thử từ origin frontend: có allow-origin đúng; origin khác: 403 không allow-origin. Không coi CORS thay cho authentication.
 - Mở frontend, Network request đi tới Render `/api`, không localhost/mixed content. Refresh trực tiếp `/dashboard`, `/my-hackathons`, `/teams/<id>/board`: SPA tải được, guard/401 đúng. JS/CSS assets trả đúng content type.
@@ -87,4 +89,4 @@ Render Free ngủ sau 15 phút không có traffic, cold start khoảng một ph�
 | Refresh route 404 | Root frontend, vercel.json có trong main, rewrite được áp dụng |
 | EBADENGINE/version khác | Q14: dừng nghiệm thu phiên bản, đối chiếu build logs và xin quyết định; không sửa lockfile tùy ý |
 
-Trước deploy người dùng cần review/merge các nhánh theo workflow, chuẩn bị tài khoản hosting, URI/secret/domain và outbound allowlist. Không có credential/domain production thật được ghi trong repo.
+Khi triển khai lại, review/merge theo workflow và đối chiếu env/domain/allowlist hiện hành. 6A/6B đã merge main; không tạo lại service hoặc ghi đè env đang chạy chỉ vì làm theo checklist. Không có credential production trong tài liệu.

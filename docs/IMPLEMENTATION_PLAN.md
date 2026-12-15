@@ -23,6 +23,8 @@ Tiến độ thực tế: Phase 1 đã hoàn tất triển khai và kiểm thử
 
 ## Gate MVP giữ nguyên PDF trang 12
 
+Cập nhật trạng thái 2026-12-16: 6A/6B đã merge main; người dùng xác nhận triển khai/nghiệm thu online và cung cấp URL. Phase 6D chỉ ghi baseline mã nguồn `743ec04` và tài liệu; ma trận T01–T08, nguồn xác nhận và Q13/Q14 còn mở tại [PHASE_6C_TEST_REPORT](PHASE_6C_TEST_REPORT.md). Chưa làm báo cáo BTL/slide/demo hoặc Product Enhancement. Không đổi số Phase/gate; các đoạn trạng thái Phase 1–5 bên dưới là lịch sử tại thời điểm triển khai.
+
 Phase 5 đã được người dùng yêu cầu và triển khai trên `feature/registration-dashboard` từ main `6f2889b` (merge PR #4 Phase 4). T04/T07: 55 HTTP/Atlas checks, duplicate race, local/regression, build và browser smoke PASS; chi tiết/giới hạn tại [PHASE_5_TEST_REPORT](PHASE_5_TEST_REPORT.md). Chờ nghiệm thu Phase 5, chưa chuyển Phase 6. Phase 4 giữ bằng chứng T05/T06 47 HTTP/Atlas + hai race, 27 local/regression, build/browser smoke PASS; checkpoint [PROGRESS](PROGRESS.md). Các trạng thái Phase trước dưới đây là lịch sử.
 
 Phase 3 đã triển khai và kiểm tra T01/T02 trên `feature/hackathons`: 26 local tests, 53 HTTP/Atlas checks, hồi quy 25 Auth checks, browser public/Admin/mobile/loading/empty/error và production build đạt. Đang chờ người dùng nghiệm thu; bằng chứng và cách kiểm tra tại [PHASE_3_TEST_REPORT](PHASE_3_TEST_REPORT.md). Không chuyển Phase 4, commit/push/deploy khi chưa có yêu cầu.
@@ -40,6 +42,6 @@ Phase 2 đã hoàn tất và được người dùng nghiệm thu trên feature/
 | T07 | Dashboard | Count/deadline đúng, dữ liệu giữ sau reload |
 | T08 | Deployment | Online FE/BE/DB, refresh route, không lỗi console nghiêm trọng |
 
-Phase 0 chỉ kiểm tra tài liệu; T01/T02 đã chạy ở Phase 3 theo báo cáo trên, Auth có bằng chứng Phase 2. Các gate module chưa triển khai và deployment chưa đạt; không tuyên bố toàn bộ T01-T08 hoàn thành. Mỗi test Phase phải lưu bước thực hiện, dữ liệu/role, expected/actual và kết quả. Chốt deadline/rubric giảng viên trước khi gắn lịch; đối chiếu kế hoạch 4 tuần ở TEAM_ASSIGNMENT.
+T01–T07 có bằng chứng kỹ thuật ở các báo cáo module/6A; T08 có xác nhận online tổng quát từ người dùng, chưa đủ kết quả chi tiết mọi gate. Không suy ra toàn bộ T01–T08 hoàn tất từ xác nhận chung. Mỗi test Phase phải lưu bước thực hiện, dữ liệu/role, expected/actual và kết quả. Chốt deadline/rubric giảng viên trước khi gắn lịch; đối chiếu kế hoạch 4 tuần ở TEAM_ASSIGNMENT.
 
 Definition of Done PR nghiệp vụ: chạy thật API/DB, UI loading/error/empty, validate/quyền backend, test ca đúng/sai, không secret, review khác người và mô tả cách test. Phase 0 nghiệm thu bằng tài liệu/skeleton, không giả lập tiêu chí chạy ứng dụng.

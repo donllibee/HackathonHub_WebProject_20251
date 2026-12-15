@@ -1,13 +1,23 @@
 # Tiến độ dự án
 
-## Checkpoint hiện tại — Phase 6B Deployment Preparation
+## Checkpoint hiện tại — Phase 6D Tài liệu và baseline MVP
+
+- Phạm vi 2026-12-16: main đã fetch/sync `743ec04` (merge PR #7, gồm PR #6); working tree sạch, tạo `docs/mvp-delivery`. Chỉ tài liệu, không business code/test lại/commit/push/deploy hoặc Phase tiếp theo.
+- Người dùng xác nhận đã triển khai và nghiệm thu online; cung cấp [frontend](https://hackathon-hub-web-project-20251.vercel.app/) / [backend](https://hackathonhub-api.onrender.com). Chưa có deployed commit hoặc kết quả chi tiết từng gate; không tự gán PASS online.
+- Đã làm: [PHASE_6C_TEST_REPORT](PHASE_6C_TEST_REPORT.md) ghi xác nhận + ma trận T01–T08, README sửa placeholder/trạng thái cũ/routes/JWT/commands/link, DEPLOYMENT_GUIDE phân biệt cấu hình tham chiếu với hosting thực tế, kế hoạch cập nhật trạng thái. Baseline mã nguồn `743ec04`, chưa xác nhận trùng online; chưa tag/commit.
+- Q13/Q14 giữ mở: thiếu browser/console và Node/npm hosting thực tế; nghiệm thu tổng quát không tự đóng hai vấn đề. Không blocker cho ghi nhận baseline tài liệu; chưa xác nhận đầy đủ T08 hoặc hoàn tất bàn giao toàn Phase 6.
+- Kiểm tra 6D: đối chiếu routes/startup/config/manifests/Vercel/Render với docs; chỉ kiểm tra tài liệu/Git, không chạy lại app/build/DB/browser. Giữ báo cáo cũ theo thời điểm. Kiểm tra tĩnh: 5 Markdown UTF-8 hợp lệ, 43 link nội bộ tồn tại, diff whitespace PASS, chỉ Markdown thay đổi và một checkpoint hiện tại.
+- Tiếp theo: người dùng bổ sung chi tiết nếu muốn đóng Q13/Q14, nghiệm thu tài liệu. Chưa thu thập minh chứng chính thức, viết báo cáo BTL/slide/demo hoặc triển khai Product Enhancement; dừng sau 6D.
+
+
+### Checkpoint trước — Phase 6B Deployment Preparation
 
 - Phạm vi 2026-12-15: fetch/sync main `8cc9137`, working tree sạch; tạo `feature/deployment-preparation`. Chỉ chuẩn bị Vercel/Render/Atlas, deploy branch main; không tài khoản hosting/deploy/commit/push/báo cáo BTL.
 - Đã làm: vercel.json SPA/build; render.yaml Free/main/backend/health/env/manual deploy; production guards CLIENT_ORIGIN/API HTTPS; hai env.example; [DEPLOYMENT_GUIDE](DEPLOYMENT_GUIDE.md), [PHASE_6B_TEST_REPORT](PHASE_6B_TEST_REPORT.md). Không đổi .env/dependencies/lockfiles/nghiệp vụ.
 - Kiểm tra: 17 Foundation tests PASS; production build 109 modules PASS; Vercel localhost API bị chặn đúng; bundle API/config JSON PASS; preview 4 SPA routes + JS asset PASS, đã đóng. Không chạy lại T01–T07/DB integration không bị ảnh hưởng. Render YAML đối chiếu docs thủ công, chưa platform validation/online. Scan 13 file thay đổi/build không thấy configured secret; links/whitespace PASS.
 - Bằng chứng 6A: đọc report tại `feature/mvp-integration` commit `ad146bd` (49 HTTP/Atlas + browser hai tài khoản), chưa merge vào main; không tự merge. Q13 browser khác/console sạch giữ mở.
 - Q14: Vercel chỉ pin Node major, chưa bảo đảm exact patch/npm theo bộ đã chốt; cần xem build logs/quyết định nếu khác. Cần user tự cấu hình Atlas prod/user/allowlist, hosting env/domain và review/merge trước deploy. Không blocker chuẩn bị local; chưa đạt T08/hoàn tất Phase 6. Dừng sau 6B.
-## Checkpoint hiện tại — Phase 6A Integration & Security Review
+### Checkpoint trước — Phase 6A Integration & Security Review
 
 - Phạm vi 2026-12-15: Phase 6A được yêu cầu; fetch origin, fast-forward main tới `8cc9137`, tạo `feature/mvp-integration` từ working tree sạch. Không commit/push/deploy/Phase 6B/báo cáo BTL.
 - Đã làm: script `backend/scripts/check-mvp-integration.js`, đối chiếu báo cáo Phase 1–3/5 và checkpoint Phase 4 (không có report riêng), review authentication/authorization/ownership/validation/CORS/secrets. Không phát hiện lỗi ứng dụng cần sửa; không đổi mã app/env/dependency/lockfile.
@@ -71,10 +81,10 @@ Cập nhật: 2026-12-15 (Asia/Saigon). Baseline: PDF v1.0, 13 trang. Người d
 | 0 Project Initialization | Hoàn thành | Đọc nguồn, chuẩn hóa 9 Markdown, tạo skeleton/env/gitignore, kiểm tra tĩnh |
 | 1 Nền tảng local | Hoàn thành - người dùng đã nghiệm thu | Atlas/health/UI thật, npm ci/build/15 test và test:atlas đạt; không tự chuyển Phase 2 |
 | 2 Auth | Hoàn thành - người dùng đã nghiệm thu | 22 local tests, 25 Atlas integration checks và browser E2E đạt; không chuyển Phase 3 |
-| 3 Hackathon | Hoàn tất kỹ thuật - chờ người dùng nghiệm thu | 26 local tests, 53 HTTP/Atlas checks, 25 Auth regression checks, browser/build PASS; xem báo cáo Phase 3 |
+| 3 Hackathon | Có bằng chứng kỹ thuật; MVP online được nghiệm thu tổng quát | 26 local tests, 53 HTTP/Atlas checks, 25 Auth regression checks, browser/build PASS; xem báo cáo Phase 3 |
 | 4 Team/Task | Đã merge PR #4 vào main | Nền Phase 5 theo yêu cầu hiện tại; T05/T06: 47 HTTP/Atlas + 2 race, 27 local/regression, build/browser smoke PASS |
-| 5 Registration/Dashboard | Hoàn tất kỹ thuật, chờ nghiệm thu | T04/T07, build/browser smoke PASS; xem PHASE_5_TEST_REPORT |
-| 6 Tích hợp/deploy/bàn giao | Chưa bắt đầu | Cần yêu cầu deploy rõ ràng |
+| 5 Registration/Dashboard | Có bằng chứng kỹ thuật; MVP online được nghiệm thu tổng quát | T04/T07, build/browser smoke PASS; xem PHASE_5_TEST_REPORT |
+| 6 Tích hợp/deploy/bàn giao | 6A/6B đã merge; 6C nghiệm thu tổng quát; 6D baseline tài liệu | Q13/Q14 và chi tiết T08 còn mở; báo cáo BTL/slide/demo chưa làm |
 | 7 Mở rộng tùy chọn | Chưa chọn | Tối đa một sau T01-T08 |
 
 ## Checkpoint Phase 2
