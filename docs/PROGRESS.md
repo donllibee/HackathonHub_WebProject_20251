@@ -1,6 +1,14 @@
 # Tiến độ dự án
 
-## Checkpoint hiện tại — Phase 6D Tài liệu và baseline MVP
+## Checkpoint hiện tại — Product Review & Enhancement Planning
+
+- Phạm vi 2026-12-16: review và lập kế hoạch theo yêu cầu người dùng; chỉ tài liệu, chưa triển khai hoặc chuyển Phase. Git sạch trước review.
+- Đã làm: [PRODUCT_ENHANCEMENT_PLAN](PRODUCT_ENHANCEMENT_PLAN.md), đánh giá các trang đang định tuyến, Design System tối thiểu, phân loại UI/UX / Functional / Advanced, ưu tiên và tiêu chí hoàn thành. Khuyến nghị U01–U04 + F01, chờ người dùng lựa chọn.
+- Kiểm tra: đọc tĩnh routes/layout/CSS, trang và component liên quan; đối chiếu API/DATABASE và kế hoạch. Không chạy app/browser/test/build/DB; không cài dependencies, sửa mã nguồn, commit/push/deploy. Responsive/contrast/usability chưa kiểm chứng trực quan; chưa xác nhận mã local trùng online.
+- Blocker: không có cho lập kế hoạch; Q13/Q14 giữ mở như checkpoint trước, không phát sinh quyết định hợp đồng mới.
+- Tiếp theo: chờ chọn ID/gói và xác nhận phạm vi triển khai; chưa thu thập minh chứng, viết báo cáo BTL/slide hoặc làm Advanced Feature.
+
+### Checkpoint trước — Phase 6D Tài liệu và baseline MVP
 
 - Phạm vi 2026-12-16: main đã fetch/sync `743ec04` (merge PR #7, gồm PR #6); working tree sạch, tạo `docs/mvp-delivery`. Chỉ tài liệu, không business code/test lại/commit/push/deploy hoặc Phase tiếp theo.
 - Người dùng xác nhận đã triển khai và nghiệm thu online; cung cấp [frontend](https://hackathon-hub-web-project-20251.vercel.app/) / [backend](https://hackathonhub-api.onrender.com). Chưa có deployed commit hoặc kết quả chi tiết từng gate; không tự gán PASS online.
