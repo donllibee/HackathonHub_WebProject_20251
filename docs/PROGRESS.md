@@ -1,6 +1,15 @@
 # Tiến độ dự án
 
-## Checkpoint hiện tại — Phase 5 Registration & Dashboard: hoàn tất kỹ thuật, chờ nghiệm thu
+## Checkpoint hiện tại — Phase 6A Integration & Security Review
+
+- Phạm vi 2026-12-15: Phase 6A được yêu cầu; fetch origin, fast-forward main tới `8cc9137`, tạo `feature/mvp-integration` từ working tree sạch. Không commit/push/deploy/Phase 6B/báo cáo BTL.
+- Đã làm: script `backend/scripts/check-mvp-integration.js`, đối chiếu báo cáo Phase 1–3/5 và checkpoint Phase 4 (không có report riêng), review authentication/authorization/ownership/validation/CORS/secrets. Không phát hiện lỗi ứng dụng cần sửa; không đổi mã app/env/dependency/lockfile.
+- Kiểm tra mới: 49 HTTP/Atlas checks xuyên T01–T07 PASS; browser 2 tài khoản Member done → board 100% → Dashboard/reload → Leader thấy cùng trạng thái PASS; production build PASS. npm audit frontend all/backend prod: 0 advisory; scan 112 files/build không chứa configured secret. Xem [PHASE_6A_TEST_REPORT](PHASE_6A_TEST_REPORT.md) cho ma trận/bằng chứng tái sử dụng/giới hạn.
+- Dữ liệu: test DB riêng, cleanup fixtures theo ID/email; harness browser tạm đã xóa. Browser dừng sau khi phát hiện input người dùng, tab test có thể còn mở; không điều khiển tiếp cửa sổ đang dùng.
+- Q13: chưa xác nhận browser khác/console sạch theo gate Phase 6; UI Bỏ lưu/link ngoài chưa thao tác browser mới. Không còn blocker API/DB/build; chưa kết luận toàn Phase 6 hoàn tất. Tiếp theo: nghiệm thu Phase 6A và hoàn thành gate browser còn mở trong phạm vi được phép; chỉ sang 6B khi người dùng yêu cầu.
+
+
+### Checkpoint trước — Phase 5 Registration & Dashboard: hoàn tất kỹ thuật, chờ nghiệm thu
 
 - Phạm vi (2026-12-15): toàn bộ Phase 5 theo yêu cầu hiện tại. Git sạch trên `main` tại `6f2889b` (merge PR #4 Team/Task); tạo `feature/registration-dashboard` từ nền này. Checkpoint Phase 4 “chờ nghiệm thu” bên dưới là lịch sử trước merge. Không commit/push/deploy/chuyển Phase 6.
 - Đã làm: Registration schema/index + 4 API, Dashboard API, `/my-hackathons`, `/dashboard`, SaveButton list/detail. Tái sử dụng Auth, helper validation, Team/Task/Hackathon, Axios, ProtectedRoute/layout; không dependency mới. Đã thông báo sửa chung app.js/App.jsx. Startup chờ unique index Registration trước listen.
