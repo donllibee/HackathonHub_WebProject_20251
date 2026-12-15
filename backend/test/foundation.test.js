@@ -92,9 +92,9 @@ test('CORS rejects another origin without allowing it', async () => {
   });
 });
 
-test('unknown endpoint is JSON 404; business/auth endpoints do not exist', async () => {
+test('unknown endpoints and future Phase endpoints remain JSON 404', async () => {
   await withApp({}, async (url) => {
-    for (const endpoint of ['/api/missing', '/api/hackathons']) {
+    for (const endpoint of ['/api/missing', '/api/teams']) {
       const response = await fetch(url + endpoint);
       assert.equal(response.status, 404);
       assert.deepEqual(await response.json(), { message: 'Không tìm thấy endpoint.' });

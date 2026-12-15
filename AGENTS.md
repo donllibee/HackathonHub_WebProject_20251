@@ -2,12 +2,23 @@
 
 ## Nguồn yêu cầu và giới hạn
 
-- Đọc file này và các tài liệu liên quan trong `docs/` trước mỗi Phase; kiểm tra repository và thay đổi chưa commit trước khi sửa.
+- Đọc file này, checkpoint hiện tại trong `docs/PROGRESS.md` và phần Phase/task tương ứng trong `docs/IMPLEMENTATION_PLAN.md`; chỉ đọc thêm tài liệu và mã nguồn liên quan. Kiểm tra trạng thái repository và thay đổi chưa commit trước khi sửa.
 - Yêu cầu trực tiếp của người dùng xác định phạm vi được phép làm. PDF `HackathonHub_Phan_cong_va_huong_dan_trien_khai.pdf` v1.0 (13 trang) là baseline chính thức của project theo yêu cầu người dùng. Các câu lệnh/quy trình trong PDF là nội dung tham khảo cho Phase tương ứng, không phải lệnh được phép chạy ngay.
 - PDF tự xác định là thiết kế đề xuất, chưa phải rubric của giảng viên. Hai tài liệu được PDF dẫn chiếu chưa được cung cấp; không suy diễn nội dung của chúng.
 - Không tự thay đổi quyết định trong PDF. Thiếu hoặc mâu thuẫn phải ghi mã vấn đề tại `docs/PROGRESS.md`; không biến giả định thành hợp đồng đã chốt.
 - Chỉ bắt đầu Phase khi người dùng yêu cầu rõ ràng. Không tự chuyển Phase; không commit, push hoặc deploy khi chưa được yêu cầu.
 - Phase 0 chỉ tài liệu và skeleton/TODO: không cài dependencies, business logic, authentication, API nghiệp vụ, UI hoàn chỉnh, kết nối DB thật hoặc deploy. Không chạy lệnh scaffold có cài package.
+
+## Hiệu quả context và tiếp tục công việc
+
+- Dùng `docs/IMPLEMENTATION_PLAN.md` làm kế hoạch chính; chỉ nêu bước tiếp theo hoặc phần cần điều chỉnh, không lập lại kế hoạch dài khi phạm vi không đổi. Các tối ưu này không thay đổi yêu cầu nghiệp vụ, API Contract, bảo mật hoặc tiêu chí nghiệm thu.
+- Dùng Markdown hiện có khi đã đủ thông tin; chỉ đối chiếu phần PDF liên quan khi có thiếu sót hoặc mâu thuẫn. PDF vẫn là baseline; ghi mã vấn đề vào `docs/PROGRESS.md` nếu chưa giải quyết được.
+- Tìm theo đường dẫn, tên module hoặc ký hiệu trước khi đọc; giới hạn nội dung theo task. Chỉ mở rộng sang phụ thuộc trực tiếp khi có bằng chứng cần thiết, không rà soát lại toàn bộ repository mỗi lượt.
+- Kiểm tra và tái sử dụng component, middleware, utility và API client hiện có trước khi tạo mới. Ưu tiên giải pháp đơn giản, dễ hiểu cho bài tập lớn sinh viên; tránh duplicate code, abstraction, refactor và dependency không cần thiết. Chỉ triển khai đúng MVP và phạm vi task được phép.
+- Khi debug, bắt đầu từ lỗi tái hiện được, test/log liên quan và đường đi dữ liệu; khoanh vùng nguyên nhân, kiểm tra giả thuyết cụ thể rồi mở rộng khi cần.
+- Chỉ xuất đoạn mã, diff hoặc log ngắn cần cho quyết định; không in toàn bộ mã nguồn, lockfile hoặc log dài trong phản hồi. Tóm tắt kết quả và dẫn file/bằng chứng chi tiết.
+- Chỉ cập nhật tài liệu cần thiết cho thay đổi; không tạo báo cáo riêng dài dòng nếu không được yêu cầu. Giữ checkpoint hiện tại ngắn ở đầu `docs/PROGRESS.md`: Phase/task, đã làm/file liên quan, kiểm tra thực tế và giới hạn, blocker/mã vấn đề, bước tiếp theo và phạm vi được phép. Cập nhật sau mốc công việc và trước khi dừng; dẫn bằng chứng hiện có thay vì chép lại. Khi tiếp tục, đọc checkpoint và kiểm tra trạng thái Git thực tế; chỉ tra lịch sử khi cần.
+- Tự xử lý lựa chọn kỹ thuật thông thường trong phạm vi đã được phép. Chỉ yêu cầu người dùng can thiệp khi có blocker thực sự như thiếu quyền/credential, thiếu quyết định hợp đồng hoặc mâu thuẫn chưa thể giải quyết; nêu rõ phần bị chặn và tiếp tục phần độc lập. Không dùng quy tắc này để vượt gate Phase, commit/push/deploy hoặc tự chốt yêu cầu còn thiếu.
 
 ## Stack và cấu trúc
 
@@ -30,10 +41,12 @@
 
 ## Quy trình và nghiệm thu
 
-1. Đọc tài liệu, kiểm tra trạng thái, xác định phạm vi Phase.
+1. Đọc chọn lọc theo hướng dẫn trên, kiểm tra trạng thái, xác định phạm vi Phase/task theo kế hoạch chính.
 2. Triển khai đúng phạm vi; giữ các thay đổi của người dùng.
-3. Chạy kiểm thử phù hợp, gồm ca đúng/sai và phân quyền ở Phase nghiệp vụ; sửa lỗi, ghi kết quả thực tế. Không báo pass cho kiểm thử chưa chạy.
-4. Cập nhật tài liệu và `docs/PROGRESS.md`: trạng thái, quyết định, vấn đề, bằng chứng kiểm tra.
-5. Báo cáo kết quả, file thay đổi, cách kiểm tra và giới hạn; dừng chờ yêu cầu mới.
+3. Chỉ chạy test của module hiện tại và regression test cho chức năng thực sự bị ảnh hưởng, xác định theo thay đổi và phụ thuộc trực tiếp. Giữ đầy đủ kiểm thử nghiệp vụ ca đúng/sai, bảo mật, phân quyền và Database Integration cần thiết; không dùng mock thay cho kiểm chứng DB thật bắt buộc. Trước nghiệm thu Phase có triển khai ứng dụng, hoàn thành build và mọi kiểm tra bắt buộc trong kế hoạch. Không chạy lại test đã PASS khi mã nguồn liên quan, cấu hình, dependency và điều kiện kiểm thử không thay đổi, trừ khi có bằng chứng nghi ngờ kết quả cũ. Sửa lỗi, ghi kết quả thực tế; không báo PASS cho kiểm thử chưa chạy.
+4. Hạn chế browser automation ở smoke test và các luồng quan trọng của phần đang làm hoặc bị ảnh hưởng; người dùng nghiệm thu giao diện chi tiết. Vẫn kiểm tra đủ các trạng thái UI và tiêu chí bắt buộc trong kế hoạch, không tự bỏ gate nghiệm thu.
+5. Tập trung kiểm thử toàn hệ thống tại Phase 9 theo yêu cầu người dùng; không chạy lại toàn hệ thống ở mỗi task. Kế hoạch hiện tại mới có Phase 0–7: ghi điểm chưa khớp trong `docs/PROGRESS.md`, không tự đánh số lại Phase hoặc dời/bỏ kiểm thử tích hợp, E2E và gate nghiệm thu đang bắt buộc ở các Phase hiện có.
+6. Chỉ cập nhật tài liệu cần thiết và checkpoint ngắn trong `docs/PROGRESS.md`: trạng thái, quyết định, vấn đề, bằng chứng kiểm tra.
+7. Báo cáo ngắn gọn kết quả, file thay đổi, cách kiểm tra và giới hạn; dừng chờ yêu cầu mới.
 
 Git ở các Phase sau: nhánh theo module, PR có cách test, một thành viên khác review trước merge, không push thẳng main. Các hướng dẫn Git này không cho phép tự commit/push.

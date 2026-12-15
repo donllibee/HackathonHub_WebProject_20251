@@ -1,6 +1,6 @@
 # Thiết kế cơ sở dữ liệu
 
-Nguồn: PDF trang 5-10. Đây là schema logic; chưa có Mongoose schema nghiệp vụ thực thi. Phase 1 đã kiểm tra kết nối Mongoose/Atlas thật và ping, chưa tạo collection, seed hoặc ghi dữ liệu nghiệp vụ. `_id` là ObjectId; reference dùng ObjectId, API serialize thành chuỗi. Tất cả collection nghiệp vụ sẽ dùng timestamps Mongoose `createdAt`, `updatedAt`; ngày trao đổi ISO 8601 UTC.
+Nguồn: PDF trang 5-10. User và Hackathon đã có Mongoose schema thực thi, kiểm thử Atlas; các model còn lại là thiết kế. `_id` là ObjectId; reference dùng ObjectId, API serialize thành chuỗi. Các collection nghiệp vụ dùng timestamps Mongoose `createdAt`, `updatedAt`; ngày trao đổi ISO 8601 UTC.
 
 Kiểu dưới đây chuẩn hóa theo ý nghĩa trường và quy ước ObjectId/ngày trong PDF. PDF chưa liệt kê required/default/giới hạn độ dài cho từng trường; chỉ các optional/default được ghi rõ mới được coi là đã chốt. Xem Q05 trước khi viết model.
 
@@ -19,9 +19,11 @@ Password API tối thiểu 8 ký tự, không vượt giới hạn bcrypt 72 byt
 
 ## hackathons - TV1
 
+Đã chốt Phase 3 (2026-12-15): title/organizer/topic/location/description/format/registrationDeadline/startDate/registrationUrl required; title/organizer/location tối đa 200, topic 100, description 10000, URL 2048 ký tự, chuỗi trim không rỗng. endDate/sourceUrl optional, nhận null; endDate mặc định null. archived mặc định false, chỉ đổi sang true qua DELETE. Mongoose timestamps, không trả __v. Ràng buộc ngày và URL trong bảng giữ nguyên. Ghi chú chờ chốt bên dưới là lịch sử thiết kế trước quyết định này.
+
 | Trường | Kiểu / ràng buộc đã nêu |
 | --- | --- |
-| title, organizer, topic, location, description | String; required/độ dài cụ thể chờ chốt |
+| title, organizer, topic, location, description | String required/trim; giới hạn theo quyết định Phase 3 ở trên |
 | format | String enum online/offline/hybrid |
 | registrationDeadline | Date; <= startDate |
 | startDate | Date |

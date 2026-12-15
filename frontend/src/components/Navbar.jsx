@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
-const links = [['/', 'Foundation'], ['/teams', 'Đội thi'], ['/my-hackathons', 'Đã lưu'], ['/dashboard', 'Dashboard']];
+const links = [['/', 'Hackathon'], ['/teams', 'Đội thi'], ['/my-hackathons', 'Đã lưu'], ['/dashboard', 'Dashboard']];
 
 export default function Navbar() {
   const { user, logout } = useAuth();

@@ -1,1 +1,10 @@
-// TV1: TODO Phase 3 - export module router following API_SPEC.
+const router = require('express').Router();
+const { authenticate, requireAdmin } = require('../middleware/auth');
+const controller = require('../controllers/hackathon.controller');
+router.get('/hackathons', controller.list);
+router.get('/hackathons/:id', controller.detail);
+router.get('/admin/hackathons', authenticate, requireAdmin, controller.list);
+router.post('/hackathons', authenticate, requireAdmin, controller.create);
+router.patch('/hackathons/:id', authenticate, requireAdmin, controller.update);
+router.delete('/hackathons/:id', authenticate, requireAdmin, controller.archive);
+module.exports = router;
