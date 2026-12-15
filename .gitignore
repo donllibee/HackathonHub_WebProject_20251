@@ -15,3 +15,6 @@ coverage/
 Thumbs.db
 tmp/
 .pdf-source-extracted.txt
+
+# Optional local development tools (never commit downloaded runtimes)
+.tools/

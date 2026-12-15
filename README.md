@@ -5,7 +5,7 @@ A web platform for discovering hackathons, tracking registrations, managing team
 
 ## Trạng thái
 
-**Phase 0 hoàn thành: tài liệu và skeleton. Ứng dụng chưa chạy được.** Chưa cài dependencies, chưa Auth/API/UI nghiệp vụ, chưa kết nối DB hoặc deploy. Chỉ bắt đầu Phase 1 khi người dùng yêu cầu mới. Xem [tiến độ và các điểm cần chốt](docs/PROGRESS.md).
+**Phase 0 hoàn thành. Phase 1 đã hoàn tất triển khai, kiểm thử kỹ thuật và được người dùng nghiệm thu thành công.** Frontend gọi Health API thành công với MongoDB Atlas thật; đã kiểm tra loading/success/error, mobile, CORS, clean install, build và lỗi DB. Chưa Auth/API nghiệp vụ hoặc deploy. Xem [tiến độ](docs/PROGRESS.md), [kết quả kiểm thử Phase 1](docs/PHASE_1_TEST_REPORT.md) và [hướng dẫn Atlas](docs/ATLAS_SETUP.md).
 
 Nguồn yêu cầu: [PDF v1.0, 13 trang](HackathonHub_Phan_cong_va_huong_dan_trien_khai.pdf). PDF là baseline project theo yêu cầu người dùng, chưa phải rubric chính thức của giảng viên. Hai tài liệu được PDF dẫn chiếu chưa được cung cấp. Hậu tố 20251/20261 cần xác nhận; giữ tên repository hiện tại.
 
@@ -24,7 +24,19 @@ Nguồn yêu cầu: [PDF v1.0, 13 trang](HackathonHub_Phan_cong_va_huong_dan_tri
 
 MVP: Auth/Profile, Hackathon Discovery/Admin, Registration thủ công, Team, Task Kanban và Dashboard. Admin không mặc nhiên có quyền đội. Ngoài MVP tối đa một mở rộng sau nghiệm thu; không chat/AI/đăng ký tự động website ngoài/microservices.
 
-Frontend React + JavaScript/Vite/Tailwind/React Router/Axios; backend Node.js/Express/Mongoose/bcrypt/jsonwebtoken/dotenv/cors, CommonJS; MongoDB Atlas hoặc local lúc phát triển. npm và GitHub. Node LTS/npm/Vite/Tailwind và phiên bản package **chưa chốt**; hosting chưa chốt. Không coi manifest khung là cấu hình đã sẵn sàng cài.
+Frontend React + JavaScript/Vite/Tailwind/React Router/Axios; backend Node.js/Express/Mongoose/dotenv/cors, CommonJS; MongoDB Atlas theo lựa chọn người dùng. bcrypt/jsonwebtoken chỉ dành cho Phase 2. npm và GitHub; hosting chưa chốt.
+
+| Công cụ/package | Phiên bản đã chốt |
+| --- | --- |
+| Node.js / npm | 24.24.0 / 11.21.3 |
+| React / React DOM | 19.3.1 |
+| Vite / plugin-react | 8.4.3 / 6.3.1 |
+| Tailwind CSS / plugin Vite | 4.3.5 |
+| React Router DOM / Axios | 7.18.7 / 1.22.0 |
+| Express / Mongoose | 5.3.0 / 9.13.5 |
+| dotenv / cors / nodemon | 18.0.10 / 2.8.6 / 3.1.11 |
+
+Hai manifest pin phiên bản trực tiếp và có package-lock.json. Backend CommonJS; frontend ESM. Tailwind 4 dùng @tailwindcss/vite và `@import "tailwindcss"`, không cần cấu hình Tailwind 3.
 
 ## Cấu trúc
 
@@ -34,6 +46,7 @@ HackathonHub_WebProject_20251/
 ├── README.md
 ├── HackathonHub_Phan_cong_va_huong_dan_trien_khai.pdf
 ├── .gitignore
+├── .node-version
 ├── docs/
 │   ├── PROJECT_SPEC.md
 │   ├── ARCHITECTURE.md
@@ -42,13 +55,17 @@ HackathonHub_WebProject_20251/
 │   ├── IMPLEMENTATION_PLAN.md
 │   ├── TEAM_ASSIGNMENT.md
 │   └── PROGRESS.md
+│   # Hướng dẫn bổ sung: ATLAS_SETUP.md, PHASE_1_TEST_REPORT.md
 ├── frontend/
 │   ├── .env.example
 │   ├── package.json
+│   ├── package-lock.json
+│   ├── vite.config.js
 │   ├── index.html
 │   └── src/
 │       ├── App.jsx
 │       ├── main.jsx
+│       ├── styles.css
 │       ├── components/
 │       ├── layouts/
 │       ├── pages/
@@ -58,7 +75,9 @@ HackathonHub_WebProject_20251/
 └── backend/
     ├── .env.example
     ├── package.json
-    ├── scripts/
+    ├── package-lock.json
+    ├── test/foundation.test.js
+    ├── scripts/check-atlas.js
     └── src/
         ├── app.js
         ├── server.js
@@ -70,16 +89,57 @@ HackathonHub_WebProject_20251/
         └── utils/
 ```
 
-## Chuẩn bị chạy ở Phase sau
+## Chạy Foundation ở local
 
-Chưa chạy `npm install`, `npm ci` hoặc scaffold lại vào thư mục hiện có. Hiện manifest chỉ định danh project, không có dependencies/scripts/lockfile; chạy file JavaScript TODO sẽ không khởi động ứng dụng.
+Yêu cầu Node/npm theo bảng trên. Máy khởi tạo đã cài Node portable tại `%LOCALAPPDATA%\Programs\HackathonHub\node-v24.24.0-win-x64` và thêm vào PATH người dùng. Đóng mở lại toàn bộ VS Code/terminal nếu terminal cũ chưa nhận PATH. Dùng `npm.cmd` trên PowerShell để tránh vấn đề execution policy của npm.ps1; không cần đổi policy.
 
-Khi Phase 1 được yêu cầu: chốt Node LTS/npm và các phiên bản tương thích, ghi phiên bản cụ thể tại đây; cấu hình Vite/Tailwind đúng bản, cài và tạo lockfile thật. Sau đó lần cài tiếp dùng npm ci tại từng thư mục. Backend đích có npm run dev/npm start; frontend npm run dev/npm run build. Không tạo lockfile giả ở Phase 0.
+Sau khi clone, chạy tại thư mục repo (máy khởi tạo hiện đã cài dependencies):
 
-Copy từng `.env.example` thành `.env` riêng ở giai đoạn chạy, điền MongoDB URI/JWT secret cục bộ, không commit. Mặc định FE :5173, BE :5000, `/api/health` chỉ trả ok sau DB thành công. VITE_API_URL là URL công khai, không chứa secret. Xem ARCHITECTURE cho cấu hình đích.
+```powershell
+node --version
+npm.cmd --version
+cd backend
+npm.cmd ci
+cd ../frontend
+npm.cmd ci
+```
+
+Nếu `.env` chưa tồn tại, copy từng `.env.example` thành `.env` trong cùng thư mục; không ghi đè `.env` đã có. Máy khởi tạo đã có cấu hình Atlas cục bộ do người dùng tự điền, không có trong Git. Máy clone khác cần tự điền theo [ATLAS_SETUP](docs/ATLAS_SETUP.md). Phase 1 không yêu cầu JWT_SECRET.
+
+Hai terminal từ thư mục repo:
+
+```powershell
+# Terminal backend: chỉ khởi động được khi Atlas URI đúng và kết nối thành công
+cd backend
+npm.cmd run dev
+```
+
+```powershell
+# Terminal frontend
+cd frontend
+npm.cmd run dev
+```
+
+Mở http://localhost:5173 và bấm **Kiểm tra kết nối**. Backend mặc định :5000; `/api/health` chỉ trả 200 `{"status":"ok"}` khi Mongoose đang connected; mất kết nối trả 503 `{message:...}`. Thiếu/sai cấu hình hoặc kết nối DB thất bại thì không mở cổng. serverSelectionTimeoutMS=5000 giới hạn chọn server; phân giải DNS/SRV có thể mất thêm thời gian. Không log URI/secret. Frontend kết nối thất bại trước khi Atlas sẵn sàng là hành vi đúng, không có server giả.
+
+VITE_API_URL công khai, không chứa secret. CLIENT_ORIGIN là origin chính xác, không dấu `/` cuối; mặc định http://localhost:5173. Không dùng 127.0.0.1 thay localhost mà chưa đổi origin tương ứng. Sau sửa env, khởi động lại tiến trình liên quan. Frontend strictPort để tránh tự đổi cổng gây sai CORS. Routes nghiệp vụ chỉ là placeholder, không được bảo vệ Auth ở Phase 1 và không có dữ liệu nghiệp vụ.
+
+```powershell
+# Kiểm thử không cần Atlas URI, từ backend
+npm.cmd test
+# Integration test thật, chỉ ping, HTTP health và ngắt connection riêng của test
+npm.cmd run test:atlas
+# Build và preview, từ frontend
+npm.cmd run build
+npm.cmd run preview
+```
+
+Preview chạy http://localhost:4173. Nếu muốn gọi backend từ preview, tạm đổi CLIENT_ORIGIN thành http://localhost:4173 và restart backend; trả lại :5173 khi dùng dev. Backend production command là `npm.cmd start`, chưa deploy. DevTools Network dùng để kiểm tra URL/status/JSON; T01-T08 nghiệp vụ chưa chạy.
+
+Nghiệm thu hiện tại: npm ci cả hai thư mục giữ nguyên lockfile/.env; 15/15 backend tests đạt; test:atlas đạt ping thật, health 200/CORS và 503 sau ngắt connection riêng. Browser kiểm tra desktop, mobile 400px, loading trên 3G, Offline báo lỗi và phục hồi về success; route /teams refresh đúng. Dev/preview HTTP fallback và assets production đạt. DevTools có runtime.lastError liên quan browser extension/profile và lỗi mạng chủ động tạo khi Offline; không dùng chúng để tuyên bố console tuyệt đối không lỗi. Không có blocker Foundation còn mở. Người dùng đã xác nhận nghiệm thu Phase 1; chỉ bắt đầu Phase 2 khi có yêu cầu mới.
 
 ## Nhóm, kiểm thử và bàn giao
 
 Tên thành viên chưa cung cấp. TV1 UI/Hackathon/Admin; TV2 nền tảng/DB/Auth; TV3 Team/Task; TV4 Registration/Dashboard/tích hợp/deploy. Mỗi người làm cả FE/BE và test/tài liệu module mình.
 
-Phase 0 kiểm tra tĩnh tài liệu/skeleton; T01-T08 chưa chạy. Kế hoạch các Phase, test và gate ở IMPLEMENTATION_PLAN; bằng chứng tại PROGRESS. Không tự commit/push/deploy. Demo URL chưa có; tài khoản demo sẽ cung cấp riêng qua kênh phù hợp, không ghi mật khẩu vào repo.
+Kế hoạch các Phase/test/gate ở IMPLEMENTATION_PLAN; bằng chứng tại PROGRESS và PHASE_1_TEST_REPORT. T01-T08 nghiệp vụ chưa chạy. Không tự commit/push/deploy. Demo URL chưa có; tài khoản demo sẽ cung cấp riêng qua kênh phù hợp, không ghi mật khẩu vào repo.

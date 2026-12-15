@@ -14,7 +14,7 @@
 - Monorepo `frontend/` và `backend/`; một Express backend, một MongoDB. Không microservices, không overengineering.
 - Frontend: React + JavaScript, Vite, Tailwind CSS, React Router, Axios.
 - Backend: Node.js, Express, Mongoose, bcrypt, jsonwebtoken, dotenv, cors; CommonJS (`require/module.exports`), nodemon cho phát triển.
-- Phiên bản Node LTS/npm/Vite/Tailwind và dependencies chưa chốt. Không tự chọn phiên bản hoặc trộn cách cấu hình Tailwind giữa các phiên bản. Chỉ tạo lockfile thật khi được cài ở Phase sau; commit lockfile khi được yêu cầu commit, dùng `npm ci` cho lần cài sau.
+- Người dùng đã chốt bộ phiên bản Phase 1 trong README và hai package.json: Node 24.24.0, npm 11.21.3, React 19.3.1, Vite 8.4.3, Tailwind 4.3.5, Express 5.3.0, Mongoose 9.13.5; MongoDB Atlas. Không tự nâng phiên bản hoặc trộn cách cấu hình Tailwind giữa các phiên bản. Commit lockfile thật khi được yêu cầu commit, dùng `npm ci` cho lần cài sau. bcrypt/jsonwebtoken và Authentication để Phase 2.
 - Giữ vai trò thư mục và owner trong `docs/ARCHITECTURE.md`, `docs/TEAM_ASSIGNMENT.md`. Thông báo trước khi sửa file chung `App.jsx`, `app.js`, `.env.example`; mỗi module xuất router riêng khi triển khai.
 - Giữ nội dung hiện có hợp lệ; chỉ sửa cần thiết. Mã đơn giản, dễ đọc cho sinh viên mới học; không thêm tính năng ngoài MVP. Mở rộng tối đa một tính năng, chỉ sau T01-T08 và khi được yêu cầu.
 

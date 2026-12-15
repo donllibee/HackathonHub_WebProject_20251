@@ -1,13 +1,25 @@
 # Tiến độ dự án
 
-Cập nhật: 2026-12-15 (Asia/Saigon). Baseline: PDF v1.0, 13 trang; yêu cầu người dùng chỉ Phase 0.
+## Kiểm tra môi trường phát triển bổ sung (lịch sử trước Phase 1)
+
+Kiểm tra ngày 2026-12-15 theo yêu cầu riêng của người dùng; không bắt đầu Phase 1.
+
+- Windows x64, PowerShell 5.1.26100.10248; Git 2.55.0.windows.3 và VS Code 1.150.0 có trong PATH. VS Code trả phiên bản nhưng có cảnh báo Crashpad access denied trong môi trường kiểm tra; chưa kiểm tra thao tác GUI.
+- Không tìm thấy node/npm/npx trong PATH; không thấy Node ở các vị trí cài phổ biến đã kiểm tra (Program Files/nodejs, local Programs/nodejs, Volta, nvm). Kết luận terminal hiện tại chưa sẵn sàng chạy Node/npm, không khẳng định máy hoàn toàn không có bản cài ở vị trí khác.
+- Không tìm thấy mongod/mongosh trong PATH hoặc thư mục Program Files/MongoDB. MongoDB local không bắt buộc nếu nhóm chọn Atlas; chưa xác minh tài khoản, mạng hoặc kết nối DB.
+- Hai package.json parse hợp lệ; không scripts/dependencies/node_modules/package-lock.json, env.example tồn tại, đúng giới hạn Phase 0. Chưa thể chạy dev/build/test ứng dụng.
+- Git working tree sạch trước khi ghi bổ sung kết quả này; nhánh main theo dõi origin/main. Không fetch nên chưa xác minh trạng thái remote thực tế.
+- AGENTS.md và PROGRESS.md đọc UTF-8 hợp lệ, không có ký tự thay thế; hiển thị sai dấu khi Get-Content mặc định không chứng minh file hỏng.
+- Chưa cài đặt hoặc thay đổi PATH/execution policy; chưa chọn phiên bản thay nhóm. Cần chốt Q02 rồi chuẩn bị Node/npm trước khi chạy Phase 1; không cần MongoDB local nếu dùng Atlas. Không commit/push/deploy.
+
+Cập nhật: 2026-12-15 (Asia/Saigon). Baseline: PDF v1.0, 13 trang. Người dùng đã cho phép Phase 1, cài công cụ/dependencies và kiểm thử local; yêu cầu dừng chờ khi cần cấu hình Atlas thật.
 
 ## Trạng thái Phase
 
 | Phase | Trạng thái | Ghi chú |
 | --- | --- | --- |
 | 0 Project Initialization | Hoàn thành | Đọc nguồn, chuẩn hóa 9 Markdown, tạo skeleton/env/gitignore, kiểm tra tĩnh |
-| 1 Nền tảng local | Chưa bắt đầu | Chờ yêu cầu mới và chốt phiên bản |
+| 1 Nền tảng local | Hoàn thành - người dùng đã nghiệm thu | Atlas/health/UI thật, npm ci/build/15 test và test:atlas đạt; không tự chuyển Phase 2 |
 | 2 Auth | Chưa bắt đầu | Không triển khai sớm |
 | 3 Hackathon | Chưa bắt đầu | Không triển khai sớm |
 | 4 Team/Task | Chưa bắt đầu | Không triển khai sớm |
@@ -15,7 +27,25 @@ Cập nhật: 2026-12-15 (Asia/Saigon). Baseline: PDF v1.0, 13 trang; yêu cầu
 | 6 Tích hợp/deploy/bàn giao | Chưa bắt đầu | Cần yêu cầu deploy rõ ràng |
 | 7 Mở rộng tùy chọn | Chưa chọn | Tối đa một sau T01-T08 |
 
-Phase 1-7 là kế hoạch đề xuất từ thứ tự tích hợp PDF, không có quyền tự thực hiện.
+Người dùng đã xác nhận kế hoạch/bộ phiên bản và cho phép Phase 1. Phase 2-7 chưa được phép bắt đầu.
+
+## Kết quả Phase 1 đến điểm dừng cấu hình Atlas
+
+- Nhánh `setup/phase-1` đã tạo, bảo toàn 12 dòng PROGRESS chưa commit từ lượt trước; không commit/push/merge/deploy.
+- Node portable 24.24.0 Windows x64 đã tải từ nodejs.org, đối chiếu SHA-256, cài LocalAppData/Programs/HackathonHub và thêm PATH người dùng. npm/npx 11.21.3; không cần UAC. Terminal/VS Code cũ có thể cần mở lại; dùng npm.cmd trên PowerShell.
+- Frontend React 19.3.1, Vite 8.4.3, Tailwind 4.3.5, plugin-react 6.3.1, Router DOM 7.18.7, Axios 1.22.0. Backend Express 5.3.0, Mongoose 9.13.5, dotenv 18.0.10, cors 2.8.6, nodemon 3.1.11. Manifest pin direct versions, lockfiles thật; npm ls đúng; audit install cả hai 0 vulnerabilities tại thời điểm kiểm tra.
+- UI Foundation/layout/routes placeholder, nút health với idle/loading/success/error; Axios chưa token. Backend env validation, CORS đúng origin, JSON/errors, chỉ listen sau DB connected; GET /api/health 200 đúng contract hoặc 503 khi DB disconnected. Không có bypass DB ở runtime.
+- `npm test`: 15/15 đạt, success health dùng test double được ghi rõ; driver failure thật tới localhost không lộ URI/password. Frontend build/dev/preview đạt; HTTP SPA fallback 5 URL đạt. Edge desktop hiển thị đúng và nút khi backend chưa sẵn sàng báo chưa kết nối. Browser navigation bị dừng vì có thao tác người dùng; chưa kiểm tra mobile/console đầy đủ.
+- Đã tạo `.env` cục bộ từ template với URI/secret trống; không đọc/ghi credential thật. Hai env bị ignore. Không Auth/API nghiệp vụ/model/seed/deploy. README và architecture/API cập nhật phần Foundation; hướng dẫn tại [ATLAS_SETUP](ATLAS_SETUP.md), bằng chứng tại [PHASE_1_TEST_REPORT](PHASE_1_TEST_REPORT.md).
+- Lịch sử: lần thử cấu hình Atlas đầu bị từ chối xác thực (MongoServerError 8000), backend không listen. Người dùng đã tự sửa .env; không sửa credential thay người dùng hoặc in URI/host/user/password.
+- Lượt kiểm thử cuối: Atlas kết nối và ping thật thành công; npm start và npm run dev đều chỉ listen sau DB connected. Health 200 đúng contract, CORS/preflight đúng. `npm run test:atlas` đạt ping/health 200 rồi 503 sau disconnect connection riêng; backend chính vẫn healthy. Không ghi dữ liệu hoặc triển khai model/seed/nghiệp vụ.
+- npm ci thực ở cả hai thư mục giữ nguyên lockfile/.env; audit 0 vulnerabilities tại lần kiểm tra. 15/15 backend test sau clean install đạt; production build đạt. Dev/preview HTTP fallback 10 URL + production assets đạt.
+- Browser desktop/Network thấy Axios health 200; /teams navigation/refresh đúng placeholder. Viewport mobile 400×901 hiển thị đúng. 3G hiện loading/nút disabled rồi success; Offline hiện error; khôi phục No throttling và retry success. Đã trả UI về desktop/No throttling. DevTools có runtime.lastError liên quan extension/profile; chưa kiểm tra profile sạch, không báo console tuyệt đối sạch. Không blocker Foundation còn tồn tại.
+- **Phase 1 hoàn tất triển khai, kiểm thử kỹ thuật F01-F12 và được người dùng trực tiếp nghiệm thu thành công.** Chi tiết tại [PHASE_1_TEST_REPORT](PHASE_1_TEST_REPORT.md). Người dùng đã cho phép Git workflow bên dưới; không tự merge/deploy hoặc chuyển Phase 2.
+
+## Git workflow sau nghiệm thu Phase 1
+
+Người dùng đã nghiệm thu Phase 1 và cho phép commit với message `feat: initialize full-stack project foundation`, push nhánh `setup/phase-1` và tạo Pull Request vào `main` nếu có quyền. Không tự merge PR, không triển khai Phase 2. Rà soát staged diff và thông tin nhạy cảm trước commit; kết quả commit/push/PR báo lại trong chat.
 
 ## Khảo sát và kết quả Phase 0
 
@@ -37,17 +67,20 @@ Phase 1-7 là kế hoạch đề xuất từ thứ tự tích hợp PDF, không 
 | D06 | Phase 1-7 có gate, dừng sau mỗi Phase; lộ trình 4 tuần gốc giữ riêng | Đề xuất tổ chức triển khai, không đổi phạm vi |
 | D07 | File khung chỉ TODO, manifest không deps/scripts; không scaffold/cài | Giới hạn Phase 0; scripts đích ghi ở ARCHITECTURE |
 | D08 | Ví dụ list {data:[...]} trang 4 là envelope minh họa; list thật {data:{items,total,page,limit}} | Hợp đồng chi tiết trang 7; cần nhóm biết để tránh dùng sai |
+| D09 | Người dùng chốt bộ phiên bản Phase 1, cho phép cài và chọn MongoDB Atlas | Đã xác nhận; phiên bản thực tế ở README/lockfiles |
+| D10 | Health 503 khi DB disconnected, JSON limit 100kb/413; lỗi startup generic không log URI | Quyết định hạ tầng Phase 1, không đổi endpoint nghiệp vụ |
+| D11 | test:atlas là integration check gọi tường minh, chỉ ping và kiểm tra health 200/503 với connection riêng; npm test không cần Atlas | Đã thực thi đạt, không ghi dữ liệu |
 
 ## Vấn đề cần thống nhất
 
-Tất cả đang mở; không ngăn hoàn thành tài liệu Phase 0. Chốt trước phần triển khai phụ thuộc và cập nhật đồng bộ các tài liệu.
+Các mục chưa ghi đã chốt vẫn mở. Chốt trước phần triển khai phụ thuộc và cập nhật đồng bộ tài liệu.
 
 | ID | Nội dung chưa rõ / thiếu | Người phối hợp / trước khi |
 | --- | --- | --- |
 | Q01 | Tên 4 thành viên, URL repo/quyền collaborator; hậu tố học kỳ 20251 hay 20261 | Cả nhóm; giữ tên hiện tại, trước bàn giao |
-| Q02 | Node LTS/npm/Vite/Tailwind và phiên bản package cụ thể tương thích; cách cài Tailwind | TV1/TV2; trước Phase 1 cài dependencies |
+| Q02 | Đã chốt và cài bộ phiên bản ở README; Tailwind 4 qua Vite plugin, hai lockfiles thật | Đóng cho Phase 1; không tự nâng major |
 | Q03 | Deadline/rubric thật, ngày bắt đầu kế hoạch 4 tuần; hai tài liệu tham khảo chưa cung cấp | Cả nhóm/giảng viên; trước chốt lịch/bàn giao |
-| Q04 | Tài khoản DB/test DB, host FE/BE, hạn mức/network; nguồn dữ liệu mở rộng và chọn tối đa một tính năng | TV2/TV4 và nhóm; DB trước Phase 1, hosting trước deploy, mở rộng sau MVP |
+| Q04 | Atlas cục bộ đã cấu hình và kiểm tra thành công; credential do người dùng quản lý. Host FE/BE, DB test nghiệp vụ, hạn mức và nguồn/tính năng mở rộng vẫn chưa chốt | Không chặn Foundation; chốt DB test trước kiểm thử nghiệp vụ, hosting trước deploy |
 | Q05 | Required/default/nullable và độ dài từng field; allowlist PATCH chính xác; default Task status; validation ngày/giới hạn text; có cho Task deadline quá khứ không | Owner model + TV2; trước model/API tương ứng |
 | Q06 | Public archived detail 404 nhưng dữ liệu cũ phải xem qua API riêng: chỉ summary ở registration/team đã đủ hay cần full detail? Admin detail/khôi phục archive chưa có endpoint | TV1/TV3/TV4; trước tích hợp archived, không tự thêm endpoint |
 | Q07 | page mặc định, sort, parse openOnly, mốc hạn bằng now; query admin/list shape; policy ID sai và 403/404 tài nguyên không thuộc mình; DELETE lặp lại | TV1/TV2 + owner; trước từng API |

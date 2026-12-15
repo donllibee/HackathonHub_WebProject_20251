@@ -1,6 +1,6 @@
 # Đặc tả dự án
 
-Nguồn: PDF v1.0, trang 1, 5-13. Người dùng chỉ cho phép Phase 0 trong lần khởi tạo này. Tài liệu chuẩn hóa yêu cầu, không xác nhận nghiệp vụ đã chạy.
+Nguồn: PDF v1.0, trang 1, 5-13. Phase 0 chuẩn hóa yêu cầu đã hoàn thành; Phase 1 Foundation đã triển khai/kiểm thử với Atlas thật và được người dùng nghiệm thu thành công. Tài liệu này mô tả yêu cầu nghiệp vụ đích, không xác nhận nghiệp vụ đã chạy.
 
 ## Mục tiêu
 
