@@ -1,6 +1,15 @@
 # Tiến độ dự án
 
-## Checkpoint hiện tại — Phase 5 Registration & Dashboard: hoàn tất kỹ thuật, chờ nghiệm thu
+## Checkpoint hiện tại — Phase 6B Deployment Preparation
+
+- Phạm vi 2026-12-15: fetch/sync main `8cc9137`, working tree sạch; tạo `feature/deployment-preparation`. Chỉ chuẩn bị Vercel/Render/Atlas, deploy branch main; không tài khoản hosting/deploy/commit/push/báo cáo BTL.
+- Đã làm: vercel.json SPA/build; render.yaml Free/main/backend/health/env/manual deploy; production guards CLIENT_ORIGIN/API HTTPS; hai env.example; [DEPLOYMENT_GUIDE](DEPLOYMENT_GUIDE.md), [PHASE_6B_TEST_REPORT](PHASE_6B_TEST_REPORT.md). Không đổi .env/dependencies/lockfiles/nghiệp vụ.
+- Kiểm tra: 17 Foundation tests PASS; production build 109 modules PASS; Vercel localhost API bị chặn đúng; bundle API/config JSON PASS; preview 4 SPA routes + JS asset PASS, đã đóng. Không chạy lại T01–T07/DB integration không bị ảnh hưởng. Render YAML đối chiếu docs thủ công, chưa platform validation/online. Scan 13 file thay đổi/build không thấy configured secret; links/whitespace PASS.
+- Bằng chứng 6A: đọc report tại `feature/mvp-integration` commit `ad146bd` (49 HTTP/Atlas + browser hai tài khoản), chưa merge vào main; không tự merge. Q13 browser khác/console sạch giữ mở.
+- Q14: Vercel chỉ pin Node major, chưa bảo đảm exact patch/npm theo bộ đã chốt; cần xem build logs/quyết định nếu khác. Cần user tự cấu hình Atlas prod/user/allowlist, hosting env/domain và review/merge trước deploy. Không blocker chuẩn bị local; chưa đạt T08/hoàn tất Phase 6. Dừng sau 6B.
+
+
+### Checkpoint trước — Phase 5 Registration & Dashboard: hoàn tất kỹ thuật, chờ nghiệm thu
 
 - Phạm vi (2026-12-15): toàn bộ Phase 5 theo yêu cầu hiện tại. Git sạch trên `main` tại `6f2889b` (merge PR #4 Team/Task); tạo `feature/registration-dashboard` từ nền này. Checkpoint Phase 4 “chờ nghiệm thu” bên dưới là lịch sử trước merge. Không commit/push/deploy/chuyển Phase 6.
 - Đã làm: Registration schema/index + 4 API, Dashboard API, `/my-hackathons`, `/dashboard`, SaveButton list/detail. Tái sử dụng Auth, helper validation, Team/Task/Hackathon, Axios, ProtectedRoute/layout; không dependency mới. Đã thông báo sửa chung app.js/App.jsx. Startup chờ unique index Registration trước listen.
