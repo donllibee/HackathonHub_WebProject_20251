@@ -43,6 +43,15 @@ test('config rejects missing URI, invalid scheme, port and origin', () => {
   }
 });
 
+test('production requires an explicit public HTTPS CORS origin and accepts Render PORT', () => {
+  for (const CLIENT_ORIGIN of [undefined, 'http://localhost:5173', 'http://app.example.invalid', 'https://localhost']) {
+    assert.throws(() => readConfig({ ...validEnv, NODE_ENV: 'production', CLIENT_ORIGIN }), /CLIENT_ORIGIN/);
+  }
+  const config = readConfig({ ...validEnv, NODE_ENV: 'production', CLIENT_ORIGIN: 'https://app.example.invalid', PORT: '10000' });
+  assert.equal(config.port, 10000);
+  assert.equal(config.clientOrigin, 'https://app.example.invalid');
+});
+
 test('health returns exact contract with simulated connected DB', async () => {
   await withApp({ isDatabaseReady: () => true }, async (url) => {
     const response = await fetch(url + '/api/health');

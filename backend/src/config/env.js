@@ -18,6 +18,9 @@ function readConfig(env = process.env) {
   if (!['http:', 'https:'].includes(parsed.protocol) || parsed.origin !== clientOrigin) {
     throw new Error('CLIENT_ORIGIN chỉ chứa origin, không path hoặc dấu / cuối.');
   }
+  if (env.NODE_ENV === 'production' && (!env.CLIENT_ORIGIN || parsed.protocol !== 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname))) {
+    throw new Error('Production CLIENT_ORIGIN phải là HTTPS origin công khai được cấu hình rõ ràng.');
+  }
 
   return { port, mongodbUri, clientOrigin };
 }

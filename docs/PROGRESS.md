@@ -1,5 +1,12 @@
 # Tiến độ dự án
 
+## Checkpoint hiện tại — Phase 6B Deployment Preparation
+
+- Phạm vi 2026-12-15: fetch/sync main `8cc9137`, working tree sạch; tạo `feature/deployment-preparation`. Chỉ chuẩn bị Vercel/Render/Atlas, deploy branch main; không tài khoản hosting/deploy/commit/push/báo cáo BTL.
+- Đã làm: vercel.json SPA/build; render.yaml Free/main/backend/health/env/manual deploy; production guards CLIENT_ORIGIN/API HTTPS; hai env.example; [DEPLOYMENT_GUIDE](DEPLOYMENT_GUIDE.md), [PHASE_6B_TEST_REPORT](PHASE_6B_TEST_REPORT.md). Không đổi .env/dependencies/lockfiles/nghiệp vụ.
+- Kiểm tra: 17 Foundation tests PASS; production build 109 modules PASS; Vercel localhost API bị chặn đúng; bundle API/config JSON PASS; preview 4 SPA routes + JS asset PASS, đã đóng. Không chạy lại T01–T07/DB integration không bị ảnh hưởng. Render YAML đối chiếu docs thủ công, chưa platform validation/online. Scan 13 file thay đổi/build không thấy configured secret; links/whitespace PASS.
+- Bằng chứng 6A: đọc report tại `feature/mvp-integration` commit `ad146bd` (49 HTTP/Atlas + browser hai tài khoản), chưa merge vào main; không tự merge. Q13 browser khác/console sạch giữ mở.
+- Q14: Vercel chỉ pin Node major, chưa bảo đảm exact patch/npm theo bộ đã chốt; cần xem build logs/quyết định nếu khác. Cần user tự cấu hình Atlas prod/user/allowlist, hosting env/domain và review/merge trước deploy. Không blocker chuẩn bị local; chưa đạt T08/hoàn tất Phase 6. Dừng sau 6B.
 ## Checkpoint hiện tại — Phase 6A Integration & Security Review
 
 - Phạm vi 2026-12-15: Phase 6A được yêu cầu; fetch origin, fast-forward main tới `8cc9137`, tạo `feature/mvp-integration` từ working tree sạch. Không commit/push/deploy/Phase 6B/báo cáo BTL.

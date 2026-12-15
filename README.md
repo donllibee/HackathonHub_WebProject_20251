@@ -31,6 +31,7 @@ Nguồn yêu cầu: [PDF v1.0, 13 trang](HackathonHub_Phan_cong_va_huong_dan_tri
 - [Kế hoạch Phase và nghiệm thu](docs/IMPLEMENTATION_PLAN.md)
 - [Phân công và lộ trình 4 tuần](docs/TEAM_ASSIGNMENT.md)
 - [Tiến độ, quyết định và vấn đề](docs/PROGRESS.md)
+- [Chuẩn bị deployment Vercel / Render / Atlas](docs/DEPLOYMENT_GUIDE.md)
 
 ## Phạm vi và stack
 
