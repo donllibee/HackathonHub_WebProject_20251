@@ -9,7 +9,9 @@
 - Giới hạn: kiểm chứng trên MongoDB local chứ không phải Atlas (Atlas online trả 403 cho origin `localhost`); chưa đo contrast, zoom 200% hoặc thử Safari/thiết bị thật. Dữ liệu E2E nằm trong DB local, không ảnh hưởng dữ liệu dự án; script kiểm tra tạm đã xóa.
 - Blocker: không có. Nghiệm thu UI chi tiết vẫn thuộc người dùng.
 - Ghi chú: `main` đã công bố dừng phát triển để bàn giao (PR #9) và coi đề xuất này là chờ chọn; người dùng/owner trực tiếp chọn và yêu cầu triển khai gói này trong session hiện tại, không chuyển Phase 7 và không mở Phase mới.
-- Tiếp theo: PR #10 chờ review/merge; chưa làm U05–U06/F02–F03/A01, chưa thu thập minh chứng hoặc báo cáo.
+- Bổ sung cùng lượt (2026-12-16): kiểm chứng online thật — HTTPS FE/BE, health 200, CORS production 200 / origin lạ 403, SPA deep link 200, console 0 error trên site đang chạy; smoke Bỏ lưu (hủy → 0 request, đồng ý → `DELETE 200`) và link ngoài (`target=_blank`, `rel="noopener noreferrer"`) trên production build + DB thật. Ghi tại [6E](PHASE_6E_LIVE_VERIFICATION.md). Q13 đóng một phần (chưa Bỏ lưu trên DB online vì DB production rỗng); Q14 vẫn mở vì thiếu quyền Vercel/Render đọc build log; deployed commit chưa xác minh.
+- Tài liệu bàn giao hoàn thiện: [BAO_CAO_BTL](BAO_CAO_BTL.md) (bản nháp kỹ thuật, chưa có rubric Q03), [SLIDES_DEMO](SLIDES_DEMO.md) (dàn slide + kịch bản demo 10 phút + dự phòng), cập nhật bảng việc mở trong [HANDOVER](HANDOVER.md) §5 và link ở README. Chưa thu bộ ảnh/log minh chứng chính thức, chưa duyệt slide với nhóm.
+- Tiếp theo: PR #10 chờ review/merge (merge `main` = deploy production, cần nhóm đồng ý); còn mở Q14, deployed commit, nghiệm thu UI chi tiết, rubric/deadline (Q03); chưa làm U05–U06/F02–F03/A01.
 
 ### Checkpoint trước — Technical Handover, dừng phát triển
 

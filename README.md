@@ -24,6 +24,9 @@ Nguồn yêu cầu: [PDF v1.0, 13 trang](HackathonHub_Phan_cong_va_huong_dan_tri
 ## Tài liệu
 
 - [Technical Handover](docs/HANDOVER.md)
+- [Kiểm chứng online Phase 6E](docs/PHASE_6E_LIVE_VERIFICATION.md)
+- [Báo cáo BTL (bản nháp)](docs/BAO_CAO_BTL.md)
+- [Slide và kịch bản demo](docs/SLIDES_DEMO.md)
 - [Đề xuất Product Enhancement](docs/PRODUCT_ENHANCEMENT_PLAN.md)
 - [Quy tắc Codex](AGENTS.md)
 - [Yêu cầu và phạm vi MVP](docs/PROJECT_SPEC.md)
