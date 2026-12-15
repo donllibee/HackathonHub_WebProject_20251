@@ -7,6 +7,13 @@
 - Kiểm tra: 17 Foundation tests PASS; production build 109 modules PASS; Vercel localhost API bị chặn đúng; bundle API/config JSON PASS; preview 4 SPA routes + JS asset PASS, đã đóng. Không chạy lại T01–T07/DB integration không bị ảnh hưởng. Render YAML đối chiếu docs thủ công, chưa platform validation/online. Scan 13 file thay đổi/build không thấy configured secret; links/whitespace PASS.
 - Bằng chứng 6A: đọc report tại `feature/mvp-integration` commit `ad146bd` (49 HTTP/Atlas + browser hai tài khoản), chưa merge vào main; không tự merge. Q13 browser khác/console sạch giữ mở.
 - Q14: Vercel chỉ pin Node major, chưa bảo đảm exact patch/npm theo bộ đã chốt; cần xem build logs/quyết định nếu khác. Cần user tự cấu hình Atlas prod/user/allowlist, hosting env/domain và review/merge trước deploy. Không blocker chuẩn bị local; chưa đạt T08/hoàn tất Phase 6. Dừng sau 6B.
+## Checkpoint hiện tại — Phase 6A Integration & Security Review
+
+- Phạm vi 2026-12-15: Phase 6A được yêu cầu; fetch origin, fast-forward main tới `8cc9137`, tạo `feature/mvp-integration` từ working tree sạch. Không commit/push/deploy/Phase 6B/báo cáo BTL.
+- Đã làm: script `backend/scripts/check-mvp-integration.js`, đối chiếu báo cáo Phase 1–3/5 và checkpoint Phase 4 (không có report riêng), review authentication/authorization/ownership/validation/CORS/secrets. Không phát hiện lỗi ứng dụng cần sửa; không đổi mã app/env/dependency/lockfile.
+- Kiểm tra mới: 49 HTTP/Atlas checks xuyên T01–T07 PASS; browser 2 tài khoản Member done → board 100% → Dashboard/reload → Leader thấy cùng trạng thái PASS; production build PASS. npm audit frontend all/backend prod: 0 advisory; scan 112 files/build không chứa configured secret. Xem [PHASE_6A_TEST_REPORT](PHASE_6A_TEST_REPORT.md) cho ma trận/bằng chứng tái sử dụng/giới hạn.
+- Dữ liệu: test DB riêng, cleanup fixtures theo ID/email; harness browser tạm đã xóa. Browser dừng sau khi phát hiện input người dùng, tab test có thể còn mở; không điều khiển tiếp cửa sổ đang dùng.
+- Q13: chưa xác nhận browser khác/console sạch theo gate Phase 6; UI Bỏ lưu/link ngoài chưa thao tác browser mới. Không còn blocker API/DB/build; chưa kết luận toàn Phase 6 hoàn tất. Tiếp theo: nghiệm thu Phase 6A và hoàn thành gate browser còn mở trong phạm vi được phép; chỉ sang 6B khi người dùng yêu cầu.
 
 
 ### Checkpoint trước — Phase 5 Registration & Dashboard: hoàn tất kỹ thuật, chờ nghiệm thu
