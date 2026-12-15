@@ -1,6 +1,6 @@
 # Product Review & Enhancement Plan
 
-Ngày: 2026-12-16 · Trạng thái: **Đề xuất, chờ người dùng lựa chọn; chưa triển khai**.
+Ngày: 2026-12-16 · Trạng thái: **Đã chọn và triển khai gói U01–U04 + F01 trên `feature/enhancements-p1`; chờ nghiệm thu UI.** U05–U06/F02–F03/A01 chưa chọn.
 
 ## 1. Phạm vi và căn cứ
 
@@ -65,4 +65,4 @@ UI/UX cải thiện cách trình bày và tương tác trên nghiệp vụ có s
 - **Gói khuyến nghị để chọn:** U01–U04 + F01 trước; U05–U06/F02–F03 chỉ chọn theo nhu cầu sau đó. Hoãn A01; Phase 7 vẫn tối đa một tính năng, chỉ sau T01–T08 và yêu cầu riêng. Q13/Q14 ở [PROGRESS](PROGRESS.md) còn mở, review này không đóng gate.
 - Khi được xác nhận mới chia task triển khai theo ID; chỉ kiểm tra module và hồi quy phụ thuộc trực tiếp, build cùng smoke các luồng bị ảnh hưởng, kiểm tra responsive/accessibility theo tiêu chí trên. Không chạy lại toàn hệ thống nếu không có thay đổi hoặc gate đòi hỏi. Người dùng nghiệm thu UI chi tiết trước khi thu thập minh chứng.
 
-**Chờ lựa chọn ID/gói; chưa triển khai bất kỳ đề xuất nào, chưa chuyển Phase và chưa thu thập minh chứng/báo cáo/slide.**
+**Đã triển khai U01–U04 + F01 (chỉ frontend); bằng chứng và giới hạn tại [PROGRESS](PROGRESS.md). U05–U06/F02–F03/A01 chưa triển khai; chưa chuyển Phase và chưa thu thập minh chứng/báo cáo/slide.**

@@ -1,6 +1,17 @@
 # Tiến độ dự án
 
-## Checkpoint hiện tại — Technical Handover, dừng phát triển
+## Checkpoint hiện tại — Product Enhancement gói U01–U04 + F01
+
+- Phạm vi 2026-12-16: người dùng chọn gói khuyến nghị U01–U04 + F01 trong [PRODUCT_ENHANCEMENT_PLAN](PRODUCT_ENHANCEMENT_PLAN.md). Nhánh `feature/enhancements-p1` từ `main` `ef53c87`, rebase lên `ac67766` (merge PR #9 bàn giao); chỉ frontend, không đổi backend/schema/API/env/dependency; người dùng yêu cầu commit/push và mở PR, không deploy hoặc chuyển Phase.
+- Đã làm: `components/{Button,Input,Loading,EmptyState,ErrorMessage}.jsx` hết TODO và dùng ở trang bị sửa; nhãn tiếng Việt thống nhất (nav “Tổng quan”, “Quản trị”, “Trưởng nhóm”), 404 trỏ về danh sách; navbar wrap gọn cho mobile; form Teams/Task chuyển sang grid `min-w-0`, select `truncate`; confirm trước khi xóa Task/xóa thành viên/bỏ lưu; Teams tách lỗi danh sách đội và lỗi lựa chọn cuộc thi, Hồ sơ tách success/error, Đã lưu có thông báo sau thao tác; `features/registrations/RegistrationsContext.jsx` đọc danh sách đã lưu một lần và SaveButton lấy trạng thái từ đó (sống qua reload), giữ `state.from` khi chuyển login↔register.
+- Công cụ: cài Node 24.24.0 + npm 11.21.3 đúng pin (tarball nodejs.org, đối chiếu SHA-256) và MongoDB 8.0.14 (`--replSet rs0`, cổng 27018) để chạy backend thật `:5500` + frontend `:5190`; `.env` local tự sinh, bị ignore và đã xóa sau kiểm tra.
+- Kiểm tra production build + preview `:5190` trên backend/DB thật (DB `hackathonhub_local`): PASS build 113 modules; đăng ký tài khoản mới qua UI → quay lại đúng `/hackathons/:id` (giữ `state.from` cả nhánh login→register); lưu cuộc thi → “Đã lưu”, reload giữ trạng thái, DB có registration `saved`; danh sách chỉ 1 `GET /api/registrations` (dev StrictMode gọi 2 lần, production 1 lần); bỏ lưu: hủy → 0 request, đồng ý → `DELETE 200`, DB còn 0 registration; đổi trạng thái → DB `preparing`; tạo đội + Task → Task `done` cho tiến độ 100% → hủy xóa không gửi request, đồng ý xóa `DELETE 200`, DB còn 0 Task; Tổng quan hiển thị số thật; 0 uncaught/0 console error; không tràn ngang ở 360/390/768/1280 cho danh sách, chi tiết, Đã lưu, đội, chi tiết đội, board, Tổng quan, Hồ sơ, 404.
+- Giới hạn: kiểm chứng trên MongoDB local chứ không phải Atlas (Atlas online trả 403 cho origin `localhost`); chưa đo contrast, zoom 200% hoặc thử Safari/thiết bị thật. Dữ liệu E2E nằm trong DB local, không ảnh hưởng dữ liệu dự án; script kiểm tra tạm đã xóa.
+- Blocker: không có. Nghiệm thu UI chi tiết vẫn thuộc người dùng.
+- Ghi chú: `main` đã công bố dừng phát triển để bàn giao (PR #9) và coi đề xuất này là chờ chọn; người dùng/owner trực tiếp chọn và yêu cầu triển khai gói này trong session hiện tại, không chuyển Phase 7 và không mở Phase mới.
+- Tiếp theo: PR #10 chờ review/merge; chưa làm U05–U06/F02–F03/A01, chưa thu thập minh chứng hoặc báo cáo.
+
+### Checkpoint trước — Technical Handover, dừng phát triển
 
 - Phạm vi 2026-12-16: dừng tại checkpoint, chuyển Product Enhancement từ Phase 7 trở đi cho thành viên khác; chỉ bàn giao tài liệu, chưa cấp quyền triển khai Phase mới.
 - Git trước sửa: sạch trên `main`, HEAD `ef53c87`, tracking origin/main không ahead/behind theo ref local; không fetch. Baseline mã MVP `743ec04`, chưa xác nhận deployed commit. Người dùng đã yêu cầu commit/push tài liệu qua nhánh `docs/technical-handover`; không merge hoặc deploy.
@@ -103,6 +114,7 @@ Cập nhật: 2026-12-15 (Asia/Saigon). Baseline: PDF v1.0, 13 trang. Người d
 | 5 Registration/Dashboard | Có bằng chứng kỹ thuật; MVP online được nghiệm thu tổng quát | T04/T07, build/browser smoke PASS; xem PHASE_5_TEST_REPORT |
 | 6 Tích hợp/deploy/bàn giao | 6A/6B đã merge; 6C nghiệm thu tổng quát; 6D baseline tài liệu | Q13/Q14 và chi tiết T08 còn mở; báo cáo BTL/slide/demo chưa làm |
 | 7 Mở rộng tùy chọn | Chưa chọn | Tối đa một sau T01-T08 |
+| Enhancement P1 (U01–U04, F01) | Đã triển khai trên `feature/enhancements-p1`, đã push + mở PR, chờ nghiệm thu UI | Chỉ frontend; không deploy |
 
 ## Checkpoint Phase 2
 

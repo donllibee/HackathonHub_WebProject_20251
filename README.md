@@ -5,7 +5,7 @@ A web platform for discovering hackathons, tracking registrations, managing team
 
 ## Trạng thái và baseline MVP
 
-**Đã dừng phát triển để bàn giao ngày 2026-12-16.** Người kế thừa bắt đầu tại [HANDOVER](docs/HANDOVER.md): setup máy mới, quyền truy cập, gate còn mở và cách tiếp tục với Codex. Product Enhancement chuyển cho thành viên khác, vẫn là đề xuất chờ chọn; chưa triển khai Phase 7. HEAD khi bắt đầu bàn giao là `ef53c87`; phân biệt với baseline mã MVP bên dưới.
+**Đã dừng phát triển để bàn giao ngày 2026-12-16.** Người kế thừa bắt đầu tại [HANDOVER](docs/HANDOVER.md): setup máy mới, quyền truy cập, gate còn mở và cách tiếp tục với Codex. Product Enhancement vẫn do thành viên khác tiếp nhận; owner đã chọn gói U01–U04 + F01 và gói này đang ở PR #10 (`feature/enhancements-p1`), chưa chuyển Phase 7. HEAD khi bắt đầu bàn giao là `ef53c87`; phân biệt với baseline mã MVP bên dưới.
 
 Ngày 2026-12-16, người dùng xác nhận đã triển khai và nghiệm thu website online:
 
