@@ -16,7 +16,8 @@
     "test:auth": "node scripts/check-auth.js",
     "seed:admin": "node scripts/seed-admin.js",
     "seed:hackathons": "node scripts/seed-hackathons.js",
-    "test:hackathons": "node scripts/check-hackathons.js"
+    "test:hackathons": "node scripts/check-hackathons.js",
+    "test:teams": "node scripts/check-teams.js"
   },
   "dependencies": {
     "bcrypt": "6.0.0",

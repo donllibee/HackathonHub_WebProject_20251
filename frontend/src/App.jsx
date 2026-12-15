@@ -8,6 +8,8 @@ import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Profile from './pages/Profile.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import Teams from './pages/Teams.jsx';
+import TeamDetail from './pages/TeamDetail.jsx';
 
 export default function App() {
   return (
@@ -22,9 +24,9 @@ export default function App() {
         </Route>
         <Route element={<ProtectedRoute />}>
         <Route path="profile" element={<Profile />} />
-        <Route path="teams" element={<Placeholder title="Đội thi" />} />
-        <Route path="teams/:id" element={<Placeholder title="Chi tiết đội" />} />
-        <Route path="teams/:id/board" element={<Placeholder title="Bảng công việc" />} />
+        <Route path="teams" element={<Teams />} />
+        <Route path="teams/:id" element={<TeamDetail />} />
+        <Route path="teams/:id/board" element={<TeamDetail board />} />
         <Route path="my-hackathons" element={<Placeholder title="Cuộc thi đã lưu" />} />
         <Route path="dashboard" element={<Placeholder title="Dashboard" />} />
         </Route>

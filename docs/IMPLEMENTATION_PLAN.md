@@ -1,6 +1,6 @@
 # Kế hoạch triển khai và nghiệm thu
 
-Nguồn: PDF trang 3, 6-13; Phase 0 và quy trình dừng do người dùng quy định. PDF có lộ trình 4 tuần, chưa đánh số Phase. Phân chia Phase 1-7 dưới đây là **đề xuất tổ chức triển khai**, không phải quyết định nghiệp vụ mới hoặc cho phép tự bắt đầu. Mỗi Phase chỉ chạy khi người dùng yêu cầu rõ ràng.
+Nguồn: PDF trang 3, 6-13; Phase 0 và quy trình dừng do người dùng quy định. PDF có lộ trình 4 tuần, chưa đánh số Phase. Người dùng xác nhận ngày 2026-12-15: tài liệu này là kế hoạch triển khai chính thức; Phase 4 Team/Task, Phase 5 Registration/Dashboard, kiểm thử toàn hệ thống tại Phase 6. Mỗi Phase chỉ chạy khi người dùng yêu cầu rõ ràng; không tự commit/push/deploy.
 
 ## Quy trình chung
 
@@ -22,6 +22,8 @@ Phase 1 có kết nối DB/health vì thuộc nền tảng PDF, nhưng **không 
 Tiến độ thực tế: Phase 1 đã hoàn tất triển khai và kiểm thử kỹ thuật, gồm clean install, backend unit/HTTP tests, Atlas ping thật, health 200/503, browser FE–BE–DB và các trạng thái UI, mobile, build/preview. Bộ phiên bản ở README; ma trận F01-F12 và bằng chứng tại [PHASE_1_TEST_REPORT](PHASE_1_TEST_REPORT.md). Người dùng đã trực tiếp nghiệm thu Phase 1 thành công; không chuyển Phase 2 khi chưa có yêu cầu mới. Tài liệu cài máy mới ở [ATLAS_SETUP](ATLAS_SETUP.md).
 
 ## Gate MVP giữ nguyên PDF trang 12
+
+Phase 4 đã triển khai trên `feature/teams-tasks`, chờ người dùng nghiệm thu: T05/T06 47 HTTP/Atlas checks và hai race PASS; 26 regression + 1 validation test, production build và browser smoke PASS. Chi tiết ngắn, giới hạn và cách nghiệm thu tại checkpoint [PROGRESS](PROGRESS.md). Các trạng thái Phase trước dưới đây là lịch sử; chưa chuyển Phase 5.
 
 Phase 3 đã triển khai và kiểm tra T01/T02 trên `feature/hackathons`: 26 local tests, 53 HTTP/Atlas checks, hồi quy 25 Auth checks, browser public/Admin/mobile/loading/empty/error và production build đạt. Đang chờ người dùng nghiệm thu; bằng chứng và cách kiểm tra tại [PHASE_3_TEST_REPORT](PHASE_3_TEST_REPORT.md). Không chuyển Phase 4, commit/push/deploy khi chưa có yêu cầu.
 

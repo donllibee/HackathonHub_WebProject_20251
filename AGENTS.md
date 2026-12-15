@@ -45,7 +45,7 @@
 2. Triển khai đúng phạm vi; giữ các thay đổi của người dùng.
 3. Chỉ chạy test của module hiện tại và regression test cho chức năng thực sự bị ảnh hưởng, xác định theo thay đổi và phụ thuộc trực tiếp. Giữ đầy đủ kiểm thử nghiệp vụ ca đúng/sai, bảo mật, phân quyền và Database Integration cần thiết; không dùng mock thay cho kiểm chứng DB thật bắt buộc. Trước nghiệm thu Phase có triển khai ứng dụng, hoàn thành build và mọi kiểm tra bắt buộc trong kế hoạch. Không chạy lại test đã PASS khi mã nguồn liên quan, cấu hình, dependency và điều kiện kiểm thử không thay đổi, trừ khi có bằng chứng nghi ngờ kết quả cũ. Sửa lỗi, ghi kết quả thực tế; không báo PASS cho kiểm thử chưa chạy.
 4. Hạn chế browser automation ở smoke test và các luồng quan trọng của phần đang làm hoặc bị ảnh hưởng; người dùng nghiệm thu giao diện chi tiết. Vẫn kiểm tra đủ các trạng thái UI và tiêu chí bắt buộc trong kế hoạch, không tự bỏ gate nghiệm thu.
-5. Tập trung kiểm thử toàn hệ thống tại Phase 9 theo yêu cầu người dùng; không chạy lại toàn hệ thống ở mỗi task. Kế hoạch hiện tại mới có Phase 0–7: ghi điểm chưa khớp trong `docs/PROGRESS.md`, không tự đánh số lại Phase hoặc dời/bỏ kiểm thử tích hợp, E2E và gate nghiệm thu đang bắt buộc ở các Phase hiện có.
+5. Tập trung kiểm thử toàn hệ thống tại Phase 6 theo `docs/IMPLEMENTATION_PLAN.md`, được người dùng xác nhận là kế hoạch chính thức ngày 2026-12-15; không chạy lại toàn hệ thống ở mỗi task. Giữ kiểm thử tích hợp, E2E và gate nghiệm thu bắt buộc của từng Phase; không tự đánh số lại hoặc chuyển Phase.
 6. Chỉ cập nhật tài liệu cần thiết và checkpoint ngắn trong `docs/PROGRESS.md`: trạng thái, quyết định, vấn đề, bằng chứng kiểm tra.
 7. Báo cáo ngắn gọn kết quả, file thay đổi, cách kiểm tra và giới hạn; dừng chờ yêu cầu mới.
 

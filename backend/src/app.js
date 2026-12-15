@@ -17,6 +17,7 @@ function createApp({ clientOrigin, isDatabaseReady = () => mongoose.connection.r
   app.use(express.json({ limit: '100kb' }));
   app.use('/api/auth', require('./routes/auth.routes'));
   app.use('/api', require('./routes/hackathon.routes'));
+  app.use('/api/teams', require('./routes/team.routes'));
 
   const router = express.Router();
   router.get('/health', (req, res) => {
