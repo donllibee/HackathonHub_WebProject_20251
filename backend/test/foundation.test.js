@@ -8,7 +8,7 @@ const readConfig = require('../src/config/env');
 const { startServer } = require('../src/server');
 
 const origin = 'http://localhost:5173';
-const validEnv = { PORT: '5000', MONGODB_URI: 'mongodb://127.0.0.1:1/foundation_test', CLIENT_ORIGIN: origin };
+const validEnv = { JWT_SECRET: 'foundation-test-secret-only-32-bytes', PORT: '5000', MONGODB_URI: 'mongodb://127.0.0.1:1/foundation_test', CLIENT_ORIGIN: origin };
 
 // Health success below uses an explicit test double, never a real Atlas connection.
 async function withApp(options, check) {
@@ -94,7 +94,7 @@ test('CORS rejects another origin without allowing it', async () => {
 
 test('unknown endpoint is JSON 404; business/auth endpoints do not exist', async () => {
   await withApp({}, async (url) => {
-    for (const endpoint of ['/api/missing', '/api/hackathons', '/api/auth/me']) {
+    for (const endpoint of ['/api/missing', '/api/hackathons']) {
       const response = await fetch(url + endpoint);
       assert.equal(response.status, 404);
       assert.deepEqual(await response.json(), { message: 'Không tìm thấy endpoint.' });
@@ -132,6 +132,7 @@ test('startup awaits DB connection before creating app and listening (test doubl
   const connected = new Promise((resolve) => { finishConnection = resolve; });
   const started = startServer({
     env: validEnv,
+    initUsers: async () => {},
     connect: async () => { steps.push('connect'); await connected; steps.push('connected'); },
     makeApp: () => {
       steps.push('app');
@@ -148,6 +149,7 @@ test('DB failure prevents app creation and listen', async () => {
   let appCreated = false;
   await assert.rejects(startServer({
     env: validEnv,
+    initUsers: async () => {},
     connect: async () => { throw new Error('connection failed'); },
     makeApp: () => { appCreated = true; },
   }), /connection failed/);
@@ -158,6 +160,14 @@ test('invalid config fails before any DB connection attempt', async () => {
   let attempted = false;
   await assert.rejects(startServer({ env: {}, connect: async () => { attempted = true; } }), /MONGODB_URI/);
   assert.equal(attempted, false);
+});
+
+test('Auth startup rejects missing or short JWT secret before connecting', async () => {
+  for (const JWT_SECRET of ['', 'short']) {
+    let attempted = false;
+    await assert.rejects(startServer({ env: { ...validEnv, JWT_SECRET }, connect: async () => { attempted = true; } }), /JWT_SECRET/);
+    assert.equal(attempted, false);
+  }
 });
 
 function runServer(env) {

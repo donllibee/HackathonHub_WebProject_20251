@@ -7,6 +7,8 @@ function errorHandler(error, req, res, next) {
   if (error.type === 'entity.too.large') {
     return res.status(413).json({ message: 'Request quá lớn.' });
   }
+  if (error.code === 11000) return res.status(409).json({ message: 'Email đã được sử dụng.' });
+  if (error.status === 400 || error.name === 'ValidationError') return res.status(400).json({ message: 'Dữ liệu không hợp lệ.' });
   if (error.status === 403) {
     return res.status(403).json({ message: 'Origin không được phép.' });
   }

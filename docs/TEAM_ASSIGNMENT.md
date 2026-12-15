@@ -11,6 +11,8 @@ Nguồn: PDF trang 1-3, 6-13. Tên thật chưa được cung cấp; giữ TV1-T
 
 Mỗi người tự viết API và giao diện module, kiểm thử và tài liệu phần mình; trao đổi TV2 khi đổi schema. Mỗi người trình bày module và HTTP flow khi bảo vệ.
 
+Phase 2 đã chốt các route Auth /login, /register, /profile theo xác nhận người dùng; các ghi chú URL Auth chưa chốt trong bảng phân công gốc bên dưới là lịch sử Phase 0.
+
 ## File và màn hình sở hữu
 
 | Owner | Backend | Frontend / route |

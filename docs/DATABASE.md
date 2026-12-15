@@ -6,9 +6,11 @@ Kiểu dưới đây chuẩn hóa theo ý nghĩa trường và quy ước Object
 
 ## users - TV2
 
+Phase 2: User model đã triển khai và kiểm thử trên DB test riêng. Theo quyết định người dùng: name required/trim 1–100, email required/trim/lowercase ≤254 và unique index, passwordHash required/select:false, role required/default user enum user/admin. API register không nhận role; GET/PATCH profile không trả hash. Các collection khác vẫn chưa triển khai.
+
 | Trường | Kiểu / ràng buộc đã nêu |
 | --- | --- |
-| name | String; validate tên và độ dài hợp lý, ngưỡng chưa chốt |
+| name | String required, trim; độ dài 1–100 theo xác nhận Phase 2 |
 | email | String; lowercase, unique |
 | passwordHash | String; bcrypt, không trả qua API |
 | role | String enum user/admin; register tạo user, không cho tự chọn admin |

@@ -4,9 +4,11 @@ const createApp = require('./app');
 const connectDB = require('./config/db');
 const readConfig = require('./config/env');
 
-async function startServer({ env = process.env, connect = connectDB, makeApp = createApp } = {}) {
+async function startServer({ env = process.env, connect = connectDB, makeApp = createApp, initUsers = () => require('./models/User').init() } = {}) {
   const config = readConfig(env);
+  if (!env.JWT_SECRET || Buffer.byteLength(env.JWT_SECRET) < 32) throw new Error('JWT_SECRET needs at least 32 bytes');
   await connect(config.mongodbUri);
+  await initUsers();
   const app = makeApp({ clientOrigin: config.clientOrigin });
   return new Promise((resolve, reject) => {
     const server = app.listen(config.port, () => resolve(server));
@@ -28,7 +30,7 @@ if (require.main === module) {
     process.once('SIGTERM', shutdown);
   }).catch(async () => {
     // Do not print raw driver errors: they can contain credentials or the URI.
-    console.error('Không thể khởi động backend. Kiểm tra PORT, CLIENT_ORIGIN, MONGODB_URI và quyền truy cập Atlas trong backend/.env.');
+    console.error('Không thể khởi động backend. Kiểm tra PORT, CLIENT_ORIGIN, MONGODB_URI, JWT_SECRET và quyền truy cập Atlas trong backend/.env.');
     await mongoose.disconnect();
     process.exitCode = 1;
   });

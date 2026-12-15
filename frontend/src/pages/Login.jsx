@@ -1,1 +1,2 @@
-// TV2: TODO Phase 2 - Login page; confirm UI route first.
+import AuthForm from '../features/auth/AuthForm.jsx';
+export default function Login() { return <AuthForm />; }

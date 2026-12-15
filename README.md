@@ -5,6 +5,14 @@ A web platform for discovering hackathons, tracking registrations, managing team
 
 ## Trạng thái
 
+**Phase 2 đã được người dùng nghiệm thu thành công trên feature/auth.** 22 local tests, 25 Atlas integration checks và browser E2E đạt. Xem [báo cáo Phase 2](docs/PHASE_2_TEST_REPORT.md). Không triển khai Phase 3.
+
+Auth: `/register`, `/login`, `/profile`; đăng ký tạo User, đăng nhập lưu token trong sessionStorage của tab, reload khôi phục qua `/api/auth/me`; logout xóa token. JWT HS256 hết hạn sau 2 giờ; logout không thu hồi token đã cấp. Backend luôn quyết định quyền bằng role hiện tại trong DB, Admin không mặc nhiên có quyền đội.
+
+Backend đã cài bcrypt 6.0.0 và jsonwebtoken 9.0.3. Điền JWT_SECRET ngẫu nhiên ≥32 byte vào backend/.env (máy hiện tại đã tạo cục bộ nếu trước đó trống); không chia sẻ secret. `npm.cmd run seed:admin` cần ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD trong .env cục bộ, chỉ tạo Admin mới, từ chối email đã có. Không tự động chạy seed và không có endpoint tự nâng quyền.
+
+Kiểm tra Auth: từ backend chạy `npm.cmd test` (không cần DB) và `npm.cmd run test:auth` (Atlas, cần quyền database test riêng). Integration dùng email ngẫu nhiên, chỉ cleanup user do test tạo, không drop DB. Sau khi có quyền test DB, chạy lại integration trước khi nghiệm thu. Không gửi password/URI/token trong báo lỗi.
+
 **Phase 0 hoàn thành. Phase 1 đã hoàn tất triển khai, kiểm thử kỹ thuật và được người dùng nghiệm thu thành công.** Frontend gọi Health API thành công với MongoDB Atlas thật; đã kiểm tra loading/success/error, mobile, CORS, clean install, build và lỗi DB. Chưa Auth/API nghiệp vụ hoặc deploy. Xem [tiến độ](docs/PROGRESS.md), [kết quả kiểm thử Phase 1](docs/PHASE_1_TEST_REPORT.md) và [hướng dẫn Atlas](docs/ATLAS_SETUP.md).
 
 Nguồn yêu cầu: [PDF v1.0, 13 trang](HackathonHub_Phan_cong_va_huong_dan_trien_khai.pdf). PDF là baseline project theo yêu cầu người dùng, chưa phải rubric chính thức của giảng viên. Hai tài liệu được PDF dẫn chiếu chưa được cung cấp. Hậu tố 20251/20261 cần xác nhận; giữ tên repository hiện tại.

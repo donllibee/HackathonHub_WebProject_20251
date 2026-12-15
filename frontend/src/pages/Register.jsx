@@ -1,1 +1,2 @@
-// TV2: TODO Phase 2 - Register page; confirm UI route first.
+import AuthForm from '../features/auth/AuthForm.jsx';
+export default function Register() { return <AuthForm register />; }

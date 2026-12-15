@@ -23,6 +23,8 @@ Tiến độ thực tế: Phase 1 đã hoàn tất triển khai và kiểm thử
 
 ## Gate MVP giữ nguyên PDF trang 12
 
+Phase 2 đã hoàn tất và được người dùng nghiệm thu trên feature/auth; 22 local tests, 25 integration checks và browser E2E/build đạt. Chi tiết và giới hạn kiểm thử tại [PHASE_2_TEST_REPORT](PHASE_2_TEST_REPORT.md). Không triển khai Phase 3 khi chưa có yêu cầu mới.
+
 | ID | Kịch bản | Kết quả |
 | --- | --- | --- |
 | T01 | Guest tìm Hackathon | Lọc đúng, detail/link ngoài hoạt động |

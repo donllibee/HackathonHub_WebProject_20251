@@ -20,14 +20,29 @@ Cập nhật: 2026-12-15 (Asia/Saigon). Baseline: PDF v1.0, 13 trang. Người d
 | --- | --- | --- |
 | 0 Project Initialization | Hoàn thành | Đọc nguồn, chuẩn hóa 9 Markdown, tạo skeleton/env/gitignore, kiểm tra tĩnh |
 | 1 Nền tảng local | Hoàn thành - người dùng đã nghiệm thu | Atlas/health/UI thật, npm ci/build/15 test và test:atlas đạt; không tự chuyển Phase 2 |
-| 2 Auth | Chưa bắt đầu | Không triển khai sớm |
+| 2 Auth | Hoàn thành - người dùng đã nghiệm thu | 22 local tests, 25 Atlas integration checks và browser E2E đạt; không chuyển Phase 3 |
+
+## Checkpoint Phase 2
+
+Người dùng đã nghiệm thu Phase 2 thành công, cho phép commit với message `feat: complete phase 2 authentication and authorization`, push feature/auth và tạo PR vào main. Rà soát .gitignore, staged diff và credential trước commit. Không tự merge/deploy hoặc Phase 3; kết quả Git workflow báo lại trong chat. Các ghi chú chờ nghiệm thu/cấp quyền bên dưới là lịch sử checkpoint.
+
+Checkpoint cuối: quyền test DB đã được cấp, 25 Auth integration checks PASS (validation/register/login/profile/JWT/RBAC/admin seed), cleanup chỉ user tự tạo. Browser E2E PASS trên frontend :5174/backend :5002 dùng hackathonhub_auth_test: guest redirect, register, reload/session, lưu profile, logout, login sai/đúng, User 403, Admin vào route khung, session bị thu hồi nhận 401/redirect, mobile 400px. Đã xác minh profile lưu thật và xóa đúng 2 browser fixtures, còn 0. Không sửa/xóa dữ liệu có sẵn, không drop database. Timed expiry 2h kiểm tra bằng JWT expired ở API/unit, không chờ 2h trong browser. Nội dung checkpoint bên dưới là lịch sử triển khai; blocker quyền đã giải quyết. Báo cáo cuối tại PHASE_2_TEST_REPORT.md, không commit/push/merge/deploy hoặc Phase 3.
+
+Kiểm tra cuối sau cleanup: 22/22 local tests và 25 integration checks + cleanup PASS; build PASS; diff/credential scan cả source và frontend dist, document links PASS. Đã dừng hai server E2E :5174/:5002 và dọn metadata test cục bộ; không lưu test password vào browser hoặc tài liệu.
+
+- Backend: User/schema/index email, bcrypt 12 rounds, JWT HS256 2h, auth/me/register/login, whitelist validation, RBAC, safe admin seed đã viết. Không tự nâng quyền tài khoản có sẵn. Chưa nghiệm thu.
+- Frontend: Login/Register/Profile, AuthProvider, sessionStorage, Axios Bearer/401, expiry/logout, ProtectedRoute và Admin guard, navbar đã viết; production build PASS. Chưa kiểm tra browser.
+- Q05/Q08 Auth đã được người dùng xác nhận: name 1–100, email ≤254, password ≥8 ký tự/≤72 byte; JWT secret ≥32 byte; response user {_id,name,email,role}; field lạ 400; /login,/register,/profile; ADMIN_NAME/ADMIN_EMAIL/ADMIN_PASSWORD.
+- Blocker: Atlas ping PASS nhưng tạo index User trên database test bị từ chối (MongoServerError 8000). Đã yêu cầu readWrite riêng hackathonhub_auth_test; test chỉ cleanup các ID tự tạo, không drop DB hoặc xóa dữ liệu có sẵn. Chưa báo PASS integration Auth.
+- Đã tách scripts/check-auth.js khỏi auto-discovery node --test; npm run test:auth gọi rõ ràng. Không commit/push hoặc Phase 3.
+- Checkpoint kiểm thử: 22/22 local tests PASS; Atlas health integration PASS; frontend build sau sửa race PASS; secret scan/diff check PASS. JWT_SECRET trống đã được sinh cục bộ, không in hoặc ghi Git, URI giữ nguyên. Đã sửa race response cũ sau logout/đổi phiên. Chi tiết tiếp tục trong PHASE_2_TEST_REPORT.md; browser/integration ghi DB test vẫn chưa nghiệm thu. Đang chờ người dùng cấp quyền readWrite riêng hackathonhub_auth_test để tiếp tục.
 | 3 Hackathon | Chưa bắt đầu | Không triển khai sớm |
 | 4 Team/Task | Chưa bắt đầu | Không triển khai sớm |
 | 5 Registration/Dashboard | Chưa bắt đầu | Không triển khai sớm |
 | 6 Tích hợp/deploy/bàn giao | Chưa bắt đầu | Cần yêu cầu deploy rõ ràng |
 | 7 Mở rộng tùy chọn | Chưa chọn | Tối đa một sau T01-T08 |
 
-Người dùng đã xác nhận kế hoạch/bộ phiên bản và cho phép Phase 1. Phase 2-7 chưa được phép bắt đầu.
+Người dùng đã xác nhận Phase 1 và cho phép Phase 2. Phase 2 hoàn tất kỹ thuật, chờ nghiệm thu; Phase 3-7 chưa được phép bắt đầu.
 
 ## Kết quả Phase 1 đến điểm dừng cấu hình Atlas
 
