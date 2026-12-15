@@ -1,6 +1,6 @@
 # Thiết kế cơ sở dữ liệu
 
-Nguồn: PDF trang 5-10. User và Hackathon đã có Mongoose schema thực thi, kiểm thử Atlas; các model còn lại là thiết kế. `_id` là ObjectId; reference dùng ObjectId, API serialize thành chuỗi. Các collection nghiệp vụ dùng timestamps Mongoose `createdAt`, `updatedAt`; ngày trao đổi ISO 8601 UTC.
+Nguồn: PDF trang 5-10. Cả 5 model đã có Mongoose schema thực thi, kiểm thử Atlas theo các Phase 2–5. `_id` là ObjectId; reference dùng ObjectId, API serialize thành chuỗi. Các collection nghiệp vụ dùng timestamps Mongoose `createdAt`, `updatedAt`; ngày trao đổi ISO 8601 UTC.
 
 Kiểu dưới đây chuẩn hóa theo ý nghĩa trường và quy ước ObjectId/ngày trong PDF. PDF chưa liệt kê required/default/giới hạn độ dài cho từng trường; chỉ các optional/default được ghi rõ mới được coi là đã chốt. Xem Q05 trước khi viết model.
 
@@ -35,6 +35,8 @@ Password API tối thiểu 8 ký tự, không vượt giới hạn bcrypt 72 byt
 DELETE là archived=true, giữ đội/registration cũ. Công khai ẩn archived; dữ liệu vẫn xem qua API riêng. Cách trả full detail archived chưa rõ (Q06). Seed 8-12 cuộc thi minh họa gồm hết hạn.
 
 ## registrations - TV4
+
+Phase 5 (2026-12-15): schema thực thi, userId/hackathonId required, status required/default saved, timestamps, không __v; unique compound index đã kiểm chứng Atlas và race hai request. Ownership luôn từ req.user. Không thêm collection Dashboard; truy vấn Registration/Team/Task hiện có. Q06–Q08 và Q10 được ghi tại API_SPEC; Task quá hạn chưa done được đưa vào Dashboard theo quyết định người dùng.
 
 | Trường | Kiểu / ràng buộc |
 | --- | --- |

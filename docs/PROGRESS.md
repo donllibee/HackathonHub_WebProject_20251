@@ -1,6 +1,16 @@
 # Tiến độ dự án
 
-## Checkpoint hiện tại — Phase 4 Team & Task: chờ nghiệm thu
+## Checkpoint hiện tại — Phase 5 Registration & Dashboard: hoàn tất kỹ thuật, chờ nghiệm thu
+
+- Phạm vi (2026-12-15): toàn bộ Phase 5 theo yêu cầu hiện tại. Git sạch trên `main` tại `6f2889b` (merge PR #4 Team/Task); tạo `feature/registration-dashboard` từ nền này. Checkpoint Phase 4 “chờ nghiệm thu” bên dưới là lịch sử trước merge. Không commit/push/deploy/chuyển Phase 6.
+- Đã làm: Registration schema/index + 4 API, Dashboard API, `/my-hackathons`, `/dashboard`, SaveButton list/detail. Tái sử dụng Auth, helper validation, Team/Task/Hackathon, Axios, ProtectedRoute/layout; không dependency mới. Đã thông báo sửa chung app.js/App.jsx. Startup chờ unique index Registration trước listen.
+- Quyết định: đóng Q06–Q08 phần Registration/Dashboard theo ủy quyền kỹ thuật (summary archived, record/list/deadline/recent shape, validation, ownership 404, DELETE lặp 404); [API_SPEC](API_SPEC.md) và [DATABASE](DATABASE.md). Q10 đóng theo trả lời người dùng: gồm Task quá hạn chưa done; sort/tie-break ghi rõ trong API_SPEC.
+- Kiểm tra: 55 HTTP/Atlas checks T04/T07 + duplicate race PASS, 27 local/regression PASS; 16 Foundation tests PASS lại sau thay đổi startup; production build PASS. Browser Edge InPrivate: guest redirect, lưu, đổi status/reload, summary archived, Dashboard counts/overdue/recent, loading/empty/error/Offline/retry PASS. Chi tiết/giới hạn/cách nghiệm thu tại [PHASE_5_TEST_REPORT](PHASE_5_TEST_REPORT.md).
+- Dữ liệu/môi trường: chỉ fixtures riêng trong `hackathonhub_auth_test`, đã cleanup, xác nhận 0 browser fixtures; startup Atlas thật/health 200/unique index PASS. Server :5005/:5177 và cửa sổ InPrivate test đã đóng, Network trả No throttling. Không đổi .env/lockfile, không ghi credential vào Git.
+- Blocker: không còn quyết định nghiệp vụ/contract mở cho Phase 5. Tiếp theo: người dùng nghiệm thu hai màn hình và luồng bỏ lưu/link ngoài; UI chi tiết/mobile, E2E toàn hệ thống/deploy chưa thuộc kết luận Phase 5. Dừng trong phạm vi Phase 5.
+- Rà soát cuối: whitespace, UTF-8/secret trên 24 file thay đổi/mới và source/build, 18 link tài liệu nội bộ PASS; script/metadata smoke tạm đã xóa.
+
+### Checkpoint trước — Phase 4 Team & Task
 
 - Phạm vi (2026-12-15): người dùng hủy Registration trong lượt này, xác nhận `IMPLEMENTATION_PLAN.md` là kế hoạch chính thức và cho phép toàn bộ Phase 4 Team/Task. Nhánh `feature/teams-tasks`; giữ thay đổi PROGRESS từ task trước. Không commit/push/deploy/chuyển Phase.
 - Đã làm: models/router/controller Team/Task, middleware membership, unique index một đội/người/cuộc thi, transaction serialize thay đổi thành viên/Task; UI danh sách/tạo đội, thành viên, Task CRUD/status/board/progress/overdue. Tái sử dụng Auth/Axios/ProtectedRoute/layout, không thêm dependency. Điểm tích hợp `app.js`/`App.jsx` đã thông báo trước sửa.
@@ -46,8 +56,8 @@ Cập nhật: 2026-12-15 (Asia/Saigon). Baseline: PDF v1.0, 13 trang. Người d
 | 1 Nền tảng local | Hoàn thành - người dùng đã nghiệm thu | Atlas/health/UI thật, npm ci/build/15 test và test:atlas đạt; không tự chuyển Phase 2 |
 | 2 Auth | Hoàn thành - người dùng đã nghiệm thu | 22 local tests, 25 Atlas integration checks và browser E2E đạt; không chuyển Phase 3 |
 | 3 Hackathon | Hoàn tất kỹ thuật - chờ người dùng nghiệm thu | 26 local tests, 53 HTTP/Atlas checks, 25 Auth regression checks, browser/build PASS; xem báo cáo Phase 3 |
-| 4 Team/Task | Đã triển khai, chờ nghiệm thu | T05/T06: 47 HTTP/Atlas + 2 race PASS; 27 local/regression tests, build và browser smoke PASS; xem checkpoint đầu file |
-| 5 Registration/Dashboard | Chưa bắt đầu | Không triển khai sớm |
+| 4 Team/Task | Đã merge PR #4 vào main | Nền Phase 5 theo yêu cầu hiện tại; T05/T06: 47 HTTP/Atlas + 2 race, 27 local/regression, build/browser smoke PASS |
+| 5 Registration/Dashboard | Hoàn tất kỹ thuật, chờ nghiệm thu | T04/T07, build/browser smoke PASS; xem PHASE_5_TEST_REPORT |
 | 6 Tích hợp/deploy/bàn giao | Chưa bắt đầu | Cần yêu cầu deploy rõ ràng |
 | 7 Mở rộng tùy chọn | Chưa chọn | Tối đa một sau T01-T08 |
 
@@ -65,7 +75,7 @@ Kiểm tra cuối sau cleanup: 22/22 local tests và 25 integration checks + cle
 - Blocker: Atlas ping PASS nhưng tạo index User trên database test bị từ chối (MongoServerError 8000). Đã yêu cầu readWrite riêng hackathonhub_auth_test; test chỉ cleanup các ID tự tạo, không drop DB hoặc xóa dữ liệu có sẵn. Chưa báo PASS integration Auth.
 - Đã tách scripts/check-auth.js khỏi auto-discovery node --test; npm run test:auth gọi rõ ràng. Không commit/push hoặc Phase 3.
 - Checkpoint kiểm thử: 22/22 local tests PASS; Atlas health integration PASS; frontend build sau sửa race PASS; secret scan/diff check PASS. JWT_SECRET trống đã được sinh cục bộ, không in hoặc ghi Git, URI giữ nguyên. Đã sửa race response cũ sau logout/đổi phiên. Chi tiết tiếp tục trong PHASE_2_TEST_REPORT.md; browser/integration ghi DB test vẫn chưa nghiệm thu. Đang chờ người dùng cấp quyền readWrite riêng hackathonhub_auth_test để tiếp tục.
-Các đoạn checkpoint Phase 2 ở trên là lịch sử; trạng thái hiện tại theo bảng Phase và checkpoint đầu file. Phase 5-7 chưa được phép bắt đầu.
+Các đoạn checkpoint Phase 2 ở trên là lịch sử; trạng thái hiện tại theo bảng Phase và checkpoint đầu file. Phase 5 đã được phép theo yêu cầu hiện tại; Phase 6–7 chưa bắt đầu.
 
 ## Kết quả Phase 1 đến điểm dừng cấu hình Atlas
 
@@ -121,11 +131,11 @@ Các mục chưa ghi đã chốt vẫn mở. Phần Hackathon của Q05/Q07 và 
 | Q03 | Deadline/rubric thật, ngày bắt đầu kế hoạch 4 tuần; hai tài liệu tham khảo chưa cung cấp | Cả nhóm/giảng viên; trước chốt lịch/bàn giao |
 | Q04 | Atlas cục bộ đã cấu hình và kiểm tra thành công; credential do người dùng quản lý. Host FE/BE, DB test nghiệp vụ, hạn mức và nguồn/tính năng mở rộng vẫn chưa chốt | Không chặn Foundation; chốt DB test trước kiểm thử nghiệp vụ, hosting trước deploy |
 | Q05 | Required/default/nullable và độ dài từng field; allowlist PATCH chính xác; default Task status; validation ngày/giới hạn text; có cho Task deadline quá khứ không | Owner model + TV2; trước model/API tương ứng |
-| Q06 | Public archived detail 404 nhưng dữ liệu cũ phải xem qua API riêng: chỉ summary ở registration/team đã đủ hay cần full detail? Admin detail/khôi phục archive chưa có endpoint | TV1/TV3/TV4; trước tích hợp archived, không tự thêm endpoint |
-| Q07 | page mặc định, sort, parse openOnly, mốc hạn bằng now; query admin/list shape; policy ID sai và 403/404 tài nguyên không thuộc mình; DELETE lặp lại | TV1/TV2 + owner; trước từng API |
-| Q08 | Shape user register/login, record/populate/summary; phần tử upcomingDeadlines/recentTasks; JWT expiry thực tế; tên biến seed admin, route UI Auth; cách xử lý field cấm | TV2 + owner; trước Auth/API/UI phụ thuộc |
+| Q06 | Đóng Phase 5: summary Team/Registration đủ xem dữ liệu cũ; public archived detail vẫn 404, không thêm full detail/restore | Theo ủy quyền kỹ thuật người dùng; API_SPEC |
+| Q07 | Đóng phần Registration/Dashboard Phase 5: ID sai 400; không sở hữu/không tồn tại 404 kể cả Admin; DELETE lặp 404; list/tie-break và now theo API_SPEC | Phần Auth/Hackathon/Team đã chốt ở các Phase trước |
+| Q08 | Đóng phần Registration/Dashboard Phase 5: record/summary/deadline/recent shape, whitelist body/query theo API_SPEC | Phần Auth/Hackathon/Team giữ quyết định trước |
 | Q09 | Quy tắc một đội/người/cuộc thi kiểm tra backend có race; mức bảo đảm concurrency trong MVP và giải pháp trước mở rộng | TV2/TV3; trước nghiệm thu cạnh tranh đồng thời, không tự thêm transaction |
-| Q10 | upcomingDeadlines chỉ nói hạn cuộc thi chưa qua, Task chưa done: Task quá hạn có vào không? Tie-break sort/round progress chưa chốt | TV3/TV4; trước Dashboard |
+| Q10 | Đóng: người dùng xác nhận gồm Task quá hạn chưa done (2026-12-15); deadline dueDate tăng/type tăng/_id tăng, recent updatedAt giảm/_id tăng; progress làm tròn theo Phase 4 | Chat Phase 5; API_SPEC |
 
 ## Kiểm tra nghiệm thu Phase 0
 

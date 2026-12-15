@@ -92,9 +92,9 @@ test('CORS rejects another origin without allowing it', async () => {
   });
 });
 
-test('unknown endpoints and future Phase endpoints remain JSON 404', async () => {
+test('unknown endpoints remain JSON 404', async () => {
   await withApp({}, async (url) => {
-    for (const endpoint of ['/api/missing', '/api/registrations']) {
+    for (const endpoint of ['/api/missing']) {
       const response = await fetch(url + endpoint);
       assert.equal(response.status, 404);
       assert.deepEqual(await response.json(), { message: 'Không tìm thấy endpoint.' });
@@ -125,14 +125,16 @@ test('unexpected error does not expose internal details', async () => {
   });
 });
 
-test('startup awaits DB connection before creating app and listening (test doubles)', async () => {
+test('startup awaits DB connection and indexes before creating app and listening (test doubles)', async () => {
   const steps = [];
   const server = new EventEmitter();
   let finishConnection;
+  let finishIndexes;
   const connected = new Promise((resolve) => { finishConnection = resolve; });
+  const indexed = new Promise((resolve) => { finishIndexes = resolve; });
   const started = startServer({
     env: validEnv,
-    initUsers: async () => {},
+    initUsers: async () => { steps.push('indexes'); await indexed; steps.push('indexed'); },
     connect: async () => { steps.push('connect'); await connected; steps.push('connected'); },
     makeApp: () => {
       steps.push('app');
@@ -141,8 +143,11 @@ test('startup awaits DB connection before creating app and listening (test doubl
   });
   assert.deepEqual(steps, ['connect']);
   finishConnection();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(steps, ['connect', 'connected', 'indexes']);
+  finishIndexes();
   assert.equal(await started, server);
-  assert.deepEqual(steps, ['connect', 'connected', 'app', 'listen']);
+  assert.deepEqual(steps, ['connect', 'connected', 'indexes', 'indexed', 'app', 'listen']);
 });
 
 test('DB failure prevents app creation and listen', async () => {
