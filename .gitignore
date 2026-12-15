@@ -1,0 +1,17 @@
+# Dependencies and generated output
+node_modules/
+dist/
+build/
+coverage/
+*.log
+
+# Local secrets; keep templates versioned
+.env
+.env.*
+!.env.example
+
+# Local tooling and temporary PDF inspection
+.DS_Store
+Thumbs.db
+tmp/
+.pdf-source-extracted.txt

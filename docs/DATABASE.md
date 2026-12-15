@@ -1,0 +1,82 @@
+# Thiết kế cơ sở dữ liệu
+
+Nguồn: PDF trang 5-10. Đây là schema logic; chưa có Mongoose schema thực thi hoặc kết nối DB. `_id` là ObjectId; reference dùng ObjectId, API serialize thành chuỗi. Tất cả collection dùng timestamps Mongoose `createdAt`, `updatedAt`; ngày trao đổi ISO 8601 UTC.
+
+Kiểu dưới đây chuẩn hóa theo ý nghĩa trường và quy ước ObjectId/ngày trong PDF. PDF chưa liệt kê required/default/giới hạn độ dài cho từng trường; chỉ các optional/default được ghi rõ mới được coi là đã chốt. Xem Q05 trước khi viết model.
+
+## users - TV2
+
+| Trường | Kiểu / ràng buộc đã nêu |
+| --- | --- |
+| name | String; validate tên và độ dài hợp lý, ngưỡng chưa chốt |
+| email | String; lowercase, unique |
+| passwordHash | String; bcrypt, không trả qua API |
+| role | String enum user/admin; register tạo user, không cho tự chọn admin |
+
+Password API tối thiểu 8 ký tự, không vượt giới hạn bcrypt 72 byte. Mật khẩu không lưu plaintext. Admin seed bằng biến môi trường riêng, không endpoint tự nâng quyền.
+
+## hackathons - TV1
+
+| Trường | Kiểu / ràng buộc đã nêu |
+| --- | --- |
+| title, organizer, topic, location, description | String; required/độ dài cụ thể chờ chốt |
+| format | String enum online/offline/hybrid |
+| registrationDeadline | Date; <= startDate |
+| startDate | Date |
+| endDate | Date, optional; >= startDate nếu có |
+| registrationUrl | String URL http/https |
+| sourceUrl | String URL http/https, optional |
+| archived | Boolean, mặc định false |
+
+DELETE là archived=true, giữ đội/registration cũ. Công khai ẩn archived; dữ liệu vẫn xem qua API riêng. Cách trả full detail archived chưa rõ (Q06). Seed 8-12 cuộc thi minh họa gồm hết hạn.
+
+## registrations - TV4
+
+| Trường | Kiểu / ràng buộc |
+| --- | --- |
+| userId | ObjectId → users; từ req.user |
+| hackathonId | ObjectId → hackathons; chỉ lưu cuộc thi chưa archived |
+| status | String enum saved/preparing/registered; khi tạo saved |
+
+Unique compound index `(userId, hackathonId)`. Lưu trùng 409; chỉ chủ sở hữu xem/sửa/xóa. Status là tự khai báo, không xác minh bên ngoài. savedCount Dashboard đếm mọi registration, không chỉ status=saved.
+
+## teams - TV3
+
+| Trường | Kiểu / ràng buộc |
+| --- | --- |
+| name | String; ngưỡng validate chưa chốt |
+| hackathonId | ObjectId → hackathons; khi tạo phải còn hiển thị |
+| leaderId | ObjectId → users; từ req.user, thuộc memberIds |
+| memberIds | ObjectId[] → users; không trùng, lúc tạo chỉ chứa Leader |
+
+Tối đa một đội/người/cuộc thi, kiểm tra backend. Thêm qua email chính xác của tài khoản đã có: không tồn tại 404, đã có trong đội/đội khác cùng cuộc thi 409. Không xóa Leader/đội. Có Task đang gán (kể cả done) thì không xóa thành viên, trả 409 và yêu cầu giao lại.
+
+## tasks - TV3
+
+| Trường | Kiểu / ràng buộc |
+| --- | --- |
+| teamId | ObjectId → teams; lấy từ URL sau kiểm tra quyền |
+| title, description | String; title cần validate; required/độ dài chờ chốt |
+| assigneeId | ObjectId → users, bắt buộc là thành viên đội |
+| dueDate | Date hợp lệ; chưa quy định phải thuộc lịch cuộc thi hoặc được ở quá khứ không |
+| status | String enum todo/in_progress/done; PDF chưa chốt default khi thiếu |
+
+Mọi truy vấn taskId phải đồng thời lọc teamId. Quyền CRUD Leader; status Leader hoặc người được giao. Tiến độ 0% nếu rỗng, còn lại done/tổng × 100%; overdue khi dueDate < now và chưa done. Làm tròn hiển thị chưa chốt.
+
+## Quan hệ và index
+
+```mermaid
+erDiagram
+    USERS ||--o{ REGISTRATIONS : userId
+    HACKATHONS ||--o{ REGISTRATIONS : hackathonId
+    USERS }o--o{ TEAMS : memberIds
+    HACKATHONS ||--o{ TEAMS : hackathonId
+    TEAMS ||--o{ TASKS : teamId
+    USERS ||--o{ TASKS : assigneeId
+```
+
+Bắt buộc: unique users(email), registrations(userId,hackathonId). Duplicate key trả 409. Gợi ý, chưa bắt buộc: teams(hackathonId,memberIds), tasks(teamId), tasks(assigneeId,dueDate), hackathons(registrationDeadline).
+
+Không coi index gợi ý là bảo đảm quy tắc một đội/người/cuộc thi. PDF chấp nhận kiểm tra nghiệp vụ trong MVP và nêu cần ràng buộc mạnh hơn/transaction trước khi mở rộng thao tác đồng thời. Chiến lược xử lý concurrency chưa chốt (Q09), không tự thêm transaction ở Phase 0.
+
+Mongoose validate kiểu/enum/required; API kiểm tra reference tồn tại, membership, ownership và quan hệ thời gian, whitelist trường. Không có cascade xóa đội/tài khoản. DB thử nghiệm riêng; tích hợp dùng Admin + 3 User và cuộc thi seed, thông tin đăng nhập không ghi repo.

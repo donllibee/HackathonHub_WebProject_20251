@@ -1,0 +1,37 @@
+# Kế hoạch triển khai và nghiệm thu
+
+Nguồn: PDF trang 3, 6-13; Phase 0 và quy trình dừng do người dùng quy định. PDF có lộ trình 4 tuần, chưa đánh số Phase. Phân chia Phase 1-7 dưới đây là **đề xuất tổ chức triển khai**, không phải quyết định nghiệp vụ mới hoặc cho phép tự bắt đầu. Mỗi Phase chỉ chạy khi người dùng yêu cầu rõ ràng.
+
+## Quy trình chung
+
+Đọc AGENTS/tài liệu → kiểm tra trạng thái → xác định phạm vi → triển khai → test đúng/sai/quyền → sửa lỗi → cập nhật tài liệu/PROGRESS → báo cáo → dừng. Chọn công cụ test phù hợp ở Phase liên quan, chưa cài framework trong Phase 0. Không commit/push/deploy tự động.
+
+| Phase | Phạm vi / owner | Kiểm thử và tiêu chí nghiệm thu |
+| --- | --- | --- |
+| 0 Project Initialization | Đọc 13 trang, kiểm tra repo, 9 Markdown bắt buộc, env/gitignore, skeleton; nhóm/mentor | Đủ tài liệu/link/cấu trúc, khớp schema/API/owner PDF; ghi vấn đề; file khung không logic, không dependencies/DB/deploy; giữ PDF và nội dung README hợp lệ |
+| 1 Nền tảng chạy local | TV1 frontend, TV2 backend; chốt Node/npm/Vite/Tailwind trước cài; scripts/lockfiles, React shell/routes, Express/DB/test DB/CORS/health | Hai phần chạy local, backend chỉ listen sau DB thành công; health 200 {status:ok}, frontend gọi qua Network; DB sai không mở server; env không secret; dev/build đạt. Chưa Auth/nghiệp vụ |
+| 2 Tài khoản và phân quyền | TV2; User model, register/login/me/profile, auth/admin middleware, sessionStorage/logout, seed admin | Register đúng 201; duplicate email 409; không tự chọn admin; password sai 401; thiếu/hết hạn token 401; User gọi admin bị 403 (test route/middleware phù hợp); không passwordHash/log secret; reload tab giữ session, logout xóa |
+| 3 Hackathon Discovery/Admin | TV1 cả FE/BE, TV4 phối hợp vị trí nút Lưu | T01/T02: tìm tên/lọc/phân trang/openOnly đúng, archived 404/ẩn public, Admin CRUD mềm, User ghi 403, ngày/URL sai 400, reload giữ DB, seed 8-12 cuộc thi, desktop/mobile/loading/empty/error |
+| 4 Team và Task | TV3; TV2 review quyền, TV4 hỗ trợ test/demo | T05/T06: tạo đội/thêm tài khoản có sẵn, trùng/đội khác 409, không xóa Leader/thành viên còn Task, người ngoài/Admin không thuộc đội không đọc; Leader CRUD, Member chỉ status việc mình, assignee trong đội, taskId đội khác bị chặn; progress 0% khi rỗng, overdue đúng, reload giữ trạng thái |
+| 5 Registration và Dashboard | TV4; TV1 tích hợp nút Lưu | T04/T07: lưu trùng 409, ownership, đổi status/bỏ lưu, giữ archived qua API riêng; link ngoài an toàn; số đếm/deadline/recent đúng và không lộ đội khác, tối đa 5/sort đúng, reload; loading/empty/error |
+| 6 Tích hợp, triển khai và bàn giao MVP | TV4 chủ trì, TV2 DB/security, cả nhóm test/báo cáo | Local E2E 2 tài khoản trước deploy; seed Admin+3 User; T01-T08, HTTPS FE/BE/DB, SPA refresh, CORS đúng, browser khác, không console lỗi nghiêm trọng; README cài/env/link/giới hạn host, báo cáo/slide/demo. Chỉ deploy khi được yêu cầu rõ ràng |
+| 7 Mở rộng tùy chọn | Tối đa một: nguồn dữ liệu/kéo thả/WebSocket; owner chốt sau | Chỉ khi T01-T08 đạt và có yêu cầu; test quyền/lỗi/khôi phục dữ liệu theo phạm vi, không làm suy giảm MVP. Có thể bỏ qua hoàn toàn |
+
+Phase 1 có kết nối DB/health vì thuộc nền tảng PDF, nhưng **không được thực hiện trong Phase 0**. Vấn đề cần chốt được xử lý trước phần phụ thuộc; không tự lựa chọn phiên bản hoặc payload để vượt gate.
+
+## Gate MVP giữ nguyên PDF trang 12
+
+| ID | Kịch bản | Kết quả |
+| --- | --- | --- |
+| T01 | Guest tìm Hackathon | Lọc đúng, detail/link ngoài hoạt động |
+| T02 | Admin quản lý | Thêm/sửa/lưu trữ, User ghi 403 |
+| T03 | Auth | Register/login/logout, token thiếu/hết hạn 401 |
+| T04 | Registration | Lưu/status/bỏ lưu, không trùng, không truy cập người khác |
+| T05 | Team | Leader thêm người, Member thấy, người ngoài bị từ chối |
+| T06 | Task | CRUD đúng quyền, assignee trong đội, Member chỉ status của mình |
+| T07 | Dashboard | Count/deadline đúng, dữ liệu giữ sau reload |
+| T08 | Deployment | Online FE/BE/DB, refresh route, không lỗi console nghiêm trọng |
+
+Mọi T01-T08 hiện **chưa chạy**, không áp dụng để tuyên bố ứng dụng đạt ở Phase 0. Mỗi test Phase sau phải lưu bước thực hiện, dữ liệu/role, expected/actual và kết quả. Chốt deadline/rubric giảng viên trước khi gắn lịch; đối chiếu kế hoạch 4 tuần ở TEAM_ASSIGNMENT.
+
+Definition of Done PR nghiệp vụ: chạy thật API/DB, UI loading/error/empty, validate/quyền backend, test ca đúng/sai, không secret, review khác người và mô tả cách test. Phase 0 nghiệm thu bằng tài liệu/skeleton, không giả lập tiêu chí chạy ứng dụng.

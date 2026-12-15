@@ -1,0 +1,109 @@
+# Hợp đồng API
+
+Nguồn: PDF trang 4, 6-10. Đây là hợp đồng thiết kế, chưa có endpoint chạy. Tất cả đường dẫn trong bảng có prefix `/api`. Không tự điền chi tiết PDF chưa chốt; xem Q05-Q08, Q10 tại [PROGRESS](PROGRESS.md).
+
+## Quy ước chung
+
+- REST/JSON. Request JSON: `Content-Type: application/json`. Endpoint cần login: `Authorization: Bearer <token>`.
+- Thành công: 200 hoặc 201 với `{ "data": ... }`. DELETE: 200 `{ "data": null }`. Lỗi: `{ "message": "..." }`, không stack trace.
+- 400 dữ liệu sai, 401 thiếu/sai/hết hạn token, 403 không quyền, 404 không tồn tại, 409 xung đột, 500 lỗi server. Chuỗi message cụ thể chưa chốt.
+- ID là chuỗi ObjectId, ngày ISO 8601 UTC; UI hiển thị giờ địa phương. Cách trả 400/404 cho ID sai định dạng và tài nguyên không thuộc người gọi cần chốt Q07, không suy ra từ ví dụ.
+- Ngoại lệ: `GET /api/health` Public, 200 `{ "status": "ok" }` sau khi kết nối DB thành công.
+- Bảng dùng `data` là nội dung bên trong envelope, không phải response thô. Các record không chứa passwordHash; shape populate/tóm tắt chưa đầy đủ phải chốt trước tích hợp.
+
+## Auth - TV2 (trang 6)
+
+| Method | Path | Quyền | Body | Thành công: data |
+| --- | --- | --- | --- | --- |
+| POST | /auth/register | Guest | {name,email,password} | 201 {user,token}; role=user |
+| POST | /auth/login | Guest | {email,password} | 200 {user,token} |
+| GET | /auth/me | Login | Không | 200 user {_id,name,email,role} |
+| PATCH | /auth/me | Login | {name} | 200 user đã cập nhật |
+
+Email lowercase, trùng 409. Password tối thiểu 8 ký tự, tối đa 72 byte cho bcrypt. Login sai trả 401 chung. Không cho chọn role admin khi register; cách từ chối/bỏ qua trường cấm cần chốt. User trong auth response không chứa passwordHash; shape chính xác register/login chờ Q08. JWT chứa userId, có hạn (2 giờ chỉ là ví dụ), secret từ env. Middleware lấy user hiện tại từ DB. Logout ở client xóa sessionStorage, không có endpoint logout trong PDF và không thu hồi token đã phát hành.
+
+## Hackathon - TV1 (trang 7)
+
+| Method | Path | Quyền | Input | Thành công: data |
+| --- | --- | --- | --- | --- |
+| GET | /hackathons | Public | Query q,topic,format,openOnly,page,limit | 200 {items,total,page,limit} |
+| GET | /hackathons/:id | Public | id | 200 record; không tồn tại/archived 404 |
+| GET | /admin/hackathons | Admin | Query chưa nêu | 200 danh sách active và archived; shape chưa chốt |
+| POST | /hackathons | Admin | Trường Hackathon được phép | 201 record |
+| PATCH | /hackathons/:id | Admin | Trường được phép sửa | 200 record |
+| DELETE | /hackathons/:id | Admin | id | 200 null; archived=true |
+
+q tìm theo tên, escape regex; topic/format lọc; openOnly là hạn đăng ký còn hiệu lực. List công khai ẩn archived. page mặc định chưa ghi; limit mặc định 12, tối đa 50. Sort, cú pháp boolean, xử lý page/limit không hợp lệ và mốc deadline bằng now chưa chốt. Trường Hackathon ở DATABASE; PATCH phải validate cả quan hệ ngày sau cập nhật, không nhận trường tùy ý. Không suy ra endpoint phục hồi archived hoặc chi tiết admin khi PDF chưa có.
+
+Ví dụ response list theo hợp đồng phân trang chi tiết trang 7 (trang 4 chỉ minh họa envelope):
+
+```json
+{"data":{"items":[],"total":0,"page":1,"limit":12}}
+```
+
+`page:1` trong ví dụ không phải quyết định default. Phần minh họa `{data:[...]}` ở trang 4 không thay shape phân trang cụ thể.
+
+## Team - TV3 (trang 8)
+
+| Method | Path | Quyền | Body | Thành công: data |
+| --- | --- | --- | --- | --- |
+| POST | /teams | Login | {name,hackathonId} | 201 team; leaderId=req.user, memberIds=[Leader] |
+| GET | /teams | Login | Không | 200 đội của mình kèm Hackathon tóm tắt |
+| GET | /teams/:id | Member/Leader | Không | 200 đội, thành viên {_id,name,email} |
+| POST | /teams/:id/members | Leader | {email} | 200 team |
+| DELETE | /teams/:id/members/:userId | Leader | Không | 200 null |
+
+Kiểm tra Hackathon còn hiển thị khi tạo. Một đội/người/cuộc thi. Thêm email chính xác tài khoản có sẵn, không có 404; trùng thành viên hoặc đội khác cùng cuộc thi 409. Không xóa Leader. Thành viên còn Task gán phải giao lại trước, nếu chưa 409. Không có PATCH/DELETE đội trong baseline. Admin không bypass teamAccess.
+
+## Task - TV3 (trang 9)
+
+| Method | Path | Quyền | Body | Thành công: data |
+| --- | --- | --- | --- | --- |
+| GET | /teams/:id/tasks | Member/Leader | Không | 200 danh sách Task đội |
+| POST | /teams/:id/tasks | Leader | {title,description,assigneeId,dueDate,status} | 201 task |
+| PATCH | /teams/:id/tasks/:taskId | Leader | Trường Task được phép | 200 task |
+| PATCH | /teams/:id/tasks/:taskId/status | Leader hoặc người được giao | {status} | 200 task |
+| DELETE | /teams/:id/tasks/:taskId | Leader | Không | 200 null |
+
+teamId từ URL; mọi thao tác taskId tìm theo cả `_id` và `teamId`. assigneeId phải thuộc đội, status todo/in_progress/done. Endpoint status chỉ nhận status; Member không đổi title/assignee. Deadline hợp lệ, required/default còn thiếu xem Q05. Không thêm endpoint Task toàn cục.
+
+## Registration và Dashboard - TV4 (trang 10)
+
+| Method | Path | Quyền | Body | Thành công: data |
+| --- | --- | --- | --- | --- |
+| POST | /registrations | Login | {hackathonId} | 201 registration; userId=req.user, status=saved |
+| GET | /registrations | Login | Không | 200 danh sách của mình kèm Hackathon tóm tắt, cả archived |
+| PATCH | /registrations/:id | Chủ sở hữu | {status} | 200 registration |
+| DELETE | /registrations/:id | Chủ sở hữu | Không | 200 null |
+| GET | /dashboard | Login | Không | 200 {savedCount,registeredCount,assignedCount,doneCount,upcomingDeadlines,recentTasks} |
+
+Chỉ lưu Hackathon chưa archived, trùng 409; status saved/preparing/registered. Không nhận userId từ body, không đọc/sửa registration người khác.
+
+Dashboard chỉ từ registration của mình và Task được giao thuộc đội hiện tại mà mình là thành viên:
+
+- savedCount: tổng registration đã lưu (mọi status).
+- registeredCount: số registration status=registered.
+- assignedCount: tổng Task được giao trong phạm vi trên; doneCount: số trong đó đã done.
+- upcomingDeadlines: hạn đăng ký chưa qua của cuộc thi đã lưu chưa registered, không archived; và deadline Task chưa done. Sắp tăng dần, tối đa 5. PDF chưa nói rõ Task quá hạn có trong danh sách không; không tự loại/thêm (Q10).
+- recentTasks: tối đa 5 Task được giao, updatedAt giảm dần.
+
+Shape từng phần tử deadline hỗn hợp, recentTasks và Hackathon tóm tắt chưa chốt (Q08). Không tự thiết kế discriminator hoặc field mới trong Phase 0.
+
+## Ma trận quyền
+
+| Thao tác | Guest | User đã login | Admin | Leader của đội | Member của đội |
+| --- | --- | --- | --- | --- | --- |
+| Xem Hackathon public | Có | Có | Có | Có | Có |
+| Ghi/list admin Hackathon | Không | Không | Có | Chỉ khi role admin | Chỉ khi role admin |
+| Profile/registration/dashboard | Không | Chỉ của mình | Chỉ của mình | Chỉ của mình | Chỉ của mình |
+| Tạo đội | Không | Có, đủ điều kiện | Có, cùng điều kiện | Có, cùng điều kiện | Có, cùng điều kiện |
+| Xem đội/Task | Không | Phải thuộc đội | Phải thuộc đội | Có | Có |
+| Thêm/xóa thành viên | Không | Phải là Leader | Phải là Leader | Có, đủ điều kiện | Không |
+| Tạo/sửa/xóa Task | Không | Phải là Leader | Phải là Leader | Có | Không |
+| Đổi status Task | Không | Theo quan hệ đội | Theo quan hệ đội | Mọi Task đội | Chỉ Task được giao |
+
+Leader/Member là quyền trong từng đội, không phải giá trị của users.role. Người ngoài đội không đọc/sửa được kể cả Admin.
+
+## Kiểm thử hợp đồng ở Phase sau
+
+Kiểm tra status/envelope, ID/ngày, input sai/whitelist, missing/expired token, User gọi admin 403, ownership/membership/cross-team taskId, duplicate 409 và không lộ passwordHash. GET health ngoại lệ. Kế hoạch chi tiết và gate T01-T08 tại IMPLEMENTATION_PLAN. Phase 0 chỉ kiểm tra tài liệu, không gọi API giả để báo thành công.
