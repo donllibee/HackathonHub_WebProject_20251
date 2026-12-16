@@ -115,7 +115,7 @@ Prompt khởi động gợi ý (thay phần trong ngoặc trước khi giao):
 
 ## 5. Đề xuất và việc còn lại
 
-Chi tiết tiêu chí, độ phức tạp và Design System chỉ giữ tại [PRODUCT_ENHANCEMENT_PLAN](PRODUCT_ENHANCEMENT_PLAN.md); bảng này là chỉ mục, **chưa lựa chọn/chưa triển khai**:
+Chi tiết tiêu chí, độ phức tạp và Design System chỉ giữ tại [PRODUCT_ENHANCEMENT_PLAN](PRODUCT_ENHANCEMENT_PLAN.md); bảng này là chỉ mục, cập nhật trạng thái 2026-12-16 (U01–U04 + F01 đã triển khai, phần còn lại chưa chọn):
 
 | ID | Đề xuất |
 | --- | --- |
@@ -130,16 +130,17 @@ Chi tiết tiêu chí, độ phức tạp và Design System chỉ giữ tại [P
 | F03 | Giữ bộ lọc khi quay lại, CTA từ Dashboard |
 | A01 | Kéo thả Task, giữ quyền/rollback/select thay thế |
 
-Gói khuyến nghị cũ U01–U04 + F01 vẫn chỉ là đề xuất. Phase 7 trong kế hoạch chính thức là mở rộng tùy chọn **tối đa một tính năng, chỉ sau T01–T08 đạt và có yêu cầu riêng**; có thể bỏ qua. Không có Phase 8+ được phê duyệt trong kế hoạch hiện tại. Nếu nhóm muốn ánh xạ Product Enhancement sang Phase 7 hoặc Phase mới, phải chốt phạm vi/kế hoạch rõ ràng, không tự đánh số lại hay coi danh sách trên là hợp đồng.
+Gói khuyến nghị cũ U01–U04 + F01 đã được owner chọn và triển khai ở PR #10; các ID còn lại vẫn là đề xuất. Phase 7 trong kế hoạch chính thức là mở rộng tùy chọn **tối đa một tính năng, chỉ sau T01–T08 đạt và có yêu cầu riêng**; có thể bỏ qua. Không có Phase 8+ được phê duyệt trong kế hoạch hiện tại. Nếu nhóm muốn ánh xạ Product Enhancement sang Phase 7 hoặc Phase mới, phải chốt phạm vi/kế hoạch rõ ràng, không tự đánh số lại hay coi danh sách trên là hợp đồng.
 
-| Việc mở | Bằng chứng/điều kiện hoàn tất cần bổ sung |
+| Việc mở | Trạng thái mới nhất (2026-12-16) |
 | --- | --- |
-| Q13 | Browser khác và console không lỗi nghiêm trọng theo gate Phase 6; bổ sung smoke Bỏ lưu/link ngoài còn thiếu, không suy ra PASS từ nghiệm thu chung |
-| Q14 | Logs Node/npm thực tế của Vercel và Render; đối chiếu exact phiên bản đã chốt, xin quyết định nếu khác (Vercel pin major chưa bảo đảm patch/npm) |
-| T08 / nghiệm thu | Ghi rõ deployed commit, HTTPS FE/BE/DB, refresh SPA, CORS, browser/console và kết quả từng gate theo báo cáo 6C/kế hoạch; người dùng nghiệm thu UI chi tiết. Xác nhận chung đã có nhưng chưa đủ để đóng toàn bộ Phase 6 |
-| Minh chứng / BTL | Thu thập ảnh/log đã che secret theo T01–T08 và rubric thực tế; viết báo cáo kiến trúc, DB/API, phân công, kết quả/giới hạn; chưa thực hiện |
-| Slide / demo | Soạn slide, kịch bản demo các role/luồng chính, tài khoản demo ngoài Git, dữ liệu phù hợp và phương án dự phòng hosting; chưa thực hiện |
-| Quyết định tổ chức | Chốt owner nhận bàn giao, deadline/rubric, hậu tố 20251/20261; hai tài liệu PDF dẫn chiếu chưa được cung cấp, không suy diễn |
+| Q13 browser/console | **Đóng một phần**: Chromium headless khác Edge của các Phase trước, 0 error/0 uncaught trên 9 route; đã smoke Bỏ lưu (hủy/đồng ý) và link ngoài (`target=_blank`, `rel="noopener noreferrer"`). Bằng chứng [6E](PHASE_6E_LIVE_VERIFICATION.md). Chưa chạy Bỏ lưu trên DB online vì DB production rỗng |
+| Q14 runtime hosting | **Còn mở**: chưa có quyền Vercel/Render để đọc build log/runtime. Giảm thiểu: `.node-version` 24.24.0 + `engines` trong hai package.json; cần chủ sở hữu mời tài khoản read |
+| T08 / nghiệm thu | **Đo được một phần**: HTTPS FE/BE, health 200, CORS đúng (origin lạ 403), SPA deep link 200, console sạch — xem [6E](PHASE_6E_LIVE_VERIFICATION.md). Deployed commit và nghiệm thu UI chi tiết vẫn thuộc người dùng |
+| Minh chứng / BTL | Đã có bản nháp kỹ thuật [BAO_CAO_BTL](BAO_CAO_BTL.md) dựa trên mã nguồn và báo cáo Phase; chưa đối chiếu rubric (Q03), chưa thu bộ ảnh/log chính thức |
+| Slide / demo | Đã có dàn slide 12 mục và kịch bản demo 10 phút kèm phương án dự phòng: [SLIDES_DEMO](SLIDES_DEMO.md); chưa duyệt nội dung với nhóm |
+| Quyết định tổ chức | Còn mở: owner nhận bàn giao, deadline/rubric, hậu tố 20251/20261, tên thành viên; hai tài liệu PDF dẫn chiếu chưa được cung cấp |
+| Gói U01–U04 + F01 | **Đã triển khai** trên `feature/enhancements-p1` (PR #10), kiểm chứng trên production build + DB thật; chờ review/merge (merge `main` = deploy production) |
 
 Thứ tự đề nghị: bàn giao quyền và commit tài liệu → xác minh setup máy mới → bổ sung nghiệm thu còn thiếu → chọn phạm vi cải tiến nếu cần → nghiệm thu phần thay đổi → minh chứng/BTL/slide/demo. Đây là đề nghị, không thay gate hay cấp quyền hành động.
 

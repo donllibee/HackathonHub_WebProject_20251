@@ -2,33 +2,39 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { teamsApi } from '../api/teams.js';
 import { listHackathons } from '../api/hackathons.js';
+import ErrorMessage from '../components/ErrorMessage.jsx';
+import Loading from '../components/Loading.jsx';
 export default function Teams() {
   const [data, setData] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [revision, setRevision] = useState(0);
-  const [options, setOptions] = useState([]), [page, setPage] = useState(1), [total, setTotal] = useState(0);
+  const [options, setOptions] = useState([]), [optionsError, setOptionsError] = useState(''), [optionsBusy, setOptionsBusy] = useState(false);
+  const [page, setPage] = useState(1), [total, setTotal] = useState(0);
+  const [formError, setFormError] = useState('');
   useEffect(() => {
     const controller = new AbortController(); setData(null); setError('');
     teamsApi.list(controller.signal).then(setData).catch(e => { if (!controller.signal.aborted) setError(e.response?.data?.message || 'Không tải được đội.'); });
     return () => controller.abort();
   }, [revision]);
   useEffect(() => {
-    const controller = new AbortController(); setOptions([]);
-    listHackathons({ page, limit: 50 }, false, controller.signal).then(result => { if (!controller.signal.aborted) { setOptions(result.items); setTotal(result.total); } }).catch(e => { if (!controller.signal.aborted) setError('Không tải được danh sách Hackathon. Hãy thử lại.'); });
+    const controller = new AbortController(); setOptions([]); setOptionsError(''); setOptionsBusy(true);
+    listHackathons({ page, limit: 50 }, false, controller.signal).then(result => { if (!controller.signal.aborted) { setOptions(result.items); setTotal(result.total); } }).catch(e => { if (!controller.signal.aborted) setOptionsError(e.response?.data?.message || 'Không tải được danh sách Hackathon. Hãy thử lại.'); }).finally(() => { if (!controller.signal.aborted) setOptionsBusy(false); });
     return () => controller.abort();
   }, [page, revision]);
   async function create(event) {
-    event.preventDefault(); setBusy(true); setError(''); const form = event.currentTarget;
+    event.preventDefault(); setBusy(true); setFormError(''); const form = event.currentTarget;
     try { await teamsApi.create(Object.fromEntries(new FormData(form))); form.reset(); setRevision(v => v + 1); }
-    catch (e) { setError(e.response?.data?.message || 'Không tạo được đội.'); }
+    catch (e) { setFormError(e.response?.data?.message || 'Không tạo được đội.'); }
     finally { setBusy(false); }
   }
   return <section className="space-y-5"><h1 className="text-2xl font-bold">Đội thi của tôi</h1>
-    {error && <p role="alert">{error} <button onClick={() => setRevision(v => v + 1)}>Thử lại</button></p>}
-    <form onSubmit={create} className="flex flex-wrap gap-3 rounded bg-white p-4">
-      <label>Tên đội <input className="border p-2" name="name" required maxLength={100} /></label>
-      <label>Cuộc thi <select className="max-w-full border p-2" name="hackathonId" required defaultValue=""><option value="" disabled>Chọn cuộc thi</option>{options.map(h => <option key={h._id} value={h._id}>{h.title}</option>)}</select></label>
-      <button disabled={busy || !options.length}>{busy ? 'Đang tạo…' : 'Tạo đội'}</button>
+    {error && <ErrorMessage message={error} onRetry={() => setRevision(v => v + 1)} />}
+    <form onSubmit={create} className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+      <label className="min-w-0">Tên đội <input className="mt-2 w-full min-w-0 rounded border border-slate-400 p-3" name="name" required maxLength={100} /></label>
+      <label className="min-w-0">Cuộc thi <select className="mt-2 w-full max-w-full min-w-0 truncate rounded border border-slate-400 p-3" name="hackathonId" required defaultValue=""><option value="" disabled>{optionsBusy ? 'Đang tải cuộc thi…' : 'Chọn cuộc thi'}</option>{options.map(h => <option key={h._id} value={h._id}>{h.title}</option>)}</select></label>
+      <button type="submit" disabled={busy || optionsBusy || !options.length} className="self-end rounded-lg bg-indigo-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{busy ? 'Đang tạo…' : 'Tạo đội'}</button>
     </form>
-    <div className="flex gap-3"><button disabled={page === 1} onClick={() => setPage(p => p - 1)}>Cuộc thi trước</button><span>Trang {page}</span><button disabled={page * 50 >= total} onClick={() => setPage(p => p + 1)}>Cuộc thi tiếp</button></div>
-    {!data ? <p role="status">Đang tải đội…</p> : !data.length ? <p>Bạn chưa có đội thi.</p> : data.map(team => <article className="rounded bg-white p-4" key={team._id}><Link className="font-bold text-indigo-700 underline" to={`/teams/${team._id}`}>{team.name}</Link><p>{team.hackathon?.title} {team.hackathon?.archived && '(Đã lưu trữ)'}</p></article>)}
+    {formError && <ErrorMessage message={formError} />}
+    <div className="flex flex-wrap items-center gap-3 text-sm"><button disabled={page === 1 || optionsBusy} onClick={() => setPage(p => p - 1)} className="rounded border px-3 py-2 disabled:opacity-40">Cuộc thi trước</button><span>Trang {page}</span><button disabled={optionsBusy || page * 50 >= total} onClick={() => setPage(p => p + 1)} className="rounded border px-3 py-2 disabled:opacity-40">Cuộc thi tiếp</button><span className="text-slate-500">Phân trang danh sách cuộc thi để tạo đội, không phải danh sách đội của bạn.</span></div>
+    {optionsError && <ErrorMessage message={optionsError} onRetry={() => setRevision(v => v + 1)} />}
+    {data ? (!data.length ? <p>Bạn chưa có đội thi.</p> : data.map(team => <article className="rounded-xl border border-slate-200 bg-white p-4" key={team._id}><Link className="font-bold text-indigo-700 underline" to={`/teams/${team._id}`}>{team.name}</Link><p className="break-words">{team.hackathon?.title} {team.hackathon?.archived && '(Đã lưu trữ)'}</p></article>)) : !error && <Loading>Đang tải đội…</Loading>}
   </section>;
 }

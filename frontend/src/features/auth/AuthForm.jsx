@@ -28,6 +28,6 @@ export default function AuthForm({ register = false }) {
       {register && <p className="text-sm text-slate-600">Ít nhất 8 ký tự, tối đa 72 byte UTF-8.</p>}
       <button disabled={busy} className="w-full rounded-lg bg-indigo-600 p-3 font-semibold text-white disabled:opacity-60">{busy ? 'Đang xử lý…' : register ? 'Tạo tài khoản' : 'Đăng nhập'}</button>
     </form>
-    <Link className="mt-5 block text-indigo-700" to={register ? '/login' : '/register'}>{register ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký'}</Link>
+    <Link className="mt-5 block text-indigo-700 underline underline-offset-4" to={register ? '/login' : '/register'} state={location.state}>{register ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký'}</Link>
   </section>;
 }
