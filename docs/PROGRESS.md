@@ -1,6 +1,72 @@
 # Tiến độ dự án
 
-## Checkpoint hiện tại — Product Enhancement gói U01–U04 + F01
+## Checkpoint hiện tại — Password Validation UX
+
+- Nhánh feature/auth-enhancement; giữ toàn bộ thay đổi chưa commit. Thêm PasswordRequirements dùng chung Register/Reset, helper chung với validation/strength; sáu rule min8/max72/letter/digit/special/allowed chars, neutral/✓/✕ độc lập, không chỉ màu. Login không checklist/strength, message ngắn giữ legacy policy.
+- File và chi tiết AUTH_ENHANCEMENT_PLAN §16; không backend/policy/input mutation, DB/email/full suite. 2 nhóm unit PASS, build122 modules PASS. Browser desktop/mobile NOT RUN, cần manual checklist typing/xóa/paste/IME và layout; Render proxy PENDING.
+- Dừng chờ nghiệm thu; không commit/push/merge/deploy.
+
+### Checkpoint trước — AUTH Final Adjustment ADJ01–ADJ04
+
+- Branch feature/auth-enhancement, baseline7f93978; người dùng xác nhận manual desktop/mobile trước điều chỉnh PASS và hai email nhận được. Render proxy PENDING. Giữ mọi thay đổi chưa commit, không commit/push/merge/deploy/.env change.
+- Đã triển khai ADJ01 shared automatic recovery thay alert, skip existing valid link và quota/cooldown trước token, CAS rollback khi gửi lỗi; ADJ02 backend login error codes/messages theo trạng thái DB; ADJ03 ASCII letter+digit+special8–72 cho create/reset, legacy login không hồi tố; ADJ04 bỏ link “Yêu cầu liên kết mới”. Enumeration risk theo yêu cầu đã ghi API docs; internal accepted marker mới không public.
+- Targeted PASS: 1 frontend parity unit +10 backend Auth/adapter/guard unit +8 nhóm DB HTTP adjustment thật; syntax/build121 modules/whitespace PASS. 0 email thật; fixtures/buckets test cleanup. Không lặp toàn bộ AUTH Final. Danh sách file/bằng chứng/các giới hạn tại AUTH_ENHANCEMENT_PLAN §15.
+- Còn manual local cho automatic recovery delivery, messages/fallback, IME/paste/password manager, reset expired/removed link và smoke desktop/mobile sau điều chỉnh. AT04 browser NOT RUN; không dùng xác nhận manual trước đây để tự nghiệm thu hành vi mới.
+- Tiếp theo: dừng chờ người dùng nghiệm thu targeted; sẵn sàng review/commit khi được yêu cầu, không tự release; proxy verification và production-ready vẫn pending.
+
+### Checkpoint trước — AUTH Final: 38 checks PASS, nghiệm thu còn phần thủ công
+
+- 2026-12-17: branch feature/auth-enhancement, baseline 7f93978; người dùng xác nhận URI dev/test và mailbox cho 1 recovery+1 alert. Chạy DB riêng hackathonhub_auth_final_test, fixture/bucket của lượt này đã cleanup; không production/commit/push/deploy/.env change.
+- PASS: 14 unit Auth/validation/provider/rate mock + 21 HTTP/DB real checks + 3 DB race/provider-failure checks = 38; 0 FAIL. Reset single-use/expiry/hash, JWT legacy/invalidation/isolation, lock5/5min/expiry/reset unlock, quotas HMAC, concurrent fail/reset và stale login không ghi đè reset đều đã chạy. Syntax 36 backend module/build121 modules/secret scan0 match đạt. Không test toàn dự án.
+- Brevo accepted đúng 2 email, người dùng xác nhận đã nhận; Inbox/Spam/From/Reply-to chi tiết vẫn PENDING. Không log/lưu token/link/password/mailbox. Không gửi thêm; link fixture đã vô hiệu sau cleanup.
+- T01–T12 bảng/bằng chứng tại [AUTH_ENHANCEMENT_PLAN §14](AUTH_ENHANCEMENT_PLAN.md#14-auth-final--essential-verification-2026-12-17): 7 nhóm PASS, 4 nhóm partial (browser/multi-instance chưa chạy), T10 BLOCKED do browser host unavailable. Render proxy PENDING. Chưa đủ P0/UI E2E để nghiệm thu toàn bộ/release.
+- File thêm: backend/test/auth-enhancement.test.js, scripts/check-auth-final.js và check-auth-final-races.js; chỉ cập nhật hai docs, không bug runtime tái hiện cần sửa. Live script có opt-in và mailbox env, không chạy lại nếu chưa được phép thêm email.
+- Tiếp theo: người dùng smoke desktop/mobile 1280/390, invalid/no POST/payload/confirm/toggle/strength/keyboard/loading/network; Save→login/register→redirect/sessionStorage/logout/ProtectedRoute/dashboard và xác nhận email metadata theo checklist §14. Chờ nghiệm thu, không tự deploy; Q13/Q14/gate MVP không đóng tự động.
+
+### Checkpoint trước — Email migration Brevo: Implementation Completed, Verification Pending
+
+- Nhánh feature/auth-enhancement, baseline 7f93978; bảo toàn A/B/C. Đã đổi adapter/config/env mẫu sang Brevo, giữ interface/template/security; không sửa .env thật hoặc gửi email. File và hướng dẫn tại AUTH_ENHANCEMENT_PLAN §13 / DEPLOYMENT_GUIDE mục Brevo migration.
+- Người dùng xác nhận Brevo account/key transactional/Gmail sender verified và thử gửi độc lập thành công; chưa là Integration Testing HackathonHub. Không bắt buộc mua domain, lưu ý From rewrite/Spam.
+- PASS kỹ thuật: syntax config/adapter/server; mock payload hai template, messageId/HTTP/provider/JSON/network/timeout và validation; rà runtime không còn Resend reference. Không DB/browser/delivery/full regression/build UI (không đổi frontend).
+- Tiếp theo: người dùng cấu hình BREVO_API_KEY/EMAIL_FROM_NAME/EMAIL_FROM_ADDRESS và DB test riêng theo hướng dẫn; AUTH Final/delivery/proxy vẫn PENDING/NOT RUN. Không commit/push/merge/deploy; dừng chờ cấu hình, không hỏi secret qua chat.
+
+### Checkpoint trước — AUTH Phase C: Implementation Completed, Verification Pending
+
+- 2026-12-17: người dùng duyệt AUTH-Q04/AUTH07, chỉ kiểm tra kỹ thuật tối thiểu; hoãn DB/concurrency/email/browser/E2E/full regression đến AUTH Final. Branch `feature/auth-enhancement`, HEAD baseline `7f93978`; giữ thay đổi A/B chưa commit, không merge/cherry-pick/reset/commit/push/deploy.
+- Đã triển khai: login 30/15 phút nguồn dùng chung MongoDB HMAC limiter; sai lần 5 khóa 5 phút, success/reset clear counter/lock, CAS revision chống stale update; alert claim nguyên tử/cooldown 30 phút, email thiếu/lỗi không gỡ khóa/retry; reset vẫn thu hồi JWT qua authVersion, khóa đơn thuần không thu hồi JWT. Frontend phản hồi 401 chung/429 nguồn, expose Retry-After; schema/API/env/docs đồng nhất. File/chi tiết tại [kế hoạch §12](AUTH_ENHANCEMENT_PLAN.md#12-auth-phase-c--implementation-completed-verification-pending).
+- Kỹ thuật PASS: syntax 11 module backend, config defaults/reject invalid/missing HMAC/proxy true, app/service load, serialization/template assertions không DB/network; frontend build 121 modules, whitespace. Không chạy suite cũ/full hoặc DB/email/browser/online.
+- HMAC secret giờ bắt buộc độc lập Resend; thiếu config từ chối startup, limiter DB lỗi 503. AUTH_TRUST_PROXY=false/socket-only (mode duy nhất), production IP verification PENDING, socket peer có thể gộp người dùng Render. Email delivery NOT RUN/BLOCKED (chưa xác nhận key/domain/mailbox), DB integration/concurrency NOT RUN; không coi implementation là bằng chứng race PASS. At-most-once alert attempt có thể mất delivery nếu crash sau claim.
+- Checklist AUTH Final thống nhất A+B+C và điều kiện DB test/Resend/DNS/mailbox/origin/env/browser/staging proxy đã ghi tại kế hoạch §12. Q13/Q14/gate MVP và conflict tiềm năng AuthForm/docs với U06 giữ nguyên.
+- Tiếp theo: dừng chờ yêu cầu AUTH Final; không tự nghiệm thu tổng thể. Chuẩn bị cấu hình riêng, không cung cấp secret qua chat; implementation sẵn sàng bắt đầu Final nhưng xác minh/delivery/proxy còn pending/blocked.
+
+### Checkpoint trước — AUTH Phase B: implementation xong, kiểm thử đầy đủ hoãn AUTH Final
+
+- 2026-12-17: người dùng cho phép B trước nghiệm thu A; chỉ kiểm tra kỹ thuật tối thiểu từng Phase, dồn DB/email/browser/responsive/regression/E2E đến AUTH Final sau C. C vẫn cần yêu cầu riêng. Branch `feature/auth-enhancement`, HEAD baseline `7f93978`, giữ mọi thay đổi chưa commit A/Planning; không merge/cherry-pick/commit/push/deploy.
+- AUTH06: hai trang/routes recovery và link Login, fragment token bộ nhớ/xóa URL, success/logout tab; token hash một lần/15 phút, reset atomic + authVersion thu hồi JWT cũ, legacy version 0; email fetch Resend, recovery config + MongoDB quota/IP/email/cooldown ngay B. Strength UI bỏ hai đoạn hướng dẫn, giữ logic/policy. API/schema/docs cập nhật trước mã; danh sách file và chi tiết tại [kế hoạch §11](AUTH_ENHANCEMENT_PLAN.md#11-auth-phase-b--implementation-và-quy-trình-cập-nhật-2026-12-17).
+- Kỹ thuật đạt: syntax sáu module, config missing/disabled assertion, app module load không DB/network; production build 121 modules, whitespace. Không chạy lại test A/full regression, không DB/browser/email/deploy. Mọi ma trận kiểm thử tồn A+B giữ tại kế hoạch §8/10/11 cho AUTH Final; chưa nghiệm thu PASS.
+- AUTH-Q02 duyệt; Q03 chọn Resend nhưng cấu hình/delivery chưa xác nhận (NOT RUN/BLOCKED); Q04 chưa duyệt. Chuẩn bị DB test riêng, Resend key/sender/domain/DNS/mailbox được phép và origin trước Final, không gửi secret qua chat. Limiter đang dùng socket IP có thể gộp người dùng Render; xác minh proxy ở C/Final. Recovery mặc định disabled trả 503, bật thiếu config từ chối startup; .env thực tế không sửa.
+- Tiếp theo: dừng chờ yêu cầu AUTH Phase C và quyết định AUTH-Q04. Không yêu cầu nghiệm thu A/B trước C theo quy trình mới, không tự chuyển. Q13/Q14/gate MVP và nguy cơ conflict AuthForm/docs với U06 giữ nguyên.
+
+### Checkpoint trước — AUTH Phase A: đã triển khai, còn nghiệm thu
+
+- 2026-12-17: người dùng duyệt kế hoạch/AUTH-Q01 và AUTH01–AUTH05, trực tiếp đảm nhiệm phần Auth giao U06, không chờ merge. Nhánh `feature/auth-enhancement`; fetch xác nhận origin/main vẫn `7f93978`. Giữ tài liệu chưa commit từ Planning; không merge/cherry-pick/commit/push/deploy.
+- Đã làm: AuthForm split desktop/mobile, PasswordField hiện/ẩn riêng, PasswordStrength tư vấn, confirm, inline blur/submit/Unicode-byte validation, focus lỗi, pending guard và feedback; giữ Context/API/backend/JWT/sessionStorage, tăng an toàn redirect. File và chi tiết tại [AUTH_ENHANCEMENT_PLAN §10](AUTH_ENHANCEMENT_PLAN.md#10-kết-quả-thực-thi-auth-phase-a--2026-12-17).
+- PASS: frontend unit 4/4 nhóm, backend Auth unit 6/6 (mock DB), production build 118 modules trên Node 24.24.0/Vite 8.4.3; whitespace. Không thay dependency/schema/env/backend.
+- Browser chỉ xác minh trang register local render và nhãn qua Edge native. CTA ngoài vùng nhìn; sau đó công cụ báo user input nên dừng. Connector browser không khả dụng. Responsive/zoom/contrast/toggle/network/redirect E2E và DB integration chưa chạy, không báo PASS. URI hiện tại chưa xác nhận dev/test nên không kết nối; không dùng DB production.
+- AUTH-Q01 đóng; AUTH-Q02–Q04 và Q13/Q14/gate MVP giữ nguyên. Có conflict tiềm năng AuthForm/tài liệu với U06; không kết luận U06 ngoài Auth đã hoàn thành.
+- Tiếp theo: nghiệm thu thủ công và hoàn tất kiểm thử còn thiếu theo kế hoạch §10 trên DB test riêng. Chờ người dùng nghiệm thu A; chưa sẵn sàng kết luận hoàn tất gate A hoặc tự chuyển B/C.
+
+### Checkpoint trước — Authentication Enhancement: chỉ phân tích và lập kế hoạch
+
+- Phạm vi 2026-12-17: theo mục 8 yêu cầu người dùng, chỉ khảo sát và tạo [AUTH_ENHANCEMENT_PLAN](AUTH_ENHANCEMENT_PLAN.md); chưa viết mã chức năng hoặc cho phép AUTH Phase A/B/C.
+- Git: working tree ban đầu sạch; fetch origin thành công, main = origin/main `7f93978` (merge PR #10); đã tạo `feature/auth-enhancement`. Không có commit sau PR #10 trên main tại thời điểm fetch. Không commit/push/merge/deploy.
+- Đã khảo sát Auth frontend/backend và tài liệu liên quan. `origin/frontend-nhom-2@152121d` đã có show/hide + inline validation trong AuthForm (U06), chưa vào main; có nguy cơ conflict trực tiếp. Kế hoạch ưu tiên tái sử dụng/đồng bộ U06 trước A, ghi rõ lệch đếm Unicode giữa U06 và backend.
+- Đề xuất: A UI/UX/confirm/strength/validation; B recovery qua Resend HTTPS, token hash một lần/15 phút, authVersion thu hồi phiên; C rate store MongoDB/counter nguyên tử/khóa 5 lần sai trong 5 phút và email cảnh báo. Tất cả chi tiết API/schema/env/policy mới chờ nghiệm thu tại kế hoạch, chưa sửa contract baseline.
+- Vấn đề mở AUTH-Q01–Q04: phối hợp U06/UI, hợp đồng recovery/session, email/domain/mailbox test, ngưỡng rate/lock/proxy. Q13/Q14 và gate MVP cũ không thay đổi.
+- Kiểm tra lượt này: đọc mã và diff nhánh, đối chiếu tài liệu; kiểm tra Markdown/link nội bộ và whitespace. Không chạy app/test/build/DB/browser hoặc gửi email vì chỉ thay tài liệu; chưa xác minh email service/proxy thực tế.
+- Tiếp theo: người dùng nghiệm thu kế hoạch và xác nhận rõ AUTH Phase A. Không tự chuyển giai đoạn; cấu hình email và quyết định B/C chỉ chặn phần phụ thuộc, chưa cần cung cấp secret trong chat.
+
+### Checkpoint trước — Product Enhancement gói U01–U04 + F01
 
 - Phạm vi 2026-12-16: người dùng chọn gói khuyến nghị U01–U04 + F01 trong [PRODUCT_ENHANCEMENT_PLAN](PRODUCT_ENHANCEMENT_PLAN.md). Nhánh `feature/enhancements-p1` từ `main` `ef53c87`, rebase lên `ac67766` (merge PR #9 bàn giao); chỉ frontend, không đổi backend/schema/API/env/dependency; người dùng yêu cầu commit/push và mở PR, không deploy hoặc chuyển Phase.
 - Đã làm: `components/{Button,Input,Loading,EmptyState,ErrorMessage}.jsx` hết TODO và dùng ở trang bị sửa; nhãn tiếng Việt thống nhất (nav “Tổng quan”, “Quản trị”, “Trưởng nhóm”), 404 trỏ về danh sách; navbar wrap gọn cho mobile; form Teams/Task chuyển sang grid `min-w-0`, select `truncate`; confirm trước khi xóa Task/xóa thành viên/bỏ lưu; Teams tách lỗi danh sách đội và lỗi lựa chọn cuộc thi, Hồ sơ tách success/error, Đã lưu có thông báo sau thao tác; `features/registrations/RegistrationsContext.jsx` đọc danh sách đã lưu một lần và SaveButton lấy trạng thái từ đó (sống qua reload), giữ `state.from` khi chuyển login↔register.

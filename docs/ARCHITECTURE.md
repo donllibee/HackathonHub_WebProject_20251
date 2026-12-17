@@ -75,3 +75,15 @@ Axios client Phase 1 chỉ có baseURL/timeout, chưa token interceptor; AuthCon
 `npm run test:atlas` là kiểm tra tích hợp tùy chọn, chỉ chạy khi gọi rõ ràng: dùng .env cục bộ, ping DB, tạo HTTP server tạm ở loopback/port ngẫu nhiên, xác minh health 200/CORS rồi disconnect connection riêng để xác minh 503. Không ghi dữ liệu, không ngắt connection của backend process khác, không in lỗi driver/credential. `npm test` vẫn chạy độc lập không cần Atlas URI.
 
 Deploy chỉ ở Phase được yêu cầu: DB demo riêng/user giới hạn quyền/network theo host → backend npm ci/npm start và secrets → frontend npm ci/npm run build, publish dist, VITE_API_URL trước build và SPA fallback → CORS/seed/test HTTPS. Không chọn host hay deploy trong Phase 0.
+
+## AUTH Phase B — thiết kế bổ sung 2026-12-17
+
+Tái dùng Auth/JWT/sessionStorage; authVersion thu hồi phiên sau reset, legacy version 0 được hỗ trợ. Router Auth thêm recovery controller, service email fetch Brevo, config recovery và limiter MongoDB dùng HMAC. Thiếu cấu hình recovery trả 503 chung trước lookup; không khởi tạo email ở frontend. URL `/reset-password#token=...` đọc vào bộ nhớ rồi xóa fragment, không lưu token ở storage, không consume bằng GET. Trang reset không gọi tài nguyên bên thứ ba; no-referrer qua meta frontend và no-store API. Đầy đủ DB/email/browser/E2E/regression hoãn AUTH Final theo quyết định người dùng; chưa AUTH07.
+
+## AUTH Phase C — mở rộng Auth hiện có
+
+Cấu hình security độc lập Brevo/recovery: HMAC secret bắt buộc khi startup; login middleware tái dùng consume MongoDB trước lookup/bcrypt. Proxy policy tập trung false/socket-only, không tự trust mọi proxy. CAS login dựa passwordHash/authVersion/loginStateVersion và lock hiện tại; reset tăng revision để không hồi sinh counters/phiên stale. Dummy bcrypt hash được chuẩn bị một lần, không tạo lại cho từng email lạ. Alert tái dùng email adapter B, claim nguyên tử trước gửi; email thiếu/lỗi không vô hiệu lock. Không đổi algorithm/lifetime/storage/RBAC hoặc module nghiệp vụ. Toàn bộ kiểm chứng DB concurrency/proxy/email vẫn hoãn AUTH Final.
+
+Provider hiện hành: Brevo (migration từ Resend 2026-12-17); sender object name/email, header api-key và messageId response. Gmail sender verified do người dùng xác nhận, không bắt buộc domain riêng trong cấu hình này; accepted không đồng nghĩa delivered, verification còn pending. Chi tiết local mới tại DEPLOYMENT_GUIDE mục Brevo migration, thay mọi yêu cầu domain/DNS bắt buộc trong hướng dẫn lịch sử.
+
+ADJ01–ADJ04: services/passwordRecovery.js là service chung cấp token/quota/cooldown/email cho forgot và lock transition; template security alert cũ đã loại bỏ. Automatic skip link còn hiệu lực; thất bại email restore snapshot token bằng CAS. LoginSecurity trả kết quả locked từ DB và controller phát code ổn định, frontend dùng message server không đếm failed attempts. Password creation/reset strict ASCII composition, login giữ validator legacy; không normalize/paste filtering/IME conversion. Manual acceptance desktop/mobile trước điều chỉnh được người dùng xác nhận, hành vi mới cần nghiệm thu targeted.

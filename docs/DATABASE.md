@@ -90,3 +90,14 @@ Bắt buộc: unique users(email), registrations(userId,hackathonId). Duplicate 
 Không coi index gợi ý là bảo đảm quy tắc một đội/người/cuộc thi. PDF chấp nhận kiểm tra nghiệp vụ trong MVP và nêu cần ràng buộc mạnh hơn/transaction trước khi mở rộng thao tác đồng thời. Chiến lược xử lý concurrency chưa chốt (Q09), không tự thêm transaction ở Phase 0.
 
 Mongoose validate kiểu/enum/required; API kiểm tra reference tồn tại, membership, ownership và quan hệ thời gian, whitelist trường. Không có cascade xóa đội/tài khoản. DB thử nghiệm riêng; tích hợp dùng Admin + 3 User và cuộc thi seed, thông tin đăng nhập không ghi repo.
+
+## AUTH Phase B — bổ sung được duyệt 2026-12-17
+
+User thêm `authVersion` Number default 0 (được middleware đọc, không publicUser), `passwordResetTokenHash` String select:false, `passwordResetExpiresAt` Date select:false, `passwordResetRequestedAt` Date select:false. Document cũ thiếu version được hiểu 0. Không TTL trên User. Reset dùng atomic conditional update hash+expiry+version để đổi passwordHash, tăng version và xóa token; cấp lại dùng cùng version/cooldown condition. Fields nội bộ bị loại khi serialize.
+Collection vận hành `AuthRateLimit`: `_id` HMAC của scope/identity/window, count Number, expiresAt Date với TTL index expireAfterSeconds=0; bucket cố định tự kiểm tra thời gian qua key cửa sổ, tăng nguyên tử, xử lý duplicate race. Không sửa collection nghiệp vụ khác, không migration production. Index phải được init trước phục vụ recovery.
+
+## AUTH Phase C — bổ sung AUTH07
+
+User thêm `loginFailedAttempts` Number default 0, `loginLockedUntil` Date, `loginLockEventId` String, `loginAlertAttemptedAt` Date, `loginStateVersion` Number default 0; tất cả select:false và loại khỏi serialization. loginStateVersion là revision CAS nội bộ, tăng sau login success/failure và reset để ngăn stale update; legacy missing revision/version được coi 0. Login CAS kiểm tra passwordHash/authVersion/revision, retry hữu hạn rồi trả lỗi chung khi contention. Lock transition và claim alert timestamp/event ghi cùng update; claim trước gửi nên at-most-once attempt, không bảo đảm delivery. Reset nguyên tử xóa failed/lock/event, tăng revision+authVersion; giữ alert timestamp để không bypass cooldown qua reset. Không TTL trên User/migration production. AuthRateLimit B dùng chung login/recovery, index TTL init luôn trước listen.
+
+ADJ01: thêm `loginRecoveryAcceptedEventId` String select:false/không serialize, ghi nhận email request accepted cho lock event hiện tại; chỉ dùng message trạng thái, không lưu token thô/delivery metadata. Event mới có UUID khác nên trạng thái accepted cũ không được dùng lại. Không TTL/migration production. Các trường alert timestamp/event cũ được tái dùng cho cooldown automatic recovery. Recovery service rollback token lỗi gửi bằng hash+authVersion điều kiện, không ghi đè token/reset mới.

@@ -9,7 +9,7 @@ async function run() {
   const tag = randomBytes(12).toString('hex'), users = [], hacks = [], teams = [], tokens = [];
   let server, checks = 0;
   process.env.JWT_SECRET = randomBytes(48).toString('hex');
-  const password = randomBytes(18).toString('hex');
+  const password = randomBytes(18).toString('hex') + '!A1';
   try {
     await mongoose.connect(require('../src/config/env')().mongodbUri, { dbName: 'hackathonhub_auth_test', serverSelectionTimeoutMS: 5000 });
     await Promise.all([User.init(), Hackathon.init(), Team.init(), Task.init(), Registration.init()]);
