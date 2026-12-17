@@ -29,11 +29,17 @@ export default function Teams() {
     {error && <ErrorMessage message={error} onRetry={() => setRevision(v => v + 1)} />}
     <form onSubmit={create} className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
       <label className="min-w-0">Tên đội <input className="mt-2 w-full min-w-0 rounded border border-slate-400 p-3" name="name" required maxLength={100} /></label>
-      <label className="min-w-0">Cuộc thi <select className="mt-2 w-full max-w-full min-w-0 truncate rounded border border-slate-400 p-3" name="hackathonId" required defaultValue=""><option value="" disabled>{optionsBusy ? 'Đang tải cuộc thi…' : 'Chọn cuộc thi'}</option>{options.map(h => <option key={h._id} value={h._id}>{h.title}</option>)}</select></label>
-      <button type="submit" disabled={busy || optionsBusy || !options.length} className="self-end rounded-lg bg-indigo-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{busy ? 'Đang tạo…' : 'Tạo đội'}</button>
+      <div className="min-w-0">
+        <label className="block min-w-0">Cuộc thi <select className="mt-2 w-full max-w-full min-w-0 truncate rounded border border-slate-400 p-3" name="hackathonId" required defaultValue=""><option value="" disabled>{optionsBusy ? 'Đang tải cuộc thi…' : 'Chọn cuộc thi'}</option>{options.map(h => <option key={h._id} value={h._id}>{h.title}</option>)}</select></label>
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+          <button type="button" disabled={page === 1 || optionsBusy} onClick={() => setPage(p => p - 1)} className="rounded border border-slate-300 px-2 py-1 disabled:opacity-40">Trước</button>
+          <span>Trang {page}/{Math.max(1, Math.ceil(total / 50))} cuộc thi</span>
+          <button type="button" disabled={optionsBusy || page * 50 >= total} onClick={() => setPage(p => p + 1)} className="rounded border border-slate-300 px-2 py-1 disabled:opacity-40">Tiếp</button>
+        </div>
+      </div>
+      <button type="submit" disabled={busy || optionsBusy || !options.length} className="self-start rounded-lg bg-indigo-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60 sm:mt-8">{busy ? 'Đang tạo…' : 'Tạo đội'}</button>
     </form>
     {formError && <ErrorMessage message={formError} />}
-    <div className="flex flex-wrap items-center gap-3 text-sm"><button disabled={page === 1 || optionsBusy} onClick={() => setPage(p => p - 1)} className="rounded border px-3 py-2 disabled:opacity-40">Cuộc thi trước</button><span>Trang {page}</span><button disabled={optionsBusy || page * 50 >= total} onClick={() => setPage(p => p + 1)} className="rounded border px-3 py-2 disabled:opacity-40">Cuộc thi tiếp</button><span className="text-slate-500">Phân trang danh sách cuộc thi để tạo đội, không phải danh sách đội của bạn.</span></div>
     {optionsError && <ErrorMessage message={optionsError} onRetry={() => setRevision(v => v + 1)} />}
     {data ? (!data.length ? <p>Bạn chưa có đội thi.</p> : data.map(team => <article className="rounded-xl border border-slate-200 bg-white p-4" key={team._id}><Link className="font-bold text-indigo-700 underline" to={`/teams/${team._id}`}>{team.name}</Link><p className="break-words">{team.hackathon?.title} {team.hackathon?.archived && '(Đã lưu trữ)'}</p></article>)) : !error && <Loading>Đang tải đội…</Loading>}
   </section>;

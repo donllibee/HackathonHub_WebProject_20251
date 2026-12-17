@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { saveHackathon } from '../../api/hackathons.js';
 const fields = [['title', 'Tên cuộc thi', 200], ['organizer', 'Ban tổ chức', 200], ['topic', 'Chủ đề', 100], ['location', 'Địa điểm', 200], ['registrationUrl', 'URL đăng ký', 2048], ['sourceUrl', 'URL nguồn (tùy chọn)', 2048]];
 function localDate(value) {
@@ -8,6 +8,12 @@ function localDate(value) {
 }
 export default function HackathonForm({ item, onSaved, onCancel }) {
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
+  const formRef = useRef(null);
+  const firstInputRef = useRef(null);
+  useEffect(() => {
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    firstInputRef.current?.focus();
+  }, []);
   async function submit(event) {
     event.preventDefault(); setError('');
     const input = Object.fromEntries(new FormData(event.currentTarget));
@@ -19,10 +25,10 @@ export default function HackathonForm({ item, onSaved, onCancel }) {
     catch (e) { setError(e.response?.data?.message || 'Không thể kết nối máy chủ.'); }
     finally { setBusy(false); }
   }
-  return <form onSubmit={submit} className="my-6 space-y-4 rounded-xl border border-indigo-200 bg-white p-5">
+  return <form ref={formRef} onSubmit={submit} className="my-6 space-y-4 rounded-xl border border-indigo-200 bg-white p-5">
     <h2 className="text-xl font-bold">{item ? 'Sửa Hackathon' : 'Thêm Hackathon'}</h2>
     <fieldset disabled={busy} className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
-      {fields.map(([name, label, maxLength]) => <label key={name}>{label}<input name={name} required={name !== 'sourceUrl'} type={name.endsWith('Url') ? 'url' : 'text'} maxLength={maxLength} defaultValue={item?.[name] || ''} className="mt-1 w-full rounded border p-2" /></label>)}
+      {fields.map(([name, label, maxLength], idx) => <label key={name}>{label}<input ref={idx === 0 ? firstInputRef : undefined} name={name} required={name !== 'sourceUrl'} type={name.endsWith('Url') ? 'url' : 'text'} maxLength={maxLength} defaultValue={item?.[name] || ''} className="mt-1 w-full rounded border p-2" /></label>)}
       <label>Hình thức<select name="format" defaultValue={item?.format || 'online'} className="mt-1 w-full rounded border p-2"><option value="online">Online</option><option value="offline">Offline</option><option value="hybrid">Hybrid</option></select></label>
       {[['registrationDeadline', 'Hạn đăng ký'], ['startDate', 'Ngày bắt đầu'], ['endDate', 'Ngày kết thúc (tùy chọn)']].map(([name, label]) => <label key={name}>{label}<input name={name} type="datetime-local" step="1" required={name !== 'endDate'} defaultValue={localDate(item?.[name])} className="mt-1 w-full min-w-0 rounded border p-2" /></label>)}
       <label className="sm:col-span-2">Mô tả<textarea name="description" required maxLength={10000} rows={5} defaultValue={item?.description || ''} className="mt-1 w-full rounded border p-2" /></label>

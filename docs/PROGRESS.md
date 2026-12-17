@@ -1,6 +1,18 @@
 # Tiến độ dự án
 
-## Checkpoint hiện tại — Product Enhancement gói U01–U04 + F01
+## Checkpoint hiện tại — Product Enhancement gói P2 (U05–U06 + F02–F03)
+
+- Phạm vi 2026-12-17: người dùng yêu cầu triển khai Nhóm 2 (`U05–U06 + F02–F03`) trực tiếp trên workspace từ `main` `7f93978` (đã merge PR #10); chỉ frontend, không đổi backend/schema/API/env/dependency; chưa commit/push/deploy hoặc chuyển Phase.
+- Đã làm (10 file):
+  - `U05`: [HackathonCard.jsx](../frontend/src/features/hackathons/HackathonCard.jsx) & [HackathonDetail.jsx](../frontend/src/pages/HackathonDetail.jsx) thêm badge trạng thái mở/hết hạn đăng ký và gom khối CTA; [TeamDetail.jsx](../frontend/src/pages/TeamDetail.jsx) ẩn mặc định form Tạo/Sửa Task (mở khi bấm `+ Tạo Task`/`Sửa`, tự cuộn + focus), thêm progress bar `done/total` và badge số lượng Task từng cột; [HackathonForm.jsx](../frontend/src/features/hackathons/HackathonForm.jsx) tự cuộn + focus ô đầu tiên khi Admin mở form.
+  - `U06`: [AuthForm.jsx](../frontend/src/features/auth/AuthForm.jsx) thêm nút Hiện/Ẩn mật khẩu (`aria-pressed`) và validate lỗi sát field (họ tên, email, mật khẩu 8 ký tự / ≤72 byte UTF-8); [Profile.jsx](../frontend/src/pages/Profile.jsx) thêm validate họ tên sát field; [Filters.jsx](../frontend/src/features/hackathons/Filters.jsx) thêm gợi ý khớp chính xác cho Chủ đề và tóm tắt bộ lọc đang bật; [Teams.jsx](../frontend/src/pages/Teams.jsx) đưa phân trang danh sách cuộc thi vào cạnh select chọn cuộc thi.
+  - `F02`: [MyHackathons.jsx](../frontend/src/pages/MyHackathons.jsx) thêm tìm theo tên + lọc trạng thái và empty state riêng; [TeamDetail.jsx](../frontend/src/pages/TeamDetail.jsx) thêm lọc Task theo tiêu đề, người được giao (*Việc của tôi*) và *Chỉ hiện quá hạn* (tiến độ vẫn tính trên toàn bộ Task).
+  - `F03`: [HackathonCard.jsx](../frontend/src/features/hackathons/HackathonCard.jsx) & [HackathonDetail.jsx](../frontend/src/pages/HackathonDetail.jsx) truyền/đọc `location.state.fromSearch` để giữ bộ lọc khi quay lại danh sách; [Dashboard.jsx](../frontend/src/pages/Dashboard.jsx) gắn link CTA từ các thẻ số liệu và trạng thái rỗng sang `/my-hackathons`, `/teams`, `/`.
+- Kiểm tra: `frontend` chạy `npm ci` (0 vulnerabilities) dưới Node `24.24.0` / npm `11.21.3`; `npm run build` PASS (114 modules, `vite build` 325ms).
+- Giới hạn: chưa chạy dev/preview với backend/DB thật hoặc kiểm tra browser cho bộ thay đổi P2; nghiệm thu UI chi tiết thuộc người dùng.
+- Tiếp theo: người dùng kiểm tra/nghiệm thu giao diện P2; chỉ commit/push khi được yêu cầu. `A01` và các gate Q14/T08 còn mở giữ nguyên như checkpoint trước.
+
+### Checkpoint trước — Product Enhancement gói U01–U04 + F01
 
 - Phạm vi 2026-12-16: người dùng chọn gói khuyến nghị U01–U04 + F01 trong [PRODUCT_ENHANCEMENT_PLAN](PRODUCT_ENHANCEMENT_PLAN.md). Nhánh `feature/enhancements-p1` từ `main` `ef53c87`, rebase lên `ac67766` (merge PR #9 bàn giao); chỉ frontend, không đổi backend/schema/API/env/dependency; người dùng yêu cầu commit/push và mở PR, không deploy hoặc chuyển Phase.
 - Đã làm: `components/{Button,Input,Loading,EmptyState,ErrorMessage}.jsx` hết TODO và dùng ở trang bị sửa; nhãn tiếng Việt thống nhất (nav “Tổng quan”, “Quản trị”, “Trưởng nhóm”), 404 trỏ về danh sách; navbar wrap gọn cho mobile; form Teams/Task chuyển sang grid `min-w-0`, select `truncate`; confirm trước khi xóa Task/xóa thành viên/bỏ lưu; Teams tách lỗi danh sách đội và lỗi lựa chọn cuộc thi, Hồ sơ tách success/error, Đã lưu có thông báo sau thao tác; `features/registrations/RegistrationsContext.jsx` đọc danh sách đã lưu một lần và SaveButton lấy trạng thái từ đó (sống qua reload), giữ `state.from` khi chuyển login↔register.
@@ -117,7 +129,8 @@ Cập nhật: 2026-12-15 (Asia/Saigon). Baseline: PDF v1.0, 13 trang. Người d
 | 5 Registration/Dashboard | Có bằng chứng kỹ thuật; MVP online được nghiệm thu tổng quát | T04/T07, build/browser smoke PASS; xem PHASE_5_TEST_REPORT |
 | 6 Tích hợp/deploy/bàn giao | 6A/6B đã merge; 6C nghiệm thu tổng quát; 6D baseline tài liệu | Q13/Q14 và chi tiết T08 còn mở; báo cáo BTL/slide/demo chưa làm |
 | 7 Mở rộng tùy chọn | Chưa chọn | Tối đa một sau T01-T08 |
-| Enhancement P1 (U01–U04, F01) | Đã triển khai trên `feature/enhancements-p1`, đã push + mở PR, chờ nghiệm thu UI | Chỉ frontend; không deploy |
+| Enhancement P1 (U01–U04, F01) | Đã merge PR #10 vào `main` (`7f93978`) | Chỉ frontend; đã kiểm tra trên production build + DB local thật |
+| Enhancement P2 (U05–U06, F02–F03) | Đã triển khai trên workspace, chờ nghiệm thu UI | Chỉ frontend; `vite build` PASS (114 modules); chưa commit/push |
 
 ## Checkpoint Phase 2
 
