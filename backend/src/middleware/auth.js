@@ -12,6 +12,8 @@ async function authenticate(req, res, next) {
   try {
     const user = await User.findById(payload.userId);
     if (!user) return res.status(401).json({ message: 'Vui lòng đăng nhập lại.' });
+    const version = payload.authVersion === undefined ? 0 : payload.authVersion;
+    if (!Number.isInteger(version) || version < 0 || version !== (user.authVersion || 0)) return res.status(401).json({ message: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.' });
     req.user = user;
     next();
   } catch (error) { next(error); }

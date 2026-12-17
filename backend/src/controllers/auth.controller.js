@@ -9,12 +9,10 @@ exports.register = async (req, res) => {
   res.status(201).json({ data: { user: publicUser(user), token: tokenFor(user) } });
 };
 exports.login = async (req, res) => {
-  const input = validate(req.body, ['email', 'password']);
-  const user = await User.findOne({ email: input.email }).select('+passwordHash');
-  // Compare even for unknown email to reduce timing differences.
-  const hash = user?.passwordHash || await bcrypt.hash('not-a-user-password', 12);
-  const matches = await bcrypt.compare(input.password, hash);
-  if (!user || !matches) return res.status(401).json({ message: 'Email hoặc mật khẩu không đúng.' });
+  const input = validate(req.body, ['email', 'password'], { login: true });
+  const user = await require('../services/loginSecurity').passwordLogin(input, req.app.locals.authSecurityConfig, req.app.locals.recoveryConfig);
+  if (!user) return res.status(401).json({ code: 'INVALID_CREDENTIALS', message: 'Email hoặc mật khẩu không chính xác.' });
+  if (user.locked) return res.status(401).json({ code: user.recoveryAccepted ? 'ACCOUNT_LOCKED_RECOVERY_ACCEPTED' : 'ACCOUNT_LOCKED', message: user.recoveryAccepted ? 'Tài khoản đã bị khóa tạm thời. Vui lòng kiểm tra email để đặt lại mật khẩu.' : 'Tài khoản đã bị khóa tạm thời. Vui lòng thử lại sau hoặc sử dụng chức năng Quên mật khẩu.' });
   res.json({ data: { user: publicUser(user), token: tokenFor(user) } });
 };
 exports.me = (req, res) => res.json({ data: publicUser(req.user) });

@@ -1,8 +1,12 @@
 const router = require('express').Router();
 const controller = require('../controllers/auth.controller');
 const { authenticate } = require('../middleware/auth');
+const recovery = require('../controllers/recovery.controller');
+const { recoveryGuard, loginGuard } = require('../middleware/recoveryRate');
+router.post('/forgot-password', recoveryGuard, recovery.forgot);
+router.post('/reset-password', recoveryGuard, recovery.reset);
 router.post('/register', controller.register);
-router.post('/login', controller.login);
+router.post('/login', loginGuard, controller.login);
 router.get('/me', authenticate, controller.me);
 router.patch('/me', authenticate, controller.update);
 module.exports = router;

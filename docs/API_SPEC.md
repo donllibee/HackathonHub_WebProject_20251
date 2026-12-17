@@ -124,3 +124,22 @@ Leader/Member là quyền trong từng đội, không phải giá trị của us
 ## Kiểm thử hợp đồng ở Phase sau
 
 Kiểm tra status/envelope, ID/ngày, input sai/whitelist, missing/expired token, User gọi admin 403, ownership/membership/cross-team taskId, duplicate 409 và không lộ passwordHash. GET health ngoại lệ. Kế hoạch chi tiết và gate T01-T08 tại IMPLEMENTATION_PLAN. Phase 0 chỉ kiểm tra tài liệu, không gọi API giả để báo thành công.
+
+## AUTH Phase B — hợp đồng recovery (2026-12-17)
+
+AUTH-Q02 đã được phê duyệt; AUTH06 đang triển khai, kiểm thử đầy đủ hoãn AUTH Final.
+POST `/api/auth/forgot-password` nhận whitelist `{email}`, 200 `{data:{message:"Nếu email đã được đăng ký, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu."}}` cho mọi email hợp lệ. POST `/api/auth/reset-password` nhận `{token,password}`, 200 `{data:null}`, không cấp JWT; token sai/hết hạn/đã dùng trả 400 chung. Input sai/field lạ 400; recovery chưa bật/thiếu cấu hình 503 chung trước lookup tài khoản; rate nguồn 429 + Retry-After. Thất bại gửi email riêng lẻ vẫn phản hồi forgot chung, chỉ ghi cảnh báo cố định không payload.
+Token random 32 byte/hex, lưu SHA-256, hạn 15 phút, single-use, cấp lại vô hiệu link cũ. Reset nguyên tử đổi hash/tăng authVersion/unset token, không đổi password trước xác minh. JWT mới có authVersion; legacy thiếu claim chỉ hợp lệ nếu DB version=0. Logout client không thu hồi JWT; reset thu hồi mọi JWT cũ.
+Recovery bảo vệ ngay B: forgot 5/15 phút/socket IP và 3/giờ/email, cooldown 60s/email; reset 10/15 phút/socket IP. Email quota/cooldown áp dụng cả tài khoản không tồn tại và trả 200 chung khi bị hạn chế. Store MongoDB HMAC key, TTL chỉ dọn bucket. Chưa tin proxy header: socket IP có thể gộp người dùng Render; xử lý proxy/IP thực tế còn chờ Phase C/AUTH Final.
+
+## AUTH Phase C — hợp đồng AUTH07 được duyệt 2026-12-17
+
+Login 30 request/15 phút/nguồn trả 429 + Retry-After trước bcrypt; 401 chung cho unknown/password sai/đang khóa hoặc trạng thái cạnh tranh không còn hợp lệ. Không trả số lần còn lại/thời điểm khóa. Lần sai thứ 5 khóa mật khẩu 5 phút; request trong khóa không gia hạn, hết hạn bắt đầu chu kỳ mới, success/reset xóa counter/lock. JWT đang hợp lệ không bị thu hồi do lock; reset vẫn tăng authVersion. Recovery giữ contract B và độc lập khóa login. Cảnh báo một lần khi transition lock, cooldown 30 phút, link forgot không token; gửi lỗi/thiếu email không rollback khóa hoặc retry. Cấu hình bảo vệ bắt buộc HMAC secret riêng ≥32 byte, không phụ thuộc Brevo; thiếu cấu hình từ chối startup, lỗi limiter trả 503 không bypass. Proxy false mặc định, socket peer bảo thủ; production IP verification chưa chạy.
+
+## ADJ01–ADJ04 — chính sách hiện hành 2026-12-17
+
+Thay các quy tắc trước xung đột: login 401 `{code,message}` với INVALID_CREDENTIALS → “Email hoặc mật khẩu không chính xác.” (unknown cũng vậy); ACCOUNT_LOCKED_RECOVERY_ACCEPTED → “Tài khoản đã bị khóa tạm thời. Vui lòng kiểm tra email để đặt lại mật khẩu.” chỉ sau provider accepted; ACCOUNT_LOCKED → “Tài khoản đã bị khóa tạm thời. Vui lòng thử lại sau hoặc sử dụng chức năng Quên mật khẩu.” khi không có bằng chứng accepted cho đợt khóa hiện tại. 429/Retry-After không đổi. Phân biệt locked/unknown là thay đổi chính sách do người dùng yêu cầu, tăng rủi ro Account Enumeration; không trả counter/thời điểm khóa.
+
+Create/reset/seed-admin password: 8–72 byte Printable ASCII không khoảng trắng (`!` đến `~`), có chữ ASCII, số và ký tự đặc biệt; không trim/normalize. Login giữ policy cũ ≥8 Unicode code point/≤72 byte, không hồi tố. Confirm chỉ frontend và khớp chính xác. Reset invalid link điều hướng qua Login→Forgot, không còn link “Yêu cầu liên kết mới”.
+
+Lần sai thứ 5: khóa5phút và dùng recovery service/template chung thay alert cũ; quota email3/giờ/cooldown60s/alert cooldown30phút vẫn áp dụng. Chỉ lock transition thắng CAS được attempt; active lock không gửi lại. Automatic không thay link hiện còn hiệu lực. Provider lỗi không gỡ khóa; token cũ được restore có điều kiện hash/version để không ghi đè reset/token mới. Provider accepted không cam kết delivery. Forgot API generic giữ nguyên, không có flow thứ hai.

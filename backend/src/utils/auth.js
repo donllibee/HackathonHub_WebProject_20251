@@ -5,5 +5,5 @@ function secret() {
   return value;
 }
 function publicUser(user) { return { _id: String(user._id), name: user.name, email: user.email, role: user.role }; }
-function tokenFor(user) { return jwt.sign({ userId: String(user._id) }, secret(), { algorithm: 'HS256', expiresIn: '2h' }); }
+function tokenFor(user) { return jwt.sign({ userId: String(user._id), authVersion: user.authVersion || 0 }, secret(), { algorithm: 'HS256', expiresIn: '2h' }); }
 module.exports = { secret, publicUser, tokenFor };

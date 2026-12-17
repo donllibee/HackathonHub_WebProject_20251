@@ -6,6 +6,8 @@ import AdminHackathons from './pages/AdminHackathons.jsx';
 import Placeholder from './pages/Placeholder.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
+import ResetPassword from './pages/ResetPassword.jsx';
 import Profile from './pages/Profile.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Teams from './pages/Teams.jsx';
@@ -21,6 +23,8 @@ export default function App() {
         <Route path="hackathons/:id" element={<HackathonDetail />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
+        <Route path="forgot-password" element={<ForgotPassword />} />
+        <Route path="reset-password" element={<ResetPassword />} />
         <Route element={<ProtectedRoute role="admin" />}>
           <Route path="admin/hackathons" element={<AdminHackathons />} />
         </Route>

@@ -3,10 +3,14 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 const errorHandler = require('./middleware/error');
 
-function createApp({ clientOrigin, isDatabaseReady = () => mongoose.connection.readyState === 1 }) {
+function createApp({ clientOrigin, authSecurityConfig = require('./config/authSecurity').readSecurity(), recoveryConfig = require('./config/recovery')(), isDatabaseReady = () => mongoose.connection.readyState === 1 }) {
   const app = express();
+  app.locals.authSecurityConfig = authSecurityConfig;
+  app.locals.recoveryConfig = recoveryConfig;
+  app.set('trust proxy', authSecurityConfig.trustProxy);
   app.disable('x-powered-by');
   app.use(cors({
+    exposedHeaders: ['Retry-After'],
     origin(origin, callback) {
       if (!origin || origin === clientOrigin) return callback(null, true);
       const error = new Error('Origin rejected');

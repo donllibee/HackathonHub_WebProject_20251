@@ -8,11 +8,11 @@ const { authenticate, requireAdmin } = require('../src/middleware/auth');
 process.env.JWT_SECRET = 'unit-test-secret-only-at-least-32-bytes';
 function response() { return { code: 200, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } }; }
 test('Auth input limits, normalization and forbidden fields', () => {
-  assert.deepEqual(validate({ name: ' A ', email: ' A@example.org ', password: 'password123' }, ['name','email','password']), {name:'A',email:'a@example.org',password:'password123'});
+  assert.deepEqual(validate({ name: ' A ', email: ' A@example.org ', password: 'Password1!' }, ['name','email','password']), {name:'A',email:'a@example.org',password:'Password1!'});
   for (const body of [null, [], {name:'A',role:'admin'}, {name:' '}, {name:'a'.repeat(101)}, {name:3}]) assert.throws(()=>validate(body,['name']));
   assert.throws(()=>validate({password:'界'.repeat(25)},['password']));
   assert.throws(()=>validate({password:'short'},['password']));
-  assert.doesNotThrow(()=>validate({password:'a'.repeat(72)},['password']));
+  assert.doesNotThrow(()=>validate({password:'A1!'+ 'a'.repeat(69)},['password']));
 });
 test('User defaults, enum and serialization never expose passwordHash', async () => {
   const user = new User({name:'A',email:'A@example.org',passwordHash:'hash'});
