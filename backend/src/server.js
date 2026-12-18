@@ -7,13 +7,14 @@ const readConfig = require('./config/env');
 async function startServer({ env = process.env, connect = connectDB, makeApp = createApp, initUsers = () => Promise.all([require('./models/User').init(), require('./models/Registration').init()]) } = {}) {
   const config = readConfig(env);
   const recoveryConfig = require('./config/recovery')(env);
+  const emailChangeConfig = require('./config/emailChange')(env);
   const authSecurityConfig = require('./config/authSecurity').readSecurity(env);
   if (!env.JWT_SECRET || Buffer.byteLength(env.JWT_SECRET) < 32) throw new Error('JWT_SECRET needs at least 32 bytes');
   await connect(config.mongodbUri);
   await initUsers();
   await require('./models/AuthRateLimit').init();
   await require('./services/loginSecurity').prepareDummyHash();
-  const app = makeApp({ clientOrigin: config.clientOrigin, recoveryConfig, authSecurityConfig });
+  const app = makeApp({ clientOrigin: config.clientOrigin, recoveryConfig, authSecurityConfig, emailChangeConfig });
   return new Promise((resolve, reject) => {
     const server = app.listen(config.port, () => resolve(server));
     server.on('error', reject);

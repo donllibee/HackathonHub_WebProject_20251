@@ -5,7 +5,7 @@ const { publicUser, tokenFor } = require('../utils/auth');
 exports.register = async (req, res) => {
   const input = validate(req.body, ['name', 'email', 'password']);
   const passwordHash = await bcrypt.hash(input.password, 12);
-  const user = await User.create({ name: input.name, email: input.email, passwordHash, role: 'user' });
+  const user = await User.create({ name: input.name, email: input.email, passwordHash, role: 'user', onboardingCompleted: false });
   res.status(201).json({ data: { user: publicUser(user), token: tokenFor(user) } });
 };
 exports.login = async (req, res) => {
@@ -18,7 +18,7 @@ exports.login = async (req, res) => {
 exports.me = (req, res) => res.json({ data: publicUser(req.user) });
 exports.update = async (req, res) => {
   const input = validate(req.body, ['name']);
-  req.user.name = input.name;
-  await req.user.save();
-  res.json({ data: publicUser(req.user) });
+  const user = await User.findOneAndUpdate({ _id: req.user._id }, { $set: { name: input.name }, $inc: { profileRevision: 1 } }, { returnDocument: 'after', runValidators: true });
+  if (!user) return res.status(401).json({ message: 'Vui lòng đăng nhập lại.' });
+  res.json({ data: publicUser(user) });
 };

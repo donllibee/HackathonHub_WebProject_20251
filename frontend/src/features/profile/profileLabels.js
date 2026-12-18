@@ -1,0 +1,2 @@
+export const roleLabels = { '': 'Chưa xác định', frontend: 'Frontend Developer', backend: 'Backend Developer', fullstack: 'Fullstack Developer', mobile: 'Mobile Developer', ai_ml: 'AI/ML Engineer', data: 'Data Analyst / Engineer', designer: 'UI/UX Designer', product: 'Product Manager', business: 'Business Analyst', other: 'Khác' };
+export const experienceLabels = { '': 'Chưa xác định', beginner: 'Mới bắt đầu', intermediate: 'Trung cấp', advanced: 'Nâng cao' };

@@ -19,7 +19,7 @@ test('User defaults, enum and serialization never expose passwordHash', async ()
   assert.equal(user.role,'user'); assert.equal(user.email,'a@example.org');
   assert.equal('passwordHash' in user.toJSON(),false);
   user.role='leader'; await assert.rejects(user.validate());
-  assert.deepEqual(Object.keys(publicUser(user)).sort(),['_id','email','name','role']);
+  assert.deepEqual(Object.keys(publicUser(user)).sort(),['_id','email','name','onboardingCompleted','role']);
 });
 test('JWT HS256 contains userId, expires in two hours, rejects wrong secret', () => {
   const token=tokenFor({_id:'123'});const payload=jwt.verify(token,secret(),{algorithms:['HS256']});

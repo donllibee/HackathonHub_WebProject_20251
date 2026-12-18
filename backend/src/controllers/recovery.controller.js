@@ -23,7 +23,7 @@ exports.reset = async (req, res) => {
   if (!user) return res.status(400).json(tokenError);
   const passwordHash = await bcrypt.hash(password, 12);
   const updated = await User.findOneAndUpdate({ _id: user._id, passwordResetTokenHash: hash, passwordResetExpiresAt: { $gt: new Date() }, ...versionFilter(user.authVersion || 0) },
-    { $set: { passwordHash, loginFailedAttempts: 0 }, $inc: { authVersion: 1, loginStateVersion: 1 }, $unset: { passwordResetTokenHash: '', passwordResetExpiresAt: '', passwordResetRequestedAt: '', loginLockedUntil: '', loginLockEventId: '' } });
+    { $set: { passwordHash, loginFailedAttempts: 0 }, $inc: { authVersion: 1, loginStateVersion: 1 }, $unset: { emailChangePending: '', loginRecoveryAcceptedEventId: '', passwordResetTokenHash: '', passwordResetExpiresAt: '', passwordResetRequestedAt: '', loginLockedUntil: '', loginLockEventId: '' } });
   if (!updated) return res.status(400).json(tokenError);
   res.json({ data: null });
 };
