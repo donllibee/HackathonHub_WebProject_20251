@@ -52,13 +52,13 @@ Ví dụ response list theo hợp đồng phân trang chi tiết trang 7 (trang 
 
 ## Team - TV3 (trang 8)
 
-Chốt Phase 4 ngày 2026-12-15: name trim 1–100; body/query lạ 400. ID sai 400; không tồn tại/không thuộc đội 404 (Admin cũng vậy); Member thiếu quyền thao tác 403. GET list trả mảng, sort createdAt giảm rồi _id giảm. Team record giữ `_id,name,hackathonId,leaderId,memberIds,createdAt,updatedAt`, thêm `hackathon` summary `{_id,title,archived,registrationDeadline,startDate,registrationUrl}` và `members` `{_id,name,email}`; không `__v`. Không thêm endpoint detail Hackathon archived; summary đủ cho Team. Q06–Q08 của Registration giữ đến Phase 5.
+Chốt Phase 4 ngày 2026-12-15: name trim 1–100; body/query lạ 400. ID sai 400; không tồn tại/không thuộc đội 404 (Admin cũng vậy); Member thiếu quyền thao tác 403. GET list trả mảng, sort createdAt giảm rồi _id giảm. Team record giữ `_id,name,hackathonId,leaderId,memberIds,createdAt,updatedAt`, thêm `hackathon` summary `{_id,title,archived,registrationDeadline,startDate,registrationUrl}` và `members` `{_id,name,avatarColor?,email?}` (privacy contract PROFILE D bên dưới); không `__v`. Không thêm endpoint detail Hackathon archived; summary đủ cho Team. Q06–Q08 của Registration giữ đến Phase 5.
 
 | Method | Path | Quyền | Body | Thành công: data |
 | --- | --- | --- | --- | --- |
 | POST | /teams | Login | {name,hackathonId} | 201 team; leaderId=req.user, memberIds=[Leader] |
 | GET | /teams | Login | Không | 200 đội của mình kèm Hackathon tóm tắt |
-| GET | /teams/:id | Member/Leader | Không | 200 đội, thành viên {_id,name,email} |
+| GET | /teams/:id | Member/Leader | Không | 200 đội, thành viên {_id,name,avatarColor?,email?} |
 | POST | /teams/:id/members | Leader | {email} | 200 team |
 | DELETE | /teams/:id/members/:userId | Leader | Không | 200 null |
 
@@ -143,3 +143,133 @@ Thay các quy tắc trước xung đột: login 401 `{code,message}` với INVAL
 Create/reset/seed-admin password: 8–72 byte Printable ASCII không khoảng trắng (`!` đến `~`), có chữ ASCII, số và ký tự đặc biệt; không trim/normalize. Login giữ policy cũ ≥8 Unicode code point/≤72 byte, không hồi tố. Confirm chỉ frontend và khớp chính xác. Reset invalid link điều hướng qua Login→Forgot, không còn link “Yêu cầu liên kết mới”.
 
 Lần sai thứ 5: khóa5phút và dùng recovery service/template chung thay alert cũ; quota email3/giờ/cooldown60s/alert cooldown30phút vẫn áp dụng. Chỉ lock transition thắng CAS được attempt; active lock không gửi lại. Automatic không thay link hiện còn hiệu lực. Provider lỗi không gỡ khóa; token cũ được restore có điều kiện hash/version để không ghi đè reset/token mới. Provider accepted không cam kết delivery. Forgot API generic giữ nguyên, không có flow thứ hai.
+
+
+## PROFILE A — Own Profile API (2026-12-17)
+
+Các giới hạn theo thời điểm A/C bên dưới được mở rộng bởi PROFILE D ở cuối tài liệu.
+
+Đã triển khai, chưa kiểm chứng DB/E2E (hoãn Final). Prefix /api; Bearer authenticate hiện hữu; owner từ req.user._id, không userId từ client. GET/PATCH /profile/me, Cache-Control:no-store kể cả lỗi route. Không public Profile hoặc avatar upload/download/delete API.
+
+| Method | URL | Body | Success |
+| --- | --- | --- | --- |
+| GET | /profile/me | Không body/query | 200 {data:OwnerDTO} |
+| PATCH | /profile/me | {revision,name?,profile?:{avatarColor?,headline?,bio?,organization?,major?,location?,preferredRole?,experienceLevel?,skills?,socialLinks?:{github?,linkedin?,portfolio?,facebook?}}} | 200 {data:OwnerDTO}, revision tăng1 |
+
+OwnerDTO = {_id,name,email,role,profile,privacy,createdAt,updatedAt,revision}. Profile luôn normalize đầy đủ fields A theo DATABASE; legacy empty/default indigo; privacy fallback team_members/false. Timestamps ISO UTC, ID string. Explicit projection và serializer không security fields, authVersion/hash/reset/login lock/metadata. profileRevision chỉ xuất tên revision, integer≥0.
+
+PATCH ít nhất1 field cập nhật; revision bắt buộc safe integer≥0. Thiếu field giữ nguyên, optional string empty để xóa, skills[] xóa/thay toàn mảng; socialLinks patch theo key. Nested empty object không có update bị400. Không nhận null, unknown key, dotted/$ keys, role/email/privacy/authVersion/passwordHash/userId/internal fields (availability đã mở tại PROFILE D). Constraint/enum theo DATABASE và PROFILE plan §8/§11; skills normalized trước giới hạn nhãn, dedupe giữ đầu. URL trim≤2048, HTTPS/no credentials; GitHub/LinkedIn/Facebook chấp nhận tên miền gốc github.com/linkedin.com/facebook.com tương ứng và subdomain (so khớp ranh giới dấu chấm); Portfolio không localhost/subdomain localhost/IP literal/tên miền một nhãn. Không backend fetch URL. Bio plain text, không HTML rendering.
+
+400 input/body/query sai;401 session thiếu/sai/hết hạn;409 stale revision (giữ draft, tải lại rõ ràng);413 JSON vượt100kb;500 lỗi nội bộ theo middleware chung, không stack. Query luôn bị từ chối. Owner bị xóa sau authenticate: GET401; PATCH không match trả409 như contract CAS.
+
+GET/PATCH /auth/me, login/register DTO {_id,name,email,role}, JWT HS256/2h, middleware và policy password giữ nguyên. PATCH /auth/me cũ chỉ {name}, atomic set name+inc profileRevision; không yêu cầu revision. Profile PATCH không đổi JWT/authentication security state. Team/Task/Dashboard API không đổi; email Team chưa filter ở A. Public/privacy editing/statistics/security API thiết kế ở plan chỉ triển khai ở phase sau khi được yêu cầu.
+
+
+## PROFILE C — Personal Statistics / Own Activity (2026-12-17)
+
+Q05 approved, implementation completed — verification pending. Không thay User schema/Auth/Profile GET-PATCH/Team/Task APIs. DB query accuracy/races và browser acceptance chưa chạy, hoãn PROFILE Final.
+
+### Dashboard additive fields
+
+GET /api/dashboard vẫn login/owner-only, không query; giữ savedCount/registeredCount/assignedCount/doneCount/upcomingDeadlines/recentTasks. Bổ sung teamCount (Team.memberIds chứa owner), ledTeamCount (cùng membership và leaderId=owner, là tập con), completionRate (assignedCount>0 ? round(doneCount/assignedCount*100) :0). savedCount đếm mọi Registration của owner, registeredCount chỉ status=registered; gồm archived Hackathon. Task counts chỉ assigneeId=owner trong Team có owner ở memberIds; doneCount status=done. Không actual participation/chiến thắng/completedAt. Xóa record/reassign/mất membership phản ánh khi tải lại; Admin không bypass.
+
+Đếm bằng countDocuments; Team projection _id/name dùng cho membership và summary, teamCount=độ dài tập này. Registration deadline aggregate lookup Hackathon, Task deadline/recent queries giới hạn5 tại DB. Gộp deadline giữ dueDate tăng/type tăng/_id tăng, lấy5; gồm Task quá hạn chưa done. recentTasks giữ updatedAt giảm/_id tăng và5 mục. DTO deadline/recent không đổi, Cache-Control:no-store. Dashboard UI hiện hữu không đổi. Các reads không là transaction/snapshot bất biến.
+
+### Own Profile Activity
+
+GET /api/profile/me/activity; Bearer JWT bắt buộc, owner từ req.user._id, kể cả admin. Không body. Query allowlist:
+
+| Key | Validation |
+| --- | --- |
+| kind | Required: registrations / teams / tasks |
+| limit | Optional decimal string1–20, default10; không dấu/space/leading zero/array |
+| cursor | Optional base64url canonical không padding, ≤512 ký tự; JSON đúng3 keys kind/updatedAt/_id |
+
+Cursor kind khớp category, updatedAt ISO UTC canonical YYYY-MM-DDTHH:mm:ss.sssZ, _id lowercase hex24. Sai shape/type/ID/date, query key lạ/userId/query lặp trả400; không cursor injection. Cursor không cấp quyền. Mỗi page lọc owner/membership lại, sort updatedAt giảm rồi _id giảm; điều kiện tiếp theo updatedAt<cursorTime hoặc cùng thời gian và _id<cursorId; lấy limit+1.
+
+Response200 {data:{items:[],nextCursor:null}}; nextCursor chỉ có khi còn bản ghi, chứa sort key cuối trang hiển thị. DTO:
+
+- Registration: {_id,status,createdAt,updatedAt,hackathon:{_id,title,archived}|null}; userId=owner, status saved/preparing/registered hiện tại.
+- Team: {_id,name,relationship:leader/member,createdAt,updatedAt,hackathon:{_id,title,archived}|null}; memberIds chứa owner. createdAt là ngày tạo đội, không ngày owner tham gia.
+- Task: {_id,title,status,updatedAt,team:{_id,name}|null}; assigneeId=owner và teamId trong đội hiện tại. Không description/deadline/member/email/history/completedAt.
+
+Explicit projection và DTO allowlist; population summary theo batch, không trả toàn User/Team/Task. Parent thiếu trả null; archived vẫn hiện badge, không link public detail archived. Timestamp ISO UTC/ID string; no-store cả response lỗi route;401 thiếu/sai/hết hạn JWT;400 invalid query/body;500 lỗi nội bộ theo handler chung. Owner chỉ xem bản ghi còn tồn tại/đang được giao, không Event Log; records có thể đổi giữa pages, không snapshot guarantee.
+
+Personal Profile thêm tab Hoạt động (Admin UI vẫn2 tab), lazy load category đang mở, Xem thêm/dedupe theo _id/retry không mất danh sách, abort khi đổi category/logout/session. Completion là pure frontend function từ saved Own Profile, không API/counter DB: name10/headline10/bio20/organization10/major5/location5/preferredRole10/experience5/skills15/social10. Không avatar/email/privacy/availability. C không cung cấp public statistics/activity hoặc privacy enforcement toàn hệ thống.
+
+
+## PROFILE D — Public Profile, Privacy & Collaboration (2026-12-17)
+
+Q04 APPROVED đầy đủ. Tất cả endpoint sau yêu cầu authentication, Cache-Control:no-store, success {data:...}/error {message:...}. Admin không bypass privacy. Quyền lấy từ authenticated user/current Team.memberIds; không nhận viewerId/teamId/role để cấp quyền. Default/legacy: visibility=team_members, showEmail/showSocialLinks/showActivity=false.
+
+| Endpoint | Request | Response |
+| --- | --- | --- |
+| GET /api/users/:userId/profile | ObjectId hex24 hợp lệ; không body/query | 200 PublicDTO; bad ID400; missing/denied cùng404 `{message:"Hồ sơ này không khả dụng hoặc bạn không có quyền xem."}` |
+| GET /api/profile/me/preview | Không body/query; chỉ tài khoản đang đăng nhập | PublicDTO với quyền chủ hồ sơ: luôn xem được mọi visibility, gồm email/socialLinks của mình; không nhận viewer/target tùy ý |
+| PATCH /api/profile/me/privacy | `{revision,visibility?,showEmail?,showSocialLinks?,showActivity?}` ít nhất1 trường | 200 OwnerDTO đầy đủ với revision mới; stale409 |
+| GET/PATCH /api/profile/me | Bổ sung profile.availability | OwnerDTO và PATCH validation/revision như A |
+
+Visibility: guest401 mọi mode; non-teammate (kể cả Admin) chỉ members; teammate hiện tại members/team_members; private chỉ owner. Owner đọc public route ở mọi mode với email/socialLinks của mình, vẫn nhận PublicDTO giới hạn, không phải OwnerDTO. Preview riêng không nhận ID/parameter tùy ý, không impersonation.
+
+PublicDTO: `{_id,name,profile:{avatarColor,headline,bio,organization,major,location,preferredRole,experienceLevel,skills,availability,socialLinks?},email?,mutualTeams:[{_id,name}],hasMoreMutualTeams,sharedStatistics?,sharedActivity?}`. Với người xem khác: email chỉ showEmail=true, socialLinks chỉ showSocialLinks=true; restricted fields bị omit. Owner/preview luôn nhận email/socialLinks của mình. Không role/privacy/revision/completion/account timestamps/saved/registration/security/internal fields. ID string, date ISO UTC. Mutual Teams từ membership cả hai hiện tại, tối đa10 summary/sort _id tăng; hasMoreMutualTeams báo bị cắt, độ dài danh sách không phải tổng. Owner xem chính mình/preview không có mutual teams.
+
+Chỉ khi showActivity=true **và có đội chung**: sharedStatistics `{teamCount,assignedCount,doneCount}` tính trên toàn bộ đội chung; sharedActivity tối đa5 Task hiện giao cho target trong các đội đó, sort updatedAt/_id giảm, `{_id,title,status,updatedAt,team:{_id,name}}`. Không description/deadline/registration/global personal stats; updatedAt không là completedAt hay lịch sử sự kiện. Không chung đội thì omit cả hai block dù cờ bật.
+
+Privacy PATCH bắt buộc revision safe integer>=0, visibility enum members/team_members/private, flags boolean thực; reject string coercion/null/array/nested/unknown/security/profile/userId/query. Atomic dotted $set privacy + $inc profileRevision, cùng CAS/legacy revision0 của A; không đổi profile/security/authVersion. Hai form dùng saved revision chung, privacy save cập nhật revision của draft editor; 409 giữ draft và yêu cầu reload chủ động.
+
+Team Email Contract áp dụng list/detail/create/add-member responses: members summary allowlist `{_id,name,avatarColor?,email?}`. Viewer phải có quyền Team; email người khác chỉ khi visibility cho phép + showEmail=true; owner thấy email mình. Màu tùy chỉnh chỉ khi được xem profile, nếu thiếu dùng initials/màu mặc định. Không gửi privacy cho frontend tự cấp quyền. Team summaries batch query User/Hackathon một lần/request, không query mỗi member/assignee. Add Member vẫn exact email input; membership/leader/Task assignment/IDs giữ nguyên. Task API không populate User, vẫn assigneeId; frontend lấy summary đã lọc từ Team, mutation Task không có email để rò rỉ.
+
+Availability: ''/looking_for_team/available/has_team/unavailable; default và legacy ''. Tự khai báo, không đổi theo membership, không tính completion. Không collection/dependency/env mới. Quyền/privacy đọc lại mỗi request, không authorization cache; dữ liệu đã nhận không thể thu hồi khỏi thiết bị người xem. DB end-to-end/browser verification còn pending theo PROFILE plan §23.
+
+## PROFILE E — Admin Statistics (2026-12-17)
+
+PROFILE-Q07 APPROVED. GET `/api/admin/statistics`: authentication bắt buộc và `requireAdmin` theo User hiện tại trong DB, trước mọi query thống kê. Missing/invalid/revoked JWT401, authenticated User403, Admin200. Không tin role trong JWT/body/header/query để nâng quyền. Không body/query/filter/userId; admin gửi request shape sai400. Cache-Control:no-store cho success/error; response `{data:{userCount,hackathonCount,visibleHackathonCount,archivedHackathonCount,teamCount,registrationRecordCount,taskCount}}`, đúng bảy số nguyên không âm, không thêm User/Email/Profile/security/record metadata.
+
+| Field | Định nghĩa/filter countDocuments |
+| --- | --- |
+| userCount | Mọi User Document, gồm Admin, `{}` |
+| hackathonCount | Mọi Hackathon Document, `{}` |
+| visibleHackathonCount | `{archived:false}`, cùng semantics public Hackathon hiện có |
+| archivedHackathonCount | `{archived:true}` |
+| teamCount | Mọi Team Document, `{}` |
+| registrationRecordCount | Mọi Registration Document, mọi status, `{}` |
+| taskCount | Mọi Task Document, mọi status, `{}` |
+
+Legacy Hackathon thiếu archived được đếm trong total, không trong hai nhóm boolean; không bảo đảm visible+archived=total nếu có legacy thiếu field. Các số không mang nghĩa online/đang diễn ra/đã kết thúc/đội active/lượt tham gia thật/Task Done. Bảy query chạy song song, không tải collection để đếm, không counter persistence/cache/job/index mới và không transactional snapshot. Empty collections trả0; query failure trả500 `{message:"Lỗi máy chủ."}`, không đổi lỗi thành zeros, không lộ nội bộ DB.
+
+API này chỉ cấp quyền đọc aggregate totals, không cấp quyền xem User Profile/email hoặc Team/Task ngoài policy D/authorization hiện hữu. Auth/JWT/authVersion/Profile revision và các API nghiệp vụ giữ nguyên. Mount router riêng tại `/api/admin/statistics`, không thay middleware của API quản lý Hackathon. UI chỉ fetch khi Admin mở Tổng quan tại `/profile`; Admin có2 tab, Privacy ở Thông tin cá nhân. DB accuracy/race/browser acceptance pending tại PROFILE plan §24; không suy ra release-ready từ unit/HTTP storage mock.
+
+
+## PROFILE F — Account Security (2026-12-18)
+
+Q06 APPROVED. POST endpoints below use no-store and JSON envelope; reject query/unknown/nested body fields. Protected endpoints authenticate owner from JWT/current User, never body userId/role. Wrong current password400 (not401), missing/revoked JWT401, malformed400, conditional security conflict409, limiter429+Retry-After or unavailable503. Success always `{data:null}`, no auto-login/JWT response.
+
+| Endpoint | Body / auth | Behavior |
+| --- | --- | --- |
+| /api/auth/change-password | {currentPassword,newPassword}, authenticated | Legacy current validation8 Unicode characters/72bytes +bcrypt; new exactly register/reset policy ASCII !–~8–72bytes/letter/digit/special/no spaces; reject reuse. bcrypt12+CAS passwordHash/authVersion/loginStateVersion; inc versions, failed0/clear lock events, unset reset/pending |
+| /api/auth/change-email | {newEmail,currentPassword}, authenticated | Normalize email Auth convention, same400/duplicate409 generic; claim pending after password/quota/cooldown; email unchanged until verify. Brevo verification to new address; accepted request200, provider fail503+conditional rollback; no token response |
+| /api/auth/verify-email-change | {token}, no JWT required | Strict lowercase hex64; hash/expiry/email/security binding and single-use CAS, unique email index11000→409. Change email/inc authVersion+loginStateVersion/unset reset+pending, keep lock/failed state; invalid/expired/superseded/consumed/binding mismatch400 generic |
+| /api/auth/logout-all | {}, authenticated | CAS authVersion/inc authVersion+loginStateVersion/unset pending; preserve reset token, password/email/lock/failed/profile |
+
+Email pending fields: emailChangePending {newEmail,originalEmail,tokenHash,authVersionAtRequest,requestedAt,expiresAt}; token random32bytes/SHA256 hash only, TTL default15min, single-use, new accepted request supersedes previous. emailChangeRequestedAt independent rolling60s cooldown. Provider failure restores only still-valid previous pending if claimed hash/authVersion/canonical email still match; cannot restore after password/reset/logout/verify/new pending. Retain consumed quotas/cooldown on failures. Optional sparse unique token-hash index, never TTL User. Pending/cooldown excluded from all DTO/serialization. No pending email uniqueness reservation; canonical email unique at commit decides conflicts.
+
+Success verify adds response header `X-Email-Change-User-Id` containing only verified owner's User ID, exposed by CORS; JSON remains null. This permits frontend to clear only the matching unchanged current session (token/generation/owner), preserving another signed-in account; not a client-supplied account hint. No authVersion/security/token/hash returned. Notification to old email only after commit, best-effort with fixed sanitized warning on failure; no rollback/error-as-failed-change, no retry/marker/outbox. Crash after commit can lose notification. No GET consumption or rollback link.
+
+Rates reuse HMAC AuthRateLimit/socket-only source: CP5/15m/user+10/15m/source; CE5/15m/source,3/h/user+3/h/new-email, rolling cooldown60s; verify10/15m/source; logout10/15m/user. CP/logout/source count attempts after auth, CE user/target count validated-password/available-email attempts before claim; CAS/send failure retains quotas. No recovery/login quotas weakened, no trust-proxy change. Independent count limits fixed-window as existing implementation.
+
+Security mutations do not use/increment profileRevision or alter profile/privacy/role/business User-ID relationships. Legacy missing authVersion/loginStateVersion treated0 in CAS. CP/reset clear lock/counter/obsolete accepted marker but retain alert timestamp cooldown. Email verify/logout preserve lock/counter; logout intentionally preserves recovery link. Recovery claim+rollback now also bind canonical email; reset cancels pending email. JWTs from before successful password/email/logout operations fail at next protected request; other browsers are not instantly navigated.
+
+Env only template: EMAIL_CHANGE_ENABLED=false, EMAIL_CHANGE_ORIGIN exact frontend origin, EMAIL_CHANGE_TTL_MINUTES=15 (1–15), shared BREVO_*/EMAIL_FROM_*/EMAIL_TIMEOUT_MS/AUTH_RATE_KEY_SECRET. Independent of PASSWORD_RECOVERY_ENABLED; disabled/invalid mail configuration yields503 for email endpoints, password/logout continue without Brevo. HTTPS production, localhost HTTP dev. No real .env edited/no actual mail sent. Frontend /verify-email-change uses fragment memory+replace/no-referrer/explicit confirmation; credentials/tokens never persisted. Verification gaps and commands in PROFILE plan §25; no DB/E2E/race/delivery acceptance claimed.
+
+
+## PROFILE G — Required Onboarding (2026-12-18)
+
+G01–G12 approved. PRO09 replaces Completion Score with one-time Required Profile Onboarding. Auth register/login/me responses and OwnerDTO add normalized `onboardingCompleted`: only stored explicit false is incomplete; missing legacy field means true (including hydrated documents/seeded existing Admin). Registration writes false server-side, still returns user+JWT; clients cannot set flag via register/profile/privacy/auth-name PATCH or JWT. No password/JWT/security-policy changes. Public Profile/Team summary do not return onboarding state.
+
+POST `/api/profile/me/complete-onboarding` requires authentication, no-store, no query; strict body `{revision}` safe integer>=0, owner from current authenticated User. Reads persisted profile/privacy, validates current limits/skills/URL/enums plus name/headline/organization/bio/preferredRole/experienceLevel nonempty and>=1 valid skill. No new minimum text lengths. Avatar enum/default valid; major/location/social links/availability optional, privacy defaults valid and sharing never required. Atomic filter `_id + onboardingCompleted:false + profileRevision` (missing revision0) updates only onboardingCompleted=true and increments shared revision. Success `{data:OwnerDTO}` with normalized true; invalid400, stale409, unauthorized401. Completed/legacy retry returns latest OwnerDTO without revalidation or further update, even with old-but-valid revision; concurrent completion winner reread supports idempotent retry. Generic Profile PATCH cannot change flag. No JWT reissue/login required, no security/role/relationships changes.
+
+Protected business endpoints use existing authenticate then requireOnboarding, before business/RBAC handlers. Incomplete account403 `{code:"ONBOARDING_REQUIRED",message:"Vui lòng hoàn thiện hồ sơ trước khi tiếp tục."}`. This stable code is additive to error envelope; never401, so Axios expiry handling does not log out. Guarded: Team/Task nested routes, Registrations, Dashboard, users/:id/profile, profile/me/activity+preview, Admin statistics/admin Hackathon listing+mutations. Public GET Hackathons keep existing guest browsing and do not perform optional JWT checks; saved/team/task interactions remain guarded.
+
+Allowlist while incomplete: auth/me, profile/me GET/PATCH, privacy PATCH, complete-onboarding, existing logout/current session, account security APIs, forgot/reset and email verification. Public/token verification does not receive onboarding guard. Incomplete target Public Profile404 generic regardless visibility; exact Add Member email lookup rejects incomplete target404 before adding, without expanding lookup or altering existing memberships. Legacy completed callers preserve prior business authorization/RBAC/privacy.
+
+Frontend /onboarding authenticated dedicated navbar-free4 steps, server-backed progress; step3 profile then privacy use sequential revisions. Resume from saved required fields; no step index/draft persistence in browser. Completed account leaves onboarding, profile edits never reopen gate. Guest public / and hackathons/:id remain public; incomplete authenticated member redirected to onboarding; protected business routes also guarded. /account/security is auth-only (not onboarding-gated), reuses F forms; User4/Admin2 profile tabs and no Security/Completion tab/card. Privacy radio cards/switches/draft/save/cancel/preview semantics keep D API/matrix intact. Avatar dropdown uses existing AuthContext and current-session logout; no backend Logout API added. Real DB/browser/interactive/race verification pending per PROFILE plan §26.

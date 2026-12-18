@@ -8,7 +8,7 @@ const RegistrationsContext = createContext({ items: [], savedIds: new Set(), loa
 // renders from it and every SaveButton derives its state from the same set,
 // so the state survives a reload without one request per card.
 export function RegistrationsProvider({ children }) {
-  const { user } = useAuth();
+  const { user, sessionId } = useAuth();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -16,7 +16,7 @@ export function RegistrationsProvider({ children }) {
 
   useEffect(() => {
     setItems([]); setError('');
-    if (!user) { setLoading(false); return; }
+    if (!user || user.onboardingCompleted === false) { setLoading(false); return; }
     const controller = new AbortController();
     setLoading(true);
     registrationsApi.list(controller.signal)
@@ -24,7 +24,7 @@ export function RegistrationsProvider({ children }) {
       .catch(e => { if (!controller.signal.aborted) setError(e.response?.data?.message || 'Không tải được danh sách đã lưu.'); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [user, revision]);
+  }, [user?._id, user?.onboardingCompleted, sessionId.current, revision]);
 
   const savedIds = useMemo(() => new Set(items.map(item => item.hackathonId)), [items]);
   const reload = useCallback(() => setRevision(value => value + 1), []);

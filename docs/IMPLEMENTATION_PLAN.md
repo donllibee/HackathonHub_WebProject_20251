@@ -45,3 +45,8 @@ Phase 2 đã hoàn tất và được người dùng nghiệm thu trên feature/
 T01–T07 có bằng chứng kỹ thuật ở các báo cáo module/6A; T08 có xác nhận online tổng quát từ người dùng, chưa đủ kết quả chi tiết mọi gate. Không suy ra toàn bộ T01–T08 hoàn tất từ xác nhận chung. Mỗi test Phase phải lưu bước thực hiện, dữ liệu/role, expected/actual và kết quả. Chốt deadline/rubric giảng viên trước khi gắn lịch; đối chiếu kế hoạch 4 tuần ở TEAM_ASSIGNMENT.
 
 Definition of Done PR nghiệp vụ: chạy thật API/DB, UI loading/error/empty, validate/quyền backend, test ca đúng/sai, không secret, review khác người và mô tả cách test. Phase 0 nghiệm thu bằng tài liệu/skeleton, không giả lập tiêu chí chạy ứng dụng.
+
+
+## Profile Enhancement — PROFILE G (approved 2026-12-18)
+
+Người dùng yêu cầu riêng PROFILE G trước PROFILE Final, không đánh số lại Phase0–7/MVP gates. G01–G12 approved, ADJ-P01–06: Required Profile Onboarding (PRO09 thay Completion Indicator), registration/login identity+guards+completion CAS, shared privacy cards/switches, avatar account dropdown và /account/security riêng. Giữ Legacy/Admin missing-field compatibility và các invariants A–F; B Deferred/PRO21 ngoài scope. Implementation và targeted evidence tại [PROFILE plan §26](PROFILE_ENHANCEMENT_PLAN.md#26-profile-g--onboarding-profile-ux--account-navigation-2026-12-18). DB/races/browser/delivery/PG01–PG07 tại Final chưa chạy; Final chỉ bắt đầu khi yêu cầu rõ sau G, không tự commit/push/merge/deploy.

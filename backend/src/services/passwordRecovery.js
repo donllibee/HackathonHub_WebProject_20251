@@ -19,7 +19,7 @@ async function requestRecovery(email, config, { automaticEvent } = {}) {
   const conditions = [version === 0 ? { $or: [{ authVersion: 0 }, { authVersion: { $exists: false } }] } : { authVersion: version },
     { $or: [{ passwordResetRequestedAt: { $exists: false } }, { passwordResetRequestedAt: { $lte: new Date(now - config.cooldown * 1000) } }] }];
   if (automaticEvent) conditions.push({ loginLockEventId: automaticEvent }, { $or: [{ passwordResetExpiresAt: { $exists: false } }, { passwordResetExpiresAt: { $lte: now } }] });
-  const claimed = await User.findOneAndUpdate({ _id: user._id, $and: conditions }, { $set: { passwordResetTokenHash: hash, passwordResetExpiresAt: new Date(+now + config.ttl * 60000), passwordResetRequestedAt: now } });
+  const claimed = await User.findOneAndUpdate({ _id: user._id, email, $and: conditions }, { $set: { passwordResetTokenHash: hash, passwordResetExpiresAt: new Date(+now + config.ttl * 60000), passwordResetRequestedAt: now } });
   if (!claimed) return false;
   try { await sendEmail(config, resetEmail(config, email, token)); }
   catch {
@@ -31,7 +31,7 @@ async function requestRecovery(email, config, { automaticEvent } = {}) {
     const update = {};
     if (Object.keys(set).length) update.$set = set;
     if (Object.keys(unset).length) update.$unset = unset;
-    await User.updateOne({ _id: user._id, passwordResetTokenHash: hash, $and: [conditions[0]] }, update);
+    await User.updateOne({ _id: user._id, email, passwordResetTokenHash: hash, $and: [conditions[0]] }, update);
     return false;
   }
   if (automaticEvent) await User.updateOne({ _id: user._id, loginLockEventId: automaticEvent, passwordResetTokenHash: hash }, { $set: { loginRecoveryAcceptedEventId: automaticEvent } });

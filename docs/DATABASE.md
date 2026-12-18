@@ -101,3 +101,47 @@ Collection vận hành `AuthRateLimit`: `_id` HMAC của scope/identity/window, 
 User thêm `loginFailedAttempts` Number default 0, `loginLockedUntil` Date, `loginLockEventId` String, `loginAlertAttemptedAt` Date, `loginStateVersion` Number default 0; tất cả select:false và loại khỏi serialization. loginStateVersion là revision CAS nội bộ, tăng sau login success/failure và reset để ngăn stale update; legacy missing revision/version được coi 0. Login CAS kiểm tra passwordHash/authVersion/revision, retry hữu hạn rồi trả lỗi chung khi contention. Lock transition và claim alert timestamp/event ghi cùng update; claim trước gửi nên at-most-once attempt, không bảo đảm delivery. Reset nguyên tử xóa failed/lock/event, tăng revision+authVersion; giữ alert timestamp để không bypass cooldown qua reset. Không TTL trên User/migration production. AuthRateLimit B dùng chung login/recovery, index TTL init luôn trước listen.
 
 ADJ01: thêm `loginRecoveryAcceptedEventId` String select:false/không serialize, ghi nhận email request accepted cho lock event hiện tại; chỉ dùng message trạng thái, không lưu token thô/delivery metadata. Event mới có UUID khác nên trạng thái accepted cũ không được dùng lại. Không TTL/migration production. Các trường alert timestamp/event cũ được tái dùng cho cooldown automatic recovery. Recovery service rollback token lỗi gửi bằng hash+authVersion điều kiện, không ghi đè token/reset mới.
+
+
+## PROFILE A — embedded profile foundation (2026-12-17)
+
+Đã triển khai trên feature/profile-enhancement; Q01/Q02/Q03/Q04/Q08 được duyệt, DB integration hoãn Final. Không bulk migration, không collection mới, không index mới. User giữ nguyên authentication/security fields; thêm embedded profile/privacy (_id:false), profileRevision integer≥0/default0. Legacy plain/lean DTO có fallback độc lập Mongoose defaults.
+
+| Profile field | Contract thực thi |
+| --- | --- |
+| avatarColor | String enum indigo/blue/emerald/orange/rose/violet/cyan/slate; default/fallback indigo |
+| headline/bio | Optional String, default empty, trim, max120/2000; bio giữ xuống dòng nội dung |
+| organization/major/location | Optional String, default empty, trim, max120/120/100 |
+| preferredRole | Optional enum empty/frontend/backend/fullstack/mobile/ai_ml/data/designer/product/business/other; default empty; không RBAC |
+| experienceLevel | Optional enum empty/beginner/intermediate/advanced, default empty |
+| skills | String[] default[], raw input≤20; trim/NFC, nonempty≤40 mỗi nhãn normalized, dedupe case-insensitive giữ nhãn đầu |
+| socialLinks | Embedded github/linkedin/portfolio/facebook, optional String default empty, max2048; HTTPS URL validation tại API |
+
+Privacy visibility enum members/team_members/private, default/fallback **team_members**; showEmail/showSocialLinks/showActivity default/fallback false. A chỉ lưu nền tảng, chưa có public API/privacy editing/filter email Team. Không tuyên bố email ẩn toàn hệ thống.
+
+Owner DTO chỉ account fields + profile fields trên + privacy + timestamps + revision (map từ profileRevision); không trả security fields. Updates dùng dotted $set allowlist + $inc profileRevision trong một findOneAndUpdate; revision0 chấp nhận field0 hoặc missing, revision khác phải match. PATCH Auth name cũ tăng revision atomic, không yêu cầu revision từ client cũ. Không ghi stale snapshot/security fields.
+
+Không lưu initials, HEX/class tùy ý, avatar metadata/ref/binary/Base64, availability hoặc pending email trong A. Avatar initials tính từ name; upload/storage là Future Enhancement riêng, B Deferred. PRO09 completion thuộc C và không lưu DB.
+
+
+## PROFILE D — Availability (2026-12-17)
+
+Bổ sung embedded `User.profile.availability`: String enum `['','looking_for_team','available','has_team','unavailable']`, default ''. Nhãn lần lượt Chưa xác định / Đang tìm đội nhóm / Sẵn sàng cộng tác / Đã có đội nhóm / Chưa sẵn sàng. Legacy thiếu field normalize ''. Không bulk migration/index/collection mới; không tự đổi khi join/leave Team, không presence/lastSeen. Completion formula giữ nguyên C.
+
+Privacy schema/default từ A không đổi; D kích hoạt policy và owner privacy PATCH dùng chung profileRevision, atomic dotted updates, không đổi security state. Mutual Teams là query giao current Team.memberIds, không Relationship/Privacy/Activity collection. Shared Task counts chỉ theo teamId thuộc giao hiện tại và assigneeId target, không counter/global history. Xem [API_SPEC](API_SPEC.md#profile-d--public-profile-privacy--collaboration-2026-12-17).
+
+
+## PROFILE F — Pending Email Security State (2026-12-18)
+
+User adds optional `emailChangePending` embedded schema (_id:false, select:false, default absent): newEmail:String, originalEmail:String, tokenHash:String (SHA256), authVersionAtRequest:Number, requestedAt:Date, expiresAt:Date; plus emailChangeRequestedAt:Date/select:false for rolling60s cooldown. No plaintext token. Token random32bytes/hex64, TTL default15minutes checked at query/CAS, no TTL index on User. Optional tokenHash sparse unique index supports lookup/claim identity without indexing absent legacy fields. Canonical email unique index remains final constraint; pending newEmail not reserved unique. No collection/migration/notification marker/session/blacklist/index TTL changes beyond this optional token index. toJSON explicitly removes both fields even selected; Auth/Owner/Public DTO projections/allowlists never include them.
+
+CP CAS on current hash/authVersion/loginStateVersion, increments two versions; reset/CP unset pending/reset token and clear failure/lock events, preserve alert cooldown timestamp. Email request claims only under security snapshot + canonical email/hash + cooldown timestamp, increases loginStateVersion, does not change authVersion/canonical email/lock. Verify CAS on pending hash/expiry/newEmail/original canonical email/authVersion binding, updates canonical email+increments versions and unsets pending/reset. Email verify and logout preserve lock/counter; logout increments versions/unsets pending while keeping reset token/password/email. All operations preserve profile/privacy/role/profileRevision/relationships. Defaults missing versions0; no bulk migration.
+
+Email send-fail rollback is conditional and never decrements security versions or removes cooldown; restore only valid previous pending while claim hash/version/email still owns state. Best-effort old-email notification occurs after successful commit, not persisted and may be lost on process crash. Mocks tested filter/update contracts, DB index/single-use/uniqueness/concurrency verification NOT RUN until PROFILE Final on permitted test DB.
+
+
+## PROFILE G — One-time Onboarding State (2026-12-18)
+
+User adds `onboardingCompleted:Boolean`, **default undefined**. Registration explicitly writes false; completion endpoint atomically sets true and increments profileRevision. Missing field is normalized true for plain/lean/hydrated legacy users and existing Admin/seed-admin, not default false. No bulk migration/date inference/index/collection/progress field. Only explicit false is incomplete; generic profile/privacy/auth updates cannot mutate flag. Onboarding completed is monotonic in this feature: later profile/security/privacy changes do not reset it.
+
+Persist onboarding fields through existing own Profile/Privacy APIs and shared revision, not a draft collection. Required core fields validated from persisted data before false→true CAS, optional social/availability/location/major may be empty, valid defaults for avatar/privacy accepted. Completion writes only flag+revision and preserves profile/privacy/role/security/relations. Already-completed retry does not revalidate permanent completeness. PRO09 old percentage/formula has no active consumer/storage; three completion UI/helper/test files removed. DB CAS/idempotence/hydrated/transaction persistence on actual MongoDB remains unverified until PROFILE Final; unit/HTTP mocks only this turn.

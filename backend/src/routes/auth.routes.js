@@ -9,4 +9,5 @@ router.post('/register', controller.register);
 router.post('/login', loginGuard, controller.login);
 router.get('/me', authenticate, controller.me);
 router.patch('/me', authenticate, controller.update);
+router.use(require('./accountSecurity.routes'));
 module.exports = router;

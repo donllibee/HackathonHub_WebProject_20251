@@ -1,8 +1,10 @@
 const router = require('express').Router();
+router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 const { authenticate } = require('../middleware/auth');
 const access = require('../middleware/teamAccess');
 const c = require('../controllers/team.controller');
 router.use(authenticate);
+router.use(require('../middleware/onboarding'));
 router.use((req, res, next) => Object.keys(req.query).length ? res.status(400).json({ message: 'Query không được hỗ trợ.' }) : next());
 router.route('/').get(c.list).post(c.create);
 router.get('/:id', access, c.detail);

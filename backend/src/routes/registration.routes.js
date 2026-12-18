@@ -2,6 +2,7 @@ const router = require('express').Router();
 const { authenticate } = require('../middleware/auth');
 const c = require('../controllers/registration.controller');
 router.use(authenticate);
+router.use(require('../middleware/onboarding'));
 router.use((req, res, next) => Object.keys(req.query).length ? res.status(400).json({ message: 'Query không được hỗ trợ.' }) : next());
 router.route('/').get(c.list).post(c.create);
 router.route('/:id').patch(c.update).delete(c.remove);

@@ -3,14 +3,15 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 const errorHandler = require('./middleware/error');
 
-function createApp({ clientOrigin, authSecurityConfig = require('./config/authSecurity').readSecurity(), recoveryConfig = require('./config/recovery')(), isDatabaseReady = () => mongoose.connection.readyState === 1 }) {
+function createApp({ clientOrigin, authSecurityConfig = require('./config/authSecurity').readSecurity(), recoveryConfig = require('./config/recovery')(), emailChangeConfig = require('./config/emailChange')(), isDatabaseReady = () => mongoose.connection.readyState === 1 }) {
   const app = express();
   app.locals.authSecurityConfig = authSecurityConfig;
   app.locals.recoveryConfig = recoveryConfig;
+  app.locals.emailChangeConfig = emailChangeConfig;
   app.set('trust proxy', authSecurityConfig.trustProxy);
   app.disable('x-powered-by');
   app.use(cors({
-    exposedHeaders: ['Retry-After'],
+    exposedHeaders: ['Retry-After', 'X-Email-Change-User-Id'],
     origin(origin, callback) {
       if (!origin || origin === clientOrigin) return callback(null, true);
       const error = new Error('Origin rejected');
@@ -19,6 +20,9 @@ function createApp({ clientOrigin, authSecurityConfig = require('./config/authSe
     },
   }));
   app.use(express.json({ limit: '100kb' }));
+  app.use('/api/admin/statistics', require('./routes/adminStatistics.routes'));
+  app.use('/api/users', require('./routes/userProfile.routes'));
+  app.use('/api/profile', require('./routes/profile.routes'));
   app.use('/api/auth', require('./routes/auth.routes'));
   app.use('/api', require('./routes/hackathon.routes'));
   app.use('/api/teams', require('./routes/team.routes'));
