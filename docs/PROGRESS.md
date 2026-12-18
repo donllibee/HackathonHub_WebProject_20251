@@ -1,6 +1,22 @@
 # Tiến độ dự án
 
-## Checkpoint hiện tại — PROFILE: Điều chỉnh liên kết và owner preview
+## Checkpoint hiện tại — MERGE B: Selective Integration Completed — Review Pending
+
+- 2026-12-18: Q01–Q04 approved; fetch xác nhận main/origin/main vẫn `7da56877f5fac9ad9d0a27f04a54847f98aa73f8`, source `152121d10488cb6dbfba0ba69c0c7eedde6dcedf`/Bitayto. Tạo `feature/integrate-product-enhancements` từ main, bảo toàn tài liệu MERGE A chưa commit; selective patch/manual adaptation, không merge/cherry-pick/commit/push/PR/deploy.
+- Tích hợp U05/U06/F02/F03 tại8 JSX (Filters/HackathonCard/HackathonForm/Dashboard/HackathonDetail/MyHackathons/TeamDetail/Teams); mapping nguồn/file/adaptation tại [PRODUCT_ENHANCEMENT_PLAN §7](PRODUCT_ENHANCEMENT_PLAN.md#7-merge-b--selective-product-enhancement-integration-2026-12-18). Bỏ toàn Auth/Profile legacy, giữ ProfileLink/Avatar/conditional email/privacy/quyền/abort; không backend/API/Context/shared implementation/schema/dependency/env/storage changes.
+- Team editor key theo lần mở, snapshot/default fields giữ mount khi status refresh/filter; lỗi giữ draft, success chỉ đóng key tương ứng, Cancel trả focus; pending ref ngăn duplicate, guard route/request cũ, reduced-motion scroll. Global progress/filtered column counts; chỉ local filters, không status dropdown mới.
+- PASS34 checks khác nhau:13 product handlers/hooks/API deterministic (test mới features/product/productIntegration.test.js),11 FE Auth/Profile regression,10 BE D privacy/HTTP với storage mock; build150 modules PASS Node24.24.0/Vite8.4.3; whitespace/scope checks. Không dùng mocks thay DB proof; không full suite/AUTH Final/PROFILE Final.
+- Edge native smoke với read-only local fixture: public card/detail/query/page/back/refresh/direct error,390/1280 layout, input focus, guest Save→Login/Register confirm/checklist. Connector browser host unavailable; authenticated Task editor/Teams/Đã lưu/Dashboard/Admin/Onboarding/Profile/Security DOM/DB E2E và phần keyboard/mobile còn NOT RUN. Chi tiết MB-T01–09 và giới hạn tại §7; tab/server test đã đóng, không DB/email/production/.env thật.
+- Không known implementation blocker; review/UI/DB verification pending, không release-ready claim; Auth/Profile Final/Q13/Q14/T08/gaps trước giữ nguyên. Dừng chờ review/yêu cầu mới; chưa commit/push/PR/merge/deploy. Suggested commit/provenance ở §7, MERGE_A_REVIEW giữ nguyên.
+
+### Checkpoint trước — MERGE A: Branch Review Completed — Integration Approval Pending
+
+- 2026-12-18: working tree ban đầu sạch trên `main` `7da5687`; fetch main/frontend-nhom-2 thành công, source đúng `152121d10488cb6dbfba0ba69c0c7eedde6dcedf`. Chỉ review và ghi hai Markdown; không application code/checkout source/integration/commit/push/deploy.
+- Báo cáo [MERGE_A_REVIEW](MERGE_A_REVIEW.md): source-only 1 commit/12 file (+242/−74), main-only4 commits; merge base với main `7f93978`. Three-way trivial analysis dự báo conflicts PROGRESS/AuthForm/Profile/TeamDetail; không thực hiện merge/ORT. Auth/Profile legacy bỏ qua; giữ ProfileLink/avatar/conditional email khi adapt TeamDetail; đề xuất manual integration + selective patch, F02/F03 chờ duyệt.
+- **MERGE-A-Q01:** yêu cầu ghi target frontend-nhom-2 trùng source; đã hỏi xác nhận. Nếu giữ literal thì no-op/base=source SHA; phân tích Auth/Profile dùng main có điều kiện, chưa coi là target được duyệt. Q02/Q03 về logical scope/editor lifecycle/F02/F03 trong report.
+- Đã kiểm Git refs/history/diff chọn lọc và phụ thuộc trực tiếp; không app/build/tests/browser/DB/email, không lấy build lịch sử source làm PASS hiện tại. Các gaps Auth/Profile Final/Q13/Q14/T08 giữ nguyên. Dừng chờ target/scope approval và yêu cầu MERGE B rõ; không tự tích hợp.
+
+### Checkpoint trước — PROFILE: Điều chỉnh liên kết và owner preview
 
 - 2026-12-18: theo yêu cầu trực tiếp4 mục; giữ mọi thay đổi chưa commit trên feature/profile-enhancement. URL HTTPS chấp nhận domain gốc/subdomain đúng ranh giới GitHub/LinkedIn/Facebook ở FE+BE; bỏ hai ghi chú được chỉ định; PrivacyForm mô tả owner view. SVG social icons, Portfolio globe, không dependency mới.
 - Preview chỉ dùng authenticated owner, xem được mọi visibility và email/socialLinks của mình; người khác giữ policy. File: profileValidation.js, utils/profile.js, ProfileFields/ProfileUI/PrivacyForm/PublicProfile, publicProfile.controller/profilePrivacy, tests và API_SPEC/PROFILE plan §28.
