@@ -30,7 +30,7 @@ function validateDates(record) {
   if (record.registrationDeadline > record.startDate || (record.endDate && record.endDate < record.startDate)) invalid();
 }
 function parseQuery(query, includeArchived = false, now = new Date()) {
-  const allowed = ['q', 'topic', 'format', 'openOnly', 'page', 'limit'];
+  const allowed = ['q', 'topic', 'format', 'openOnly', 'page', 'limit', ...(includeArchived ? ['archived'] : [])];
   if (Object.keys(query).some(key => !allowed.includes(key)) || Object.values(query).some(value => typeof value !== 'string')) invalid();
   const number = (key, fallback, maximum) => {
     if (query[key] === undefined) return fallback;
@@ -43,11 +43,15 @@ function parseQuery(query, includeArchived = false, now = new Date()) {
   const limit = number('limit', 12, 50);
   if (!Number.isSafeInteger((page - 1) * limit)) invalid();
   const filter = includeArchived ? {} : { archived: false };
-  for (const field of ['q', 'topic']) {
-    if (query[field] !== undefined && (!query[field].trim() || query[field].length > (field === 'q' ? 200 : 100))) invalid();
+  if (query.archived !== undefined) {
+    if (!['true', 'false'].includes(query.archived)) invalid();
+    filter.archived = query.archived === 'true';
   }
-  if (query.q) filter.title = { $regex: query.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
-  if (query.topic) filter.topic = query.topic.trim();
+  for (const field of ['q', 'topic']) {
+    if (query[field] !== undefined && query[field].length > (field === 'q' ? 200 : 100)) invalid();
+  }
+  if (query.q?.trim()) filter.title = { $regex: query.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+  if (query.topic?.trim()) filter.topic = { $regex: query.topic.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
   if (query.format !== undefined) {
     if (!['online', 'offline', 'hybrid'].includes(query.format)) invalid();
     filter.format = query.format;

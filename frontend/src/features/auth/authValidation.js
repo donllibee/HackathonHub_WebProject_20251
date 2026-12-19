@@ -35,7 +35,7 @@ export function passwordStrength(password, name = '', email = '') {
   return { level, label: ['Yếu', 'Trung bình', 'Mạnh', 'Rất mạnh'][level], hint: predictable ? 'Tránh mẫu phổ biến, chuỗi lặp và thông tin cá nhân.' : 'Ưu tiên cụm từ dài, khó đoán và riêng cho tài khoản này.' };
 }
 
-export function safeAuthTarget(target) {
-  if (typeof target !== 'string' || !target.startsWith('/') || /^\/[/\\]/.test(target) || /[\\\u0000-\u0020]/.test(target)) return '/profile';
+export function safeAuthTarget(target, fallback = '/profile') {
+  if (typeof target !== 'string' || !target.startsWith('/') || /^\/[/\\]/.test(target) || /[\\\u0000-\u0020]/.test(target)) return fallback;
   return target;
 }

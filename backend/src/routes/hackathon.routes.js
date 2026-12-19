@@ -7,4 +7,5 @@ router.get('/admin/hackathons', authenticate, require('../middleware/onboarding'
 router.post('/hackathons', authenticate, require('../middleware/onboarding'), requireAdmin, controller.create);
 router.patch('/hackathons/:id', authenticate, require('../middleware/onboarding'), requireAdmin, controller.update);
 router.delete('/hackathons/:id', authenticate, require('../middleware/onboarding'), requireAdmin, controller.archive);
+router.post('/hackathons/:id/restore', authenticate, require('../middleware/onboarding'), requireAdmin, controller.restore);
 module.exports = router;
