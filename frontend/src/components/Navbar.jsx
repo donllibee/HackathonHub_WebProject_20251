@@ -1,22 +1,204 @@
-import { NavLink } from 'react-router-dom';
+import { useEffect, useId, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import AccountDropdown from './AccountDropdown.jsx';
 
 const links = [['/', 'Hackathon'], ['/teams', 'Đội thi'], ['/my-hackathons', 'Đã lưu'], ['/schedule', 'Lịch'], ['/dashboard', 'Tổng quan']];
 const itemClass = ({ isActive }) => isActive ? 'text-indigo-700 underline underline-offset-8' : 'text-slate-600 hover:text-indigo-700';
+function NavIcon({ name }) {
+  const props = {
+    className: 'h-5 w-5 shrink-0',
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': 'true',
+  };
+  switch (name) {
+    case 'hackathons':
+      return <svg {...props}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></svg>;
+    case 'teams':
+      return <svg {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
+    case 'tasks':
+      return <svg {...props}><polyline points="9 11 12 14 22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>;
+    case 'saved':
+      return <svg {...props}><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z" /></svg>;
+    case 'dashboard':
+      return <svg {...props}><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></svg>;
+    case 'admin':
+      return <svg {...props}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></svg>;
+    case 'login':
+      return <svg {...props}><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><polyline points="10 17 15 12 10 7" /><line x1="15" x2="3" y1="12" y2="12" /></svg>;
+    default:
+      return null;
+  }
+}
+
+const baseLinks = [
+  ['/', 'Hackathon', 'hackathons'],
+  ['/teams', 'Đội thi', 'teams'],
+  ['/my-tasks', 'Công việc', 'tasks'],
+  ['/my-hackathons', 'Đã lưu', 'saved'],
+  ['/dashboard', 'Tổng quan', 'dashboard'],
+];
+
+const railItemClass = ({ isActive }) =>
+  `flex h-11 items-center gap-3 overflow-hidden rounded-xl px-2.5 text-sm font-medium motion-safe:transition-colors ${
+    isActive
+      ? 'bg-indigo-50 text-indigo-700 font-semibold'
+      : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-700'
+  }`;
+
+const mobileItemClass = ({ isActive }) =>
+  `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium motion-safe:transition-colors ${
+    isActive
+      ? 'bg-indigo-50 text-indigo-700 font-semibold'
+      : 'text-slate-700 hover:bg-slate-100 hover:text-indigo-700'
+  }`;
 
 export default function Navbar() {
   const { user, logout, sessionId } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const drawerId = useId();
+  const location = useLocation();
+  const links = user?.role === 'admin' ? [...baseLinks, ['/admin/hackathons', 'Quản trị', 'admin']] : baseLinks;
+
+  useEffect(() => { setMobileOpen(false); }, [location.pathname, location.search, location.hash]);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = event => { if (event.key === 'Escape') setMobileOpen(false); };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
   return (
-    <header className="border-b border-slate-200 bg-white">
-      <nav aria-label="Điều hướng chính" className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-3 px-4 py-4 sm:px-5">
-        <NavLink to="/" className="mr-auto min-w-0 truncate text-lg font-bold tracking-tight text-indigo-700 sm:text-xl">HackathonHub</NavLink>
-        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium">
-          {links.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'} className={itemClass}>{label}</NavLink>)}
-          {user?.role === 'admin' && <NavLink to="/admin/hackathons" className={itemClass}>Quản trị</NavLink>}
+    <>
+      <aside
+        aria-label="Thanh điều hướng bên trái"
+        className="group fixed inset-y-0 left-0 z-40 hidden w-16 flex-col border-r border-slate-200/80 bg-white/85 opacity-85 backdrop-blur-sm motion-safe:transition-[width,opacity,background-color,box-shadow] motion-safe:duration-200 hover:w-60 hover:bg-white hover:opacity-100 hover:shadow-xl hover:shadow-slate-900/10 focus-within:w-60 focus-within:bg-white focus-within:opacity-100 focus-within:shadow-xl focus-within:shadow-slate-900/10 md:flex"
+      >
+        <div className="flex h-16 items-center border-b border-slate-200/70 px-3">
+          <NavLink to="/" aria-label="Trang chủ HackathonHub" className="flex min-w-0 items-center gap-3 overflow-hidden">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-700 text-sm font-bold tracking-tight text-white shadow-sm">HH</span>
+            <span className="whitespace-nowrap text-lg font-bold tracking-tight text-indigo-700 opacity-0 motion-safe:transition-opacity motion-safe:duration-150 group-hover:opacity-100 group-focus-within:opacity-100">HackathonHub</span>
+          </NavLink>
         </div>
-        <div className="ml-auto text-sm font-medium">{user ? <AccountDropdown key={`${user._id}:${sessionId.current}`} user={user} logout={logout} /> : <NavLink to="/login" className={itemClass}>Đăng nhập</NavLink>}</div>
-      </nav>
-    </header>
+
+        <nav aria-label="Điều hướng chính" className="flex flex-1 flex-col gap-1.5 overflow-x-hidden overflow-y-auto px-3 py-4">
+          {links.map(([to, label, icon]) => (
+            <NavLink key={to} to={to} end={to === '/'} title={label} className={railItemClass}>
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+                <NavIcon name={icon} />
+              </span>
+              <span className="whitespace-nowrap opacity-0 motion-safe:transition-opacity motion-safe:duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+                {label}
+              </span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="border-t border-slate-200/70 p-2.5">
+          {user ? (
+            <div className="flex items-center gap-2.5">
+              <AccountDropdown key={`${user._id}:${sessionId.current}:rail`} user={user} logout={logout} placement="right" />
+              <div className="pointer-events-none min-w-0 overflow-hidden opacity-0 motion-safe:transition-opacity motion-safe:duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+                <p className="truncate text-sm font-semibold text-slate-900">{user.name}</p>
+                <p className="truncate text-xs text-slate-500">{user.role === 'admin' ? 'Quản trị viên' : 'Thành viên'}</p>
+              </div>
+            </div>
+          ) : (
+            <NavLink to="/login" title="Đăng nhập" className={railItemClass}>
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+                <NavIcon name="login" />
+              </span>
+              <span className="whitespace-nowrap opacity-0 motion-safe:transition-opacity motion-safe:duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+                Đăng nhập
+              </span>
+            </NavLink>
+          )}
+        </div>
+      </aside>
+
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm md:hidden">
+        <div className="flex h-14 items-center justify-between gap-3 px-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              aria-label={mobileOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
+              aria-expanded={mobileOpen}
+              aria-controls={drawerId}
+              onClick={() => setMobileOpen(open => !open)}
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100"
+            >
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {mobileOpen ? (
+                  <>
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </>
+                ) : (
+                  <>
+                    <line x1="4" y1="6" x2="20" y2="6" />
+                    <line x1="4" y1="12" x2="20" y2="12" />
+                    <line x1="4" y1="18" x2="20" y2="18" />
+                  </>
+                )}
+              </svg>
+            </button>
+            <NavLink to="/" className="min-w-0 truncate text-lg font-bold tracking-tight text-indigo-700">HackathonHub</NavLink>
+          </div>
+          <div className="text-sm font-medium">
+            {user ? (
+              <AccountDropdown key={`${user._id}:${sessionId.current}:mobile`} user={user} logout={logout} placement="bottom" />
+            ) : (
+              <NavLink to="/login" className="rounded-lg px-3 py-2 text-indigo-700 hover:bg-indigo-50">Đăng nhập</NavLink>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <div
+            className="absolute inset-0 bg-slate-900/35"
+            aria-hidden="true"
+            onClick={() => setMobileOpen(false)}
+          />
+          <nav
+            id={drawerId}
+            aria-label="Menu điều hướng di động"
+            className="relative flex h-full w-64 max-w-[80vw] flex-col border-r border-slate-200 bg-white shadow-xl"
+          >
+            <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4">
+              <NavLink to="/" onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-700 text-xs font-bold text-white">HH</span>
+                <span className="font-bold text-indigo-700">HackathonHub</span>
+              </NavLink>
+              <button
+                type="button"
+                aria-label="Đóng menu"
+                onClick={() => setMobileOpen(false)}
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
+              >
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+            <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
+              {links.map(([to, label, icon]) => (
+                <NavLink key={to} to={to} end={to === '/'} className={mobileItemClass} onClick={() => setMobileOpen(false)}>
+                  <NavIcon name={icon} />
+                  <span>{label}</span>
+                </NavLink>
+              ))}
+            </div>
+          </nav>
+        </div>
+      )}
+    </>
   );
 }

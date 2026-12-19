@@ -3,7 +3,7 @@ const variants = {
   secondary: 'rounded-lg border border-slate-400 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-wait disabled:opacity-60',
   danger: 'rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-wait disabled:opacity-60',
   ghost: 'rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60',
-  text: 'rounded font-medium text-indigo-700 underline underline-offset-4 hover:text-indigo-800 disabled:opacity-50',
+  text: 'rounded font-medium text-indigo-700 no-underline hover:text-indigo-800 disabled:opacity-50',
 };
 
 export function buttonClassName(variant = 'primary') {
