@@ -1,6 +1,13 @@
 # Tiến độ dự án
 
-## Checkpoint hiện tại — Sửa conflict sau PR #15 (2026-12-20)
+## Repository cleanup and local recovery checkpoint (2026-12-20)
+
+- Cleanup worktree C:/Projects/HackathonHub_RepoFix; fix/remove-nested-repository from main 68ab070. Index removal of accidental Gitlink plus root-only ignore rule; no application changes. Commit pending.
+- User approved recovery. Verified backup of 13 tracked and 6 untracked files, binary patches, metadata, comparison evidence and local historical checkpoint: C:/Projects/HackathonHub_Backups/20261220_004257. Copies and ZIP trial extraction hashes match. Backup branch: backup/schedule-local-20261220_004257 at 8369b03.
+- Reconciled each verified redundant file individually; original repository now main=origin/main 68ab070, clean. Old feature/integrate-schedule-calendar retained at 8369b03; incorrect origin/main upstream unset. Four local environment files preserved by hash. No new local-only application change found.
+- Targeted Git/index/ignore/diff/whitespace checks verified; no fresh functional acceptance, tests/build/DB/email/deploy. Main still contains Gitlink until cleanup is committed/reviewed/merged. Full recovery report in backup/RECOVERY_REPORT.md. No commit/push/PR/merge commit/rebase/stash/reset/branch or worktree deletion. Existing acceptance gates remain unchanged.
+
+### Checkpoint hiện tại — Sửa conflict sau PR #15 (2026-12-20)
 
 - Người dùng cho phép khắc phục lỗi sau khi Accept Both/merge lịch vào main. Nhánh `fix/schedule-calendar-merge` từ `origin/main` `2d7b29f`; worktree riêng, bảo toàn toàn bộ thay đổi chưa commit trên `feature/integrate-schedule-calendar` ở workspace gốc.
 - Bỏ JSX cũ bị ghép vào Dashboard/MyHackathons gây lỗi parse; giữ UI mới của main, URL filters, MyTasks và thêm link lịch. Navbar bỏ menu legacy dư thừa, thêm `/schedule` cùng icon vào baseLinks dùng chung sidebar/mobile. Hợp nhất assertion Dashboard, kiểm tra link lịch MyHackathons và ranh giới ProtectedRoute/OnboardingGuard. Không sửa App/backend/API/schema/dependency/env.

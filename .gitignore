@@ -18,3 +18,6 @@ tmp/
 
 # Optional local development tools (never commit downloaded runtimes)
 .tools/
+
+# Prevent accidentally tracking a nested repository
+/HackathonHub_WebProject_20251/
