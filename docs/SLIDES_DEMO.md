@@ -11,7 +11,7 @@ Ngày: 2026-12-16. Khung nội dung để nhóm chỉnh theo rubric thực tế 
 | 3 | Kiến trúc | Sơ đồ SPA → Express `/api` → MongoDB; JWT + middleware quyền | [ARCHITECTURE](ARCHITECTURE.md) |
 | 4 | Công nghệ | React/Vite/Tailwind, Express/Mongoose, JWT/bcrypt, Vercel/Render/Atlas | README bảng phiên bản |
 | 5 | Thiết kế DB | 5 collection, ER diagram, 4 quyết định: unique index, transaction, xóa mềm, ISO UTC | [DATABASE](DATABASE.md) |
-| 6 | API | 26 endpoint, quy ước `{data}`/`{message}`, phân quyền theo tài nguyên | [API_SPEC](API_SPEC.md) |
+| 6 | API | 27 endpoint, quy ước `{data}`/`{message}`, phân quyền theo tài nguyên | [API_SPEC](API_SPEC.md) |
 | 7 | Bảo mật | Whitelist input, ownership/membership, bcrypt 12, JWT 2h, CORS, không render HTML lạ | [BAO_CAO_BTL](BAO_CAO_BTL.md) §6 |
 | 8 | Khó khăn & cách xử lý | Race tạo đội/giao Task → unique index + transaction + version; CORS/origin; SPA deep link | PROGRESS checkpoint Phase 4 |
 | 9 | Kiểm thử | Ma trận T01–T08, số check theo từng Phase, giới hạn từng lượt | [BAO_CAO_BTL](BAO_CAO_BTL.md) §8 |

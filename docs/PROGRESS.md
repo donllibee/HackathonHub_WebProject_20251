@@ -1,6 +1,14 @@
 # Tiến độ dự án
 
-## Checkpoint hiện tại — MERGE B: Selective Integration Completed — Review Pending
+## Checkpoint hiện tại — Lịch cuộc thi đã theo dõi (2026-12-19)
+
+- 2026-12-19: người dùng yêu cầu clone `donllibee/HackathonHub_WebProject_20251` và hoàn thiện lịch cuộc thi để người dùng đã đăng nhập thấy các cuộc thi đang theo dõi trên calendar. Clone bằng tài khoản `gh` tại nhánh `main` `93f2754`; làm trực tiếp working tree, chưa commit/push/deploy.
+- Backend: thêm `GET /api/schedule` (`routes/schedule.routes.js`, `controllers/schedule.controller.js`, mount trong `app.js`): no-store → authenticate → requireOnboarding → chặn query/body; chỉ đọc Registration của `req.user._id` (Admin không bypass), batch Hackathon allowlist `_id title archived registrationDeadline startDate endDate registrationUrl`, bỏ tham chiếu mất, gồm archived, sort startDate/_id. Không đổi schema/DB/dependency/endpoint cũ.
+- Frontend: thêm `getSchedule` trong `api/registrations.js`, helpers thuần `features/schedule/calendar.js`, page `pages/Schedule.jsx`, route `/schedule` trong ProtectedRoute + OnboardingGuard, nav “Lịch”, link từ `/my-hackathons` và `/dashboard`. Lịch tháng bắt đầu Thứ 2, điều hướng tháng/Hôm nay, agenda sự kiện trong tháng, legend trạng thái/loại mốc; cuộc thi archived có nhãn và không link detail; mobile ẩn bảng, hiển thị agenda.
+- Kiểm chứng: `node --test backend/test/schedule.test.js` 4 PASS (mock storage; HTTP/JWT thật cho 401/403/400/200/no-store); frontend `node --test --test-concurrency=1 src/features/schedule/calendar.test.js src/features/product/productIntegration.test.js` 18 PASS; regression `profile-d/profile-g` 9 PASS; `npm run build` 152 modules PASS. Môi trường có Node 24.23.0 (pin 24.24.0) và `npm ci` theo lockfile. Smoke headless Chrome với mock API: 42 ô lịch, 7 sự kiện Tháng 12/2026, chuyển Tháng 1/2027/11/2026/Hôm nay đúng, 390px không tràn ngang và bảng ẩn/agenda hiện.
+- Giới hạn: chưa chạy DB/Atlas thật hoặc browser E2E với backend/DB thật; `backend/test/foundation.test.js` có lỗi pre-existing về thứ tự kiểm tra `AUTH_RATE_KEY_SECRET` (từ commit `1cb5252`), không liên quan thay đổi này. Dừng chờ review/yêu cầu mới.
+
+## Checkpoint trước — MERGE B: Selective Integration Completed — Review Pending
 
 - 2026-12-18: Q01–Q04 approved; fetch xác nhận main/origin/main vẫn `7da56877f5fac9ad9d0a27f04a54847f98aa73f8`, source `152121d10488cb6dbfba0ba69c0c7eedde6dcedf`/Bitayto. Tạo `feature/integrate-product-enhancements` từ main, bảo toàn tài liệu MERGE A chưa commit; selective patch/manual adaptation, không merge/cherry-pick/commit/push/PR/deploy.
 - Tích hợp U05/U06/F02/F03 tại8 JSX (Filters/HackathonCard/HackathonForm/Dashboard/HackathonDetail/MyHackathons/TeamDetail/Teams); mapping nguồn/file/adaptation tại [PRODUCT_ENHANCEMENT_PLAN §7](PRODUCT_ENHANCEMENT_PLAN.md#7-merge-b--selective-product-enhancement-integration-2026-12-18). Bỏ toàn Auth/Profile legacy, giữ ProfileLink/Avatar/conditional email/privacy/quyền/abort; không backend/API/Context/shared implementation/schema/dependency/env/storage changes.

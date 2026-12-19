@@ -106,13 +106,26 @@ Chốt kỹ thuật Phase 5 ngày 2026-12-15 theo ủy quyền người dùng (Q
 - recentTasks `{_id,teamId,title,status,dueDate,updatedAt,team:{_id,name}}`; sort updatedAt giảm, tie _id tăng; tối đa 5. Không trả mô tả, thành viên hay email đội. Count và cả hai danh sách chỉ gồm Task assignee hiện tại trong đội có user ở memberIds; Admin không bypass. Không nhận query cho Dashboard; trả Cache-Control no-store.
 - UI giữ `/my-hackathons`, `/dashboard`; nút Lưu ở list/detail, link ngoài HTTP(S) từ Hackathon đã validate và dùng target=_blank/rel=noopener noreferrer. Thời gian hiển thị địa phương.
 
+## Schedule — lịch cuộc thi đã theo dõi (2026-12-19)
+
+Yêu cầu người dùng ngày 2026-12-19: người dùng đã đăng nhập thấy các cuộc thi mình đang theo dõi trên lịch. Endpoint mới, không đổi schema/DB, endpoint hay DTO hiện có.
+
+| Method | Path | Quyền | Body/Query | Thành công: data |
+| --- | --- | --- | --- | --- |
+| GET | /schedule | Login + onboarding hoàn tất | Không | 200 mảng `{registrationId,status,hackathon}` |
+
+- Chỉ đọc Registration có `userId=req.user._id`; Admin không bypass. Bỏ qua bản ghi có Hackathon tham chiếu bị mất; gồm cả Hackathon `archived`.
+- `hackathon` là allowlist `{_id,title,archived,registrationDeadline,startDate,endDate,registrationUrl}`; `endDate` null nếu không có. Không trả description, organizer, member hay dữ liệu User khác.
+- Sort `hackathon.startDate` tăng dần, tie `hackathon._id` tăng dần. `Cache-Control: no-store` cho mọi response của router. Query hoặc body bị từ chối 400 `{message:"Request không hợp lệ."}`; thiếu/sai/hết hạn token 401; chưa onboarding 403 `ONBOARDING_REQUIRED`; lỗi nội bộ 500 theo middleware chung.
+- Frontend route `/schedule` nằm trong ProtectedRoute + OnboardingGuard, nav “Lịch”. Lịch tháng bắt đầu Thứ 2 hiển thị ba mốc `registrationDeadline` (Hạn đăng ký), `startDate` (Bắt đầu), `endDate` (Kết thúc, nếu có) theo giờ địa phương; có chuyển tháng/Hôm nay và danh sách sự kiện trong tháng. Hackathon archived có nhãn “Đã lưu trữ” và không link tới detail công khai (detail archived trả 404).
+
 ## Ma trận quyền
 
 | Thao tác | Guest | User đã login | Admin | Leader của đội | Member của đội |
 | --- | --- | --- | --- | --- | --- |
 | Xem Hackathon public | Có | Có | Có | Có | Có |
 | Ghi/list admin Hackathon | Không | Không | Có | Chỉ khi role admin | Chỉ khi role admin |
-| Profile/registration/dashboard | Không | Chỉ của mình | Chỉ của mình | Chỉ của mình | Chỉ của mình |
+| Profile/registration/dashboard/schedule | Không | Chỉ của mình | Chỉ của mình | Chỉ của mình | Chỉ của mình |
 | Tạo đội | Không | Có, đủ điều kiện | Có, cùng điều kiện | Có, cùng điều kiện | Có, cùng điều kiện |
 | Xem đội/Task | Không | Phải thuộc đội | Phải thuộc đội | Có | Có |
 | Thêm/xóa thành viên | Không | Phải là Leader | Phải là Leader | Có, đủ điều kiện | Không |

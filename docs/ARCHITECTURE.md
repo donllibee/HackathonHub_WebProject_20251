@@ -1,5 +1,7 @@
 # Kiến trúc hệ thống
 
+Schedule (2026-12-19): router riêng `/api/schedule` mount trong `app.js`, thứ tự no-store → authenticate → requireOnboarding → chặn query/body → `schedule.controller`. Controller chỉ đọc Registration của `req.user._id` (không Admin bypass), query batch Hackathon theo allowlist fields rồi trả mảng đã sort; bỏ tham chiếu mất, gồm Hackathon archived; không schema/index/dependency mới. Frontend thêm route protected `/schedule` (`pages/Schedule.jsx`) cùng helpers thuần `features/schedule/calendar.js`; Navbar “Lịch”, link từ `/my-hackathons` và `/dashboard`; lịch tháng responsive (bảng ẩn trên mobile, agenda tháng luôn hiển thị). Chi tiết hợp đồng tại [API_SPEC](API_SPEC.md), kiểm chứng/giới hạn tại [PROGRESS](PROGRESS.md).
+
 Phase 5: mount router riêng `/api/registrations`, `/api/dashboard`, tái sử dụng authenticate và helpers validation có sẵn. Registration có unique compound index; Dashboard đọc Registration/Team/Task và lọc membership hiện tại, không Admin bypass. Frontend thay placeholder `/my-hackathons`, `/dashboard`, dùng Axios/Auth/ProtectedRoute/layout; SaveButton dùng chung list/detail. Không thêm dependency hoặc endpoint ngoài contract. Kiểm tra HTTP/Atlas: `backend/npm run test:registration-dashboard`; xem [PHASE_5_TEST_REPORT](PHASE_5_TEST_REPORT.md).
 
 Phase 4: `/api/teams` mount router Team riêng và router Task lồng theo teamId; dùng lại Auth, teamAccess không có Admin bypass. Frontend `/teams`, `/teams/:id`, `/teams/:id/board` dùng Axios/Auth/ProtectedRoute hiện có. Unique multikey index và transaction ghi Team bảo vệ race membership/Task; cần Atlas/replica set hỗ trợ transaction. Test thực: `backend/npm run test:teams`, DB riêng `hackathonhub_auth_test`, cleanup theo ID fixture. Registration/Dashboard giữ Phase 5.
@@ -40,7 +42,7 @@ Backend dùng CommonJS, frontend ESM. Người dùng đã xác nhận Q02 và ch
 | frontend/src/pages | Màn hình theo route |
 | frontend/src/components | Navbar, Loading, EmptyState, ErrorMessage, Button, Input dùng chung |
 | frontend/src/layouts | MainLayout |
-| frontend/src/features | Component riêng hackathons/teams/tasks/registrations/dashboard |
+| frontend/src/features | Component riêng hackathons/teams/tasks/registrations/dashboard/schedule |
 | frontend/src/api | Axios client tập trung baseURL, token và hàm gọi API |
 | frontend/src/context | AuthContext |
 | frontend/src/App.jsx, main.jsx | Route và điểm khởi động React |

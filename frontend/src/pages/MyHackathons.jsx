@@ -27,7 +27,7 @@ export default function MyHackathons() {
     return true;
   });
   function resetFilters() { setSearch(''); setStatusFilter(''); }
-  return <section><h1 className="mb-4 text-2xl font-bold sm:text-3xl">Cuộc thi đã lưu</h1><p className="mb-4 text-slate-600">Trạng thái do bạn tự cập nhật. Hãy đăng ký tại trang chính thức của ban tổ chức.</p>
+  return <section><div className="mb-4 flex flex-wrap items-start justify-between gap-3"><div><h1 className="text-2xl font-bold sm:text-3xl">Cuộc thi đã lưu</h1><p className="mt-1 text-slate-600">Trạng thái do bạn tự cập nhật. Hãy đăng ký tại trang chính thức của ban tổ chức.</p></div><Link to="/schedule" className="inline-flex min-h-11 items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-medium text-indigo-700 no-underline hover:bg-indigo-100">Xem lịch cuộc thi →</Link></div>
     {success && <p role="status" className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{success}</p>}
     {error && <div className="mb-4"><ErrorMessage message={error} /></div>}
     {items.length > 0 && <div className="mb-5 grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,220px)_auto]">

@@ -18,6 +18,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Teams from './pages/Teams.jsx';
 import TeamDetail from './pages/TeamDetail.jsx';
 import MyHackathons from './pages/MyHackathons.jsx';
+import Schedule from './pages/Schedule.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 
 export default function App() {
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="teams/:id" element={<TeamDetail />} />
         <Route path="teams/:id/board" element={<TeamDetail board />} />
         <Route path="my-hackathons" element={<MyHackathons />} />
+        <Route path="schedule" element={<Schedule />} />
         <Route path="dashboard" element={<Dashboard />} />
         </Route></Route>
         <Route path="*" element={<Placeholder title="Không tìm thấy trang" notFound />} />

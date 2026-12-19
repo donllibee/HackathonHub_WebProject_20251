@@ -27,6 +27,7 @@ function createApp({ clientOrigin, authSecurityConfig = require('./config/authSe
   app.use('/api', require('./routes/hackathon.routes'));
   app.use('/api/teams', require('./routes/team.routes'));
   app.use('/api/registrations', require('./routes/registration.routes'));
+  app.use('/api/schedule', require('./routes/schedule.routes'));
   app.use('/api/dashboard', require('./routes/dashboard.routes'));
 
   const router = express.Router();

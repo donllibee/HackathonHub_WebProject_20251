@@ -15,7 +15,7 @@ Ngày 2026-12-16, người dùng xác nhận đã triển khai và nghiệm thu 
 
 URL do người dùng cung cấp, không kiểm thử online lại trong Phase 6D. Baseline mã nguồn trước Product Enhancement: main `743ec04` (đã merge 6A/6B), chưa xác nhận trùng deployed commit. Tổng hợp T01–T08 và giới hạn tại [PHASE_6C_TEST_REPORT](docs/PHASE_6C_TEST_REPORT.md). Q13 browser/console và Q14 Node/npm hosting còn thiếu xác nhận chi tiết.
 
-MVP hiện có Auth/Profile, Discovery/Admin, Team/Task Kanban, Registration thủ công và Dashboard. Public: `/`, `/hackathons/:id`, `/register`, `/login`. Sau đăng nhập: `/profile`, `/teams`, `/teams/:id`, `/teams/:id/board`, `/my-hackathons`, `/dashboard`. Admin: `/admin/hackathons`. Backend kiểm tra quyền; Admin không mặc nhiên có quyền đội.
+MVP hiện có Auth/Profile, Discovery/Admin, Team/Task Kanban, Registration thủ công, Dashboard và lịch cuộc thi đã theo dõi. Public: `/`, `/hackathons/:id`, `/register`, `/login`. Sau đăng nhập: `/profile`, `/teams`, `/teams/:id`, `/teams/:id/board`, `/my-hackathons`, `/schedule`, `/dashboard`. Admin: `/admin/hackathons`. Backend kiểm tra quyền; Admin không mặc nhiên có quyền đội.
 
 JWT HS256 hết hạn sau 2 giờ, lưu sessionStorage của tab; reload khôi phục qua `/api/auth/me`; logout xóa token phía client, không thu hồi token đã cấp phía server. Đăng ký cuộc thi là theo dõi thủ công, người dùng đăng ký thật tại website ban tổ chức.
 
@@ -87,7 +87,7 @@ HackathonHub_WebProject_20251/
 │       ├── components/
 │       ├── layouts/
 │       ├── pages/
-│       ├── features/{hackathons,teams,tasks,registrations,dashboard}/
+│       ├── features/{hackathons,teams,tasks,registrations,dashboard,schedule}/
 │       ├── api/
 │       └── context/
 └── backend/
