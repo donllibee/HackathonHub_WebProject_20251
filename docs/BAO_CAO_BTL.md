@@ -38,7 +38,7 @@ flowchart TD
 ```
 
 - `server.js` chỉ `listen` sau khi kết nối DB và index sẵn sàng; `/api/health` trả 503 khi DB ngắt.
-- Router tách theo module (`auth`, `hackathons`, `teams` + `tasks`, `registrations`, `dashboard`).
+- Router tách theo module (`auth`, `hackathons`, `teams` + `tasks`, `registrations`, `schedule`, `dashboard`).
 - Frontend gọi API qua một Axios client (baseURL, token, xử lý 401); route bảo vệ bằng `ProtectedRoute`, quyền thật luôn kiểm ở backend.
 
 ## 4. Cơ sở dữ liệu
@@ -64,7 +64,7 @@ erDiagram
 
 ## 5. API
 
-26 endpoint (25 nghiệp vụ + health), chi tiết tại [API_SPEC](API_SPEC.md):
+27 endpoint (26 nghiệp vụ + health), chi tiết tại [API_SPEC](API_SPEC.md):
 
 | Nhóm | Endpoint chính |
 | --- | --- |
@@ -73,6 +73,7 @@ erDiagram
 | Team | `GET/POST /api/teams`, `GET /api/teams/:id`, `POST /api/teams/:id/members`, `DELETE /api/teams/:id/members/:userId` |
 | Task | `GET/POST /api/teams/:id/tasks`, `PATCH /api/teams/:id/tasks/:taskId`, `PATCH .../status`, `DELETE .../:taskId` |
 | Registration | `GET/POST /api/registrations`, `PATCH/DELETE /api/registrations/:id` |
+| Schedule | `GET /api/schedule` (lịch các cuộc thi đang theo dõi) |
 | Dashboard | `GET /api/dashboard` |
 | Health | `GET /api/health` (ngoại lệ envelope) |
 

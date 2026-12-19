@@ -3,6 +3,8 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import AccountDropdown from './AccountDropdown.jsx';
 
+const links = [['/', 'Hackathon'], ['/teams', 'Đội thi'], ['/my-hackathons', 'Đã lưu'], ['/schedule', 'Lịch'], ['/dashboard', 'Tổng quan']];
+const itemClass = ({ isActive }) => isActive ? 'text-indigo-700 underline underline-offset-8' : 'text-slate-600 hover:text-indigo-700';
 function NavIcon({ name }) {
   const props = {
     className: 'h-5 w-5 shrink-0',

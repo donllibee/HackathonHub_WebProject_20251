@@ -6,3 +6,4 @@ export const registrationsApi = {
   remove: id => client.delete(`/registrations/${id}`),
 };
 export const getDashboard = signal => client.get('/dashboard', { signal }).then(r => r.data.data);
+export const getSchedule = signal => client.get('/schedule', { signal }).then(r => r.data.data);

@@ -18,6 +18,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Teams from './pages/Teams.jsx';
 import TeamDetail from './pages/TeamDetail.jsx';
 import MyHackathons from './pages/MyHackathons.jsx';
+import Schedule from './pages/Schedule.jsx';
 import MyTasks from './pages/MyTasks.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="teams/:id" element={<TeamDetail />} />
         <Route path="teams/:id/board" element={<TeamDetail board />} />
         <Route path="my-hackathons" element={<MyHackathons />} />
+        <Route path="schedule" element={<Schedule />} />
         <Route path="my-tasks" element={<MyTasks />} />
         <Route path="dashboard" element={<Dashboard />} />
         </Route></Route>
