@@ -27,11 +27,11 @@ exports.create = async (req, res) => {
 exports.update = async (req, res) => {
   if (!validId(req, res)) return;
   const input = validateInput(req.body, true);
-  const record = await Hackathon.findOne({ _id: req.params.id, archived: false });
+  const record = await Hackathon.findById(req.params.id);
   if (!record) return missing(res);
   validateDates({ ...record.toObject(), ...input });
   Object.assign(record, input);
-  record.$where = { archived: false };
+  // Save only edited fields; do not change archive state.
   try { await record.save(); }
   catch (error) { if (error.name === 'DocumentNotFoundError') return missing(res); throw error; }
   res.json({ data: record });
@@ -39,6 +39,14 @@ exports.update = async (req, res) => {
 exports.archive = async (req, res) => {
   if (!validId(req, res)) return;
   const record = await Hackathon.findByIdAndUpdate(req.params.id, { $set: { archived: true } });
+  if (!record) return missing(res);
+  res.json({ data: null });
+};
+
+exports.restore = async (req, res) => {
+  if (!validId(req, res)) return;
+  if (req.body !== undefined || Object.keys(req.query).length) return res.status(400).json({ message: 'Request không hợp lệ.' });
+  const record = await Hackathon.findByIdAndUpdate(req.params.id, { $set: { archived: false } });
   if (!record) return missing(res);
   res.json({ data: null });
 };

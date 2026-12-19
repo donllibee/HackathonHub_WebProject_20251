@@ -20,6 +20,7 @@ function createApp({ clientOrigin, authSecurityConfig = require('./config/authSe
     },
   }));
   app.use(express.json({ limit: '100kb' }));
+  app.use('/api/admin/users', require('./routes/adminUsers.routes'));
   app.use('/api/admin/statistics', require('./routes/adminStatistics.routes'));
   app.use('/api/users', require('./routes/userProfile.routes'));
   app.use('/api/profile', require('./routes/profile.routes'));

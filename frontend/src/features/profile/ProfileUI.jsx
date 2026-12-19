@@ -5,7 +5,7 @@ import { roleLabels, experienceLabels } from './profileLabels.js';
 import { labels } from './profileForm.js';
 import './profile.css';
 
-export function ProfileHeader({ name, profile, admin = false, owner = false, actions }) {
+export function ProfileHeader({ name, profile, admin = false, owner = false, actions, personalOnly = false }) {
   const role = roleLabels[profile.preferredRole];
   const showRole = role && role !== roleLabels[''] && role.toLocaleLowerCase() !== profile.headline?.trim().toLocaleLowerCase();
   return <header className="profile-header">
@@ -13,12 +13,12 @@ export function ProfileHeader({ name, profile, admin = false, owner = false, act
     <div className="profile-identity">
       <div className="profile-avatar"><Avatar name={name} color={profile.avatarColor} size="lg" /></div>
       <div className="min-w-0 flex-1">
-        <p className="profile-eyebrow">{owner ? 'Hồ sơ của bạn' : 'Hồ sơ thành viên'}</p>
+        <p className="profile-eyebrow">{personalOnly ? 'Hồ sơ quản trị viên' : owner ? 'Hồ sơ của bạn' : 'Hồ sơ thành viên'}</p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{name}</h1>
         {admin && <span className="mt-2 inline-flex rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800">Quản trị viên</span>}
         {profile.headline && <p className="mt-2 text-base text-slate-700">{profile.headline}</p>}
-        {(profile.organization || showRole) && <p className="mt-2 text-sm text-slate-600">{[profile.organization, showRole && role].filter(Boolean).join(' · ')}</p>}
-        <div className="mt-3"><AvailabilityBadge value={profile.availability} /></div>
+        {(profile.organization || (!personalOnly && showRole)) && <p className="mt-2 text-sm text-slate-600">{[profile.organization, !personalOnly && showRole && role].filter(Boolean).join(' · ')}</p>}
+        {!personalOnly && <div className="mt-3"><AvailabilityBadge value={profile.availability} /></div>}
       </div>
     </div>
     {actions && <div className="profile-header-actions">{actions}</div>}

@@ -286,3 +286,28 @@ Protected business endpoints use existing authenticate then requireOnboarding, b
 Allowlist while incomplete: auth/me, profile/me GET/PATCH, privacy PATCH, complete-onboarding, existing logout/current session, account security APIs, forgot/reset and email verification. Public/token verification does not receive onboarding guard. Incomplete target Public Profile404 generic regardless visibility; exact Add Member email lookup rejects incomplete target404 before adding, without expanding lookup or altering existing memberships. Legacy completed callers preserve prior business authorization/RBAC/privacy.
 
 Frontend /onboarding authenticated dedicated navbar-free4 steps, server-backed progress; step3 profile then privacy use sequential revisions. Resume from saved required fields; no step index/draft persistence in browser. Completed account leaves onboarding, profile edits never reopen gate. Guest public / and hackathons/:id remain public; incomplete authenticated member redirected to onboarding; protected business routes also guarded. /account/security is auth-only (not onboarding-gated), reuses F forms; User4/Admin2 profile tabs and no Security/Completion tab/card. Privacy radio cards/switches/draft/save/cancel/preview semantics keep D API/matrix intact. Avatar dropdown uses existing AuthContext and current-session logout; no backend Logout API added. Real DB/browser/interactive/race verification pending per PROFILE plan §26.
+
+
+## Admin — Read-only User Management (2026-12-20)
+
+`GET /api/admin/users`: no-store → authenticate → requireOnboarding → requireAdmin trước query. Admin role lấy từ User hiện tại trong DB; anonymous/invalid/revoked session401, User403. Chỉ đọc, không endpoint ghi và không thay public profile/privacy policy. Email được phê duyệt chỉ cho nghiệp vụ quản trị tài khoản.
+
+Query allowlist: `q` chuỗi không rỗng sau trim, tối đa100 ký tự (tìm literal case-insensitive theo name/email, escape regex); `role=admin|user` tùy chọn; `page` integer dương mặc định1; `limit` integer1–50 mặc định12. Reject query lạ, array/object, request body, offset không safe integer với400. Sort createdAt DESC rồi _id DESC; không filter mặc định theo role, gồm cả Admin/User.
+
+200 `{data:{items:[{_id,name,email,role,createdAt}],total,page,limit}}`; ObjectId string và timestamp ISO UTC theo JSON serialization. DTO explicit allowlist + DB projection, không trả profile/avatarColor hoặc security metadata; Avatar UI dùng initials và màu mặc định. Không passwordHash/tokens/authVersion/login state/pending email/rate records. Lỗi `{message:...}` theo middleware hiện có. Counts/list đọc độc lập, không snapshot; trang vượt cuối trả items rỗng, không tự đổi page. Chưa runtime/DB acceptance; Phase Final kiểm chứng authorization/query/DTO/search/page/sort/privacy.
+
+
+## Admin Hackathon adjustments C.2 (2026-12-20)
+
+Các điều chỉnh sau thay thế giới hạn chỉ sửa Hackathon chưa archive trong mô tả cũ:
+
+- `GET /api/admin/hackathons` thêm optional query `archived=true|false`; không truyền = tất cả. Chỉ Admin endpoint nhận query này; public `/api/hackathons` vẫn archived=false và reject archived query. Filter được áp dụng trước count/skip/limit; q/title vẫn literal case-insensitive contains, topic/format/openOnly vẫn filter cũ, sort startDate/_id giữ nguyên. Giá trị/type/query không hợp lệ400 theo validator hiện có.
+- `PATCH /api/hackathons/:id` cho Admin sửa cả archived=true; input whitelist cũ, không cho body.archived. Không thay archive state, dates được validate như cũ. Không tìm thấy404, ID sai400; authentication/onboarding/Admin middleware giữ nguyên.
+- `POST /api/hackathons/:id/restore`: authenticate → onboarding → requireAdmin; không body/query. ID invalid400, missing404, non-admin403/missing-or-invalid-session401. Atomic set archived=false trên cùng document, lặp lại200 an toàn khi đã restored; thành công200 `{data:null}`. Không đổi deadline/dates/Registration/Team/Task, không tạo document, không hard delete. Mongoose timestamp updatedAt có thể cập nhật như update hiện tại.
+
+Không mở rộng searchable fields hoặc quyền dữ liệu. Chưa kiểm runtime/DB; Phase Final cần kiểm concurrent edit/archive/restore, visibility/discovery và liên kết dữ liệu.
+
+
+### Search consistency C.3 (2026-12-20)
+
+Thay thế mô tả topic exact-match trước đây: `q` (title) và `topic` của Hackathon public/Admin dùng literal case-insensitive substring regex, escape metacharacters, filter trước pagination/count. Giữ tên query, giới hạn q200/topic100, sorting, quyền và filters enum hiện tại. q/topic rỗng hoặc chỉ khoảng trắng không giới hạn kết quả (vẫn validate type/length). Admin users q name/email cũng nhận empty/whitespace như không search, max100/type validation giữ nguyên. Role/status/format/ID/auth email/member-email lookup vẫn exact. Runtime verification và test expectations cũ về exact topic/empty query cần cập nhật tại Final.

@@ -143,7 +143,7 @@ export default function MyTasks() {
   const filteredTasks = allTasks.filter(task => {
     if (statusFilter && task.status !== statusFilter) return false;
     if (teamFilter && task.teamId !== teamFilter) return false;
-    if (normalized && !task.title.toLowerCase().includes(normalized)) return false;
+    if (normalized && !(task.title || '').toLowerCase().includes(normalized)) return false;
     if (overdueOnly && (task.status === 'done' || new Date(task.dueDate) >= now)) return false;
     return true;
   });

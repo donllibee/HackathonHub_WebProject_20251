@@ -45,7 +45,7 @@ export default function AuthForm({ register = false }) {
       const identity = await authenticate(register ? 'register' : 'login', input);
       if (!identity) return;
       setSuccess(true);
-      navigate(identity.onboardingCompleted === false ? '/onboarding' : safeAuthTarget(location.state?.from), { replace: true, state: identity.onboardingCompleted === false ? { from: safeAuthTarget(location.state?.from) } : undefined });
+      navigate(identity.onboardingCompleted === false ? '/onboarding' : safeAuthTarget(location.state?.from, identity.role === 'admin' ? '/admin/dashboard' : '/profile'), { replace: true, state: identity.onboardingCompleted === false ? { from: safeAuthTarget(location.state?.from, identity.role === 'admin' ? '/admin/dashboard' : '/profile') } : undefined });
     } catch (e) {
       if (e.accountCreated) setAccountCreated(true);
       const message = e.accountCreated ? 'Tài khoản đã được tạo. Vui lòng đăng nhập để tiếp tục hoàn thiện hồ sơ.' : e.response?.data?.message || 'Không thể kết nối máy chủ. Dữ liệu đã được giữ lại, hãy thử gửi lại.';

@@ -29,30 +29,37 @@ test('E03/E04/E08 SSR renders exactly seven real values, Vietnamese labels and z
   assert.equal((normal.match(/<dd/g) || []).length, 7);
   for (const value of Object.values(data)) assert.ok(normal.includes(`>${value}</dd>`));
   for (const label of ['Tổng số người dùng', 'Hackathon đang hiển thị', 'Hackathon đã lưu trữ', 'Tổng số đội nhóm', 'Tổng số Hackathon', 'Bản ghi theo dõi Hackathon', 'Tổng số công việc']) assert.ok(normal.includes(label));
-  assert.ok(normal.includes('không phải số lượt tham gia thực tế'));
+  assert.ok(!normal.includes('không phải số lượt tham gia thực tế'));
   const empty = render(components.AdminStatistics, { state: { data: Object.fromEntries(fields.map(field => [field, 0])) } });
   assert.ok(empty.includes('Hệ thống chưa có dữ liệu')); assert.equal((empty.match(/>0<\/dd>/g) || []).length, 7);
   assert.ok(!normal.includes('Hệ thống chưa có dữ liệu'));
 });
-test('E06 SSR quick action uses only existing guarded Hackathon route', () => {
-  const html = render(components.AdminQuickActions);
-  assert.ok(html.includes('href="/admin/hackathons"')); assert.ok(html.includes('Truy cập quản lý'));
-  assert.equal((html.match(/<a /g) || []).length, 1);
-  const app = read('../../App.jsx');
-  assert.ok(app.indexOf('<Route path="admin/hackathons"') > app.indexOf('<Route element={<ProtectedRoute role="admin" />}'));
-  assert.ok(!app.includes('admin/profile'));
+test('Final dashboard distribution handles zero, one group, rounding and malformed counts', () => {
+  const data = { userCount: 4, hackathonCount: 10, teamCount: 2, registrationRecordCount: 3, visibleHackathonCount: 1, archivedHackathonCount: 2 };
+  const html = render(components.AdminStatistics, { dashboard: true, state: { data } });
+  assert.ok(html.includes('Phân bổ Hackathon')); assert.ok(html.includes('33,3%')); assert.ok(html.includes('66,7%'));
+  assert.ok(html.includes('>3</span>')); // Legacy total10 must not become donut total.
+  assert.equal(components.AdminQuickActions, undefined);
+  for (const [visible, archived] of [[0,0],[0,3],[3,0]]) {
+    const result = render(components.AdminStatistics, { dashboard: true, state: { data: { ...data, visibleHackathonCount: visible, archivedHackathonCount: archived } } });
+    assert.ok(!result.includes('NaN')); assert.ok(!result.includes('Infinity'));
+    assert.ok(result.includes(visible + archived ? '100%' : 'Chưa có Hackathon'));
+  }
+  for (const bad of [undefined, null, {}, { ...data, userCount: -1 }, { ...data, teamCount: '2' }]) {
+    assert.ok(render(components.AdminStatistics, { dashboard: true, state: { data: bad } }).includes('role="alert"'));
+  }
 });
-test('E05/E07 role composition preserves shared owner editor and privacy revision (source contract)', () => {
+
+test('Final Admin profile is single-page, partial update, no statistics or privacy UI (source review)', () => {
   const page = read('../../pages/Profile.jsx');
-  assert.ok(page.includes("user.role === 'user' ? [['activity', 'Hoạt động'], ['privacy', 'Quyền riêng tư']] : []"));
-  assert.ok(page.includes("tab === 'overview' ? user.role === 'admin' ? <AdminProfileOverview"));
-  assert.ok(page.includes("user.role === 'admin' ? tab !== 'edit' : tab !== 'privacy'"));
-  assert.ok(page.includes('revision: value.revision, privacy: value.privacy')); assert.ok(page.includes('revision: draft.revision'));
-  assert.ok(page.includes('onSubmit={save}')); assert.ok(page.includes('onClick={edit}')); assert.ok(page.includes('Chỉnh sửa hồ sơ'));
-  assert.equal((page.match(/<ProfileHeader /g) || []).length, 1); assert.equal((page.match(/<PrivacyForm /g) || []).length, 1);
-  assert.ok(page.includes('<ProfilePortfolio profile={data} email={profile.email} owner />')); assert.ok(page.includes('<ProfileStatistics key='));
-  const privacy = read('./PrivacyForm.jsx'); assert.ok(privacy.includes('revision: profile.revision'));
+  assert.ok(!page.includes('<AdminProfileOverview'));
+  assert.ok(page.includes('if (isAdmin)')); assert.ok(page.includes('body.profile = { avatarColor: draft.profile.avatarColor }'));
+  assert.ok(page.includes('!isAdmin && <nav')); assert.ok(page.includes('!isAdmin && <div hidden='));
+  assert.ok(page.includes('revision: draft.revision'));
+  assert.ok(page.includes('onSubmit={save}'));
+  assert.ok(page.includes('<ProfilePortfolio profile={data} email={profile.email} owner />'));
 });
+
 test('E05/E08 request is overview-local/admin-only, session-keyed, abortable, and never persisted (source contract)', () => {
   const source = read('./AdminProfileOverview.jsx');
   assert.ok(source.includes("if (user.role !== 'admin') return;"));

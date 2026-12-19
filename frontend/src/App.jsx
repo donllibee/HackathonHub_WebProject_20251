@@ -2,6 +2,8 @@ import { Route, Routes } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout.jsx';
 import Hackathons from './pages/Hackathons.jsx';
 import HackathonDetail from './pages/HackathonDetail.jsx';
+import AdminUsers from './pages/AdminUsers.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
 import AdminHackathons from './pages/AdminHackathons.jsx';
 import Placeholder from './pages/Placeholder.jsx';
 import Login from './pages/Login.jsx';
@@ -36,6 +38,8 @@ export default function App() {
         <Route path="verify-email-change" element={<VerifyEmailChange />} />
         <Route element={<ProtectedRoute />}><Route path="account/security" element={<AccountSecurity />} /></Route>
         <Route element={<ProtectedRoute />}><Route element={<OnboardingGuard />}><Route element={<ProtectedRoute role="admin" />}>
+          <Route path="admin/users" element={<AdminUsers />} />
+          <Route path="admin/dashboard" element={<AdminDashboard />} />
           <Route path="admin/hackathons" element={<AdminHackathons />} />
         </Route>
         <Route path="profile" element={<Profile />} />

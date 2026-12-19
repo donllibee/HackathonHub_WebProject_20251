@@ -89,7 +89,7 @@ export default function TeamDetail({ board = false }) {
   const normalizedQuery = taskQuery.trim().toLowerCase();
   const hasFilter = Boolean(normalizedQuery || assigneeFilter || overdueOnly);
   const filteredTasks = (data?.tasks || []).filter(task =>
-    (!normalizedQuery || task.title.toLowerCase().includes(normalizedQuery)) &&
+    (!normalizedQuery || (task.title || '').toLowerCase().includes(normalizedQuery)) &&
     (!assigneeFilter || task.assigneeId === assigneeFilter) &&
     (!overdueOnly || (task.status !== 'done' && new Date(task.dueDate) < now)));
   function resetFilters() { setTaskQuery(''); setAssigneeFilter(''); setOverdueOnly(false); }

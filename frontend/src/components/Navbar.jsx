@@ -64,7 +64,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const drawerId = useId();
   const location = useLocation();
-  const links = user?.role === 'admin' ? [...baseLinks, ['/admin/hackathons', 'Quản trị', 'admin']] : baseLinks;
+  const links = user?.role === 'admin' ? [['/admin/dashboard', 'Tổng quan', 'dashboard'], ['/admin/hackathons', 'Quản lý Hackathon', 'admin'], ['/admin/users', 'Quản lý người dùng', 'teams']] : baseLinks;
 
   useEffect(() => { setMobileOpen(false); }, [location.pathname, location.search, location.hash]);
   useEffect(() => {
