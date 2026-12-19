@@ -121,8 +121,8 @@ test('MB-T04 save success closes matching editor, duplicate submit sends once; f
 });
 test('MB-T04 status refresh and filters preserve mounted editor; counts filtered, progress global', async () => {
   const r = await teamRunner(); click(button(r.tree, 'Sửa')); r.render(); const key = form(r.tree).key;
-  const status = find(r.tree, n => n.type === 'select' && n.props.value === 'done');
-  status.props.onChange({ target: { value: 'todo' } }); await r.flush(); await r.flush();
+  const status = find(r.tree, n => n.type === 'button' && n.props['aria-pressed'] === false && text(n) === 'Cần làm');
+  status.props.onClick(); await r.flush(); await r.flush();
   assert.equal(form(r.tree).key, key); assert.equal(find(r.tree, n => n.props?.name === 'title').props.defaultValue, 'Alpha');
   find(r.tree, n => n.props?.placeholder === 'Theo tiêu đề…').props.onChange({ target: { value: 'alpha' } }); r.render();
   find(r.tree, n => n.props?.type === 'checkbox').props.onChange({ target: { checked: true } }); r.render();
@@ -140,7 +140,7 @@ test('MB-T04 old save cannot close replacement editor, including cancel/reopen s
 test('MB-T04 failed refresh retains editor; old mutation cannot affect a different team', async () => {
   const r = await teamRunner(); click(button(r.tree, 'Sửa')); r.render(); const key = form(r.tree).key;
   fixture.teamsApi.tasks = async () => { throw new Error('offline'); };
-  find(r.tree, n => n.type === 'select' && n.props.value === 'done').props.onChange({ target: { value: 'todo' } }); await r.flush(); await r.flush();
+  find(r.tree, n => n.type === 'button' && n.props['aria-pressed'] === false && text(n) === 'Cần làm').props.onClick(); await r.flush(); await r.flush();
   assert.equal(form(r.tree).key, key); assert.ok(find(r.tree, n => n.props?.message?.includes('Không tải được đội')));
   const request = deferred(); fixture.teamsApi.saveTask = () => request.promise;
   form(r.tree).props.onSubmit(event(payload)); fixture.useParams = () => ({ id: 'other-team' }); r.render();
@@ -167,7 +167,7 @@ test('MB-T05 member/assignee ProfileLink and optional email survive; member UI l
   const r = await teamRunner(); assert.equal(nodes(r.tree).filter(n => n.type?.name === 'ProfileLink').length, 5);
   assert.ok(!text(r.tree).includes('undefined')); assert.ok(nodes(r.tree).some(n => n.props?.member?.avatarColor === 'emerald'));
   fixture.auth.user = { _id: 'member' }; r.render(); assert.equal(button(r.tree, '+ Tạo Task'), undefined); assert.equal(button(r.tree, 'Sửa'), undefined);
-  assert.equal(nodes(r.tree).filter(n => n.type === 'select' && n.props.onChange).length, 2); r.dispose();
+  assert.equal(nodes(r.tree).filter(n => n.props?.role === 'group' && String(n.props['aria-label'] || '').startsWith('Trạng thái ')).length, 2); r.dispose();
 });
 test('MB-T01/F03 card supplies full query/page to both links; detail accepts safe context and error-back', async () => {
   reset(); const card = new Runner(modules.HackathonCard, { item: fixture.item }); card.render();
@@ -203,7 +203,7 @@ test('MB-T07 Dashboard counts and routes, empty/loading/error', () => {
   reset(); const stats = { savedCount: 0, registeredCount: 0, assignedCount: 0, doneCount: 0, upcomingDeadlines: [], recentTasks: [] };
   fixture.personal = [{ data: stats }, () => {}]; const r = new Runner(modules.Dashboard); r.render();
   assert.deepEqual(nodes(r.tree).filter(n => n.type === 'dd').map(text), ['0', '0', '0', '0']);
-  assert.ok(nodes(r.tree).filter(n => n.props?.to).every(n => ['/', '/teams', '/my-hackathons'].includes(n.props.to)));
+  assert.ok(nodes(r.tree).filter(n => n.props?.to).every(n => ['/', '/teams', '/my-hackathons?status=saved', '/my-hackathons?status=registered', '/my-tasks', '/my-tasks?status=done'].includes(n.props.to)));
   fixture.personal = [{ loading: true }, () => {}]; r.render(); assert.match(text(r.tree), /Đang tải/);
   fixture.personal = [{ error: 'offline' }, () => {}]; r.render(); assert.ok(find(r.tree, n => n.props?.message === 'offline')); r.dispose();
 });

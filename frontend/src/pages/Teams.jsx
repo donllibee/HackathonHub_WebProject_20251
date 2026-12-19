@@ -6,6 +6,9 @@ import { teamsApi } from '../api/teams.js';
 import { listHackathons } from '../api/hackathons.js';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import Loading from '../components/Loading.jsx';
+
+const navButtonClass = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 motion-safe:transition-colors hover:border-indigo-300 hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+
 export default function Teams() {
   const [data, setData] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [revision, setRevision] = useState(0);
   const [options, setOptions] = useState([]), [optionsError, setOptionsError] = useState(''), [optionsBusy, setOptionsBusy] = useState(false);
@@ -27,22 +30,38 @@ export default function Teams() {
     catch (e) { setFormError(e.response?.data?.message || 'Không tạo được đội.'); }
     finally { setBusy(false); }
   }
-  return <section className="space-y-5"><h1 className="text-2xl font-bold">Đội thi của tôi</h1>
+  return <section className="space-y-6">
+    <div>
+      <h1 className="text-2xl font-bold sm:text-3xl">Đội thi của tôi</h1>
+      <p className="mt-1 text-sm text-slate-600">Tạo đội mới hoặc mở bảng công việc để theo dõi tiến độ cùng thành viên.</p>
+    </div>
     {error && <ErrorMessage message={error} onRetry={() => setRevision(v => v + 1)} />}
-    <form onSubmit={create} className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-      <label className="min-w-0">Tên đội <Input className="mt-2 w-full min-w-0 rounded border border-slate-400 p-3" name="name" required maxLength={100} /></label>
+    <form onSubmit={create} className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+      <label className="min-w-0 text-sm font-medium text-slate-700">Tên đội <Input className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-300 p-2.5 font-normal" name="name" required maxLength={100} placeholder="Ví dụ: Team Alpha" /></label>
       <div className="min-w-0">
-        <label className="block min-w-0">Cuộc thi <Input as="select" className="mt-2 w-full max-w-full min-w-0 truncate rounded border border-slate-400 p-3" name="hackathonId" required defaultValue=""><option value="" disabled>{optionsBusy ? 'Đang tải cuộc thi…' : 'Chọn cuộc thi'}</option>{options.map(h => <option key={h._id} value={h._id}>{h.title}</option>)}</Input></label>
+        <label className="block min-w-0 text-sm font-medium text-slate-700">Cuộc thi <Input as="select" className="mt-1.5 w-full max-w-full min-w-0 truncate rounded-lg border border-slate-300 p-2.5 font-normal" name="hackathonId" required defaultValue=""><option value="" disabled>{optionsBusy ? 'Đang tải cuộc thi…' : 'Chọn cuộc thi'}</option>{options.map(h => <option key={h._id} value={h._id}>{h.title}</option>)}</Input></label>
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">
-          <Button variant="secondary" disabled={page === 1 || optionsBusy} onClick={() => setPage(p => p - 1)} className="rounded border border-slate-300 px-2 py-1 disabled:opacity-40">Trước</Button>
+          <Button variant="secondary" disabled={page === 1 || optionsBusy} onClick={() => setPage(p => p - 1)} className="rounded-lg border border-slate-300 px-2.5 py-1 disabled:opacity-40">Trước</Button>
           <span>Trang {page}/{Math.max(1, Math.ceil(total / 50))} cuộc thi</span>
-          <Button variant="secondary" disabled={optionsBusy || page * 50 >= total} onClick={() => setPage(p => p + 1)} className="rounded border border-slate-300 px-2 py-1 disabled:opacity-40">Tiếp</Button>
+          <Button variant="secondary" disabled={optionsBusy || page * 50 >= total} onClick={() => setPage(p => p + 1)} className="rounded-lg border border-slate-300 px-2.5 py-1 disabled:opacity-40">Tiếp</Button>
         </div>
       </div>
-      <Button type="submit" disabled={busy || optionsBusy || !options.length} className="self-start rounded-lg bg-indigo-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60 sm:mt-8">{busy ? 'Đang tạo…' : 'Tạo đội'}</Button>
+      <Button type="submit" disabled={busy || optionsBusy || !options.length} className="self-start rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-60 sm:mt-6">{busy ? 'Đang tạo…' : '+ Tạo đội'}</Button>
     </form>
     {formError && <ErrorMessage message={formError} />}
     {optionsError && <ErrorMessage message={optionsError} onRetry={() => setRevision(v => v + 1)} />}
-    {data ? (!data.length ? <p>Bạn chưa có đội thi.</p> : data.map(team => <article className="rounded-xl border border-slate-200 bg-white p-4" key={team._id}><Link className="font-bold text-indigo-700 underline" to={`/teams/${team._id}`}>{team.name}</Link><p className="break-words">{team.hackathon?.title} {team.hackathon?.archived && '(Đã lưu trữ)'}</p></article>)) : !error && <Loading>Đang tải đội…</Loading>}
+    {data ? (!data.length ? <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">Bạn chưa có đội thi.</p> : <div className="grid gap-4 md:grid-cols-2">{data.map(team => <article className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm motion-safe:transition-shadow hover:shadow-md" key={team._id}>
+      <div className="min-w-0">
+        <h2 className="break-words text-lg font-bold text-slate-900">{team.name}</h2>
+        <p className="mt-1 break-words text-sm text-slate-600">
+          {team.hackathon?.title}
+          {team.hackathon?.archived && <span className="ml-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Đã lưu trữ</span>}
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Link className={navButtonClass} to={`/teams/${team._id}`}>Chi tiết đội</Link>
+        <Link className={navButtonClass} to={`/teams/${team._id}/board`}>Bảng công việc</Link>
+      </div>
+    </article>)}</div>) : !error && <Loading>Đang tải đội…</Loading>}
   </section>;
 }
