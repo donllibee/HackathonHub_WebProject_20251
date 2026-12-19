@@ -1,6 +1,13 @@
 # Tiến độ dự án
 
-## Checkpoint hiện tại — Lịch cuộc thi đã theo dõi (2026-12-19)
+## Checkpoint hiện tại — Sửa conflict sau PR #15 (2026-12-20)
+
+- Người dùng cho phép khắc phục lỗi sau khi Accept Both/merge lịch vào main. Nhánh `fix/schedule-calendar-merge` từ `origin/main` `2d7b29f`; worktree riêng, bảo toàn toàn bộ thay đổi chưa commit trên `feature/integrate-schedule-calendar` ở workspace gốc.
+- Bỏ JSX cũ bị ghép vào Dashboard/MyHackathons gây lỗi parse; giữ UI mới của main, URL filters, MyTasks và thêm link lịch. Navbar bỏ menu legacy dư thừa, thêm `/schedule` cùng icon vào baseLinks dùng chung sidebar/mobile. Hợp nhất assertion Dashboard, kiểm tra link lịch MyHackathons và ranh giới ProtectedRoute/OnboardingGuard. Không sửa App/backend/API/schema/dependency/env.
+- Kiểm chứng trên baseline main mới: Node24.24.0, frontend `node --test --test-concurrency=1 src/features/schedule/calendar.test.js src/features/product/productIntegration.test.js` 18 PASS; `npm.cmd run build` 153 modules PASS; `git diff --check` PASS. Chưa chạy browser/DB thật; backend không thay đổi trong bản sửa nên không chạy lại test backend.
+- Chuẩn bị commit/push nhánh sửa và PR vào main theo ủy quyền; cần thành viên khác review trước merge theo AGENTS.md. Không reset/force-push main, không deploy hoặc tự đóng gate lịch sử.
+
+## Checkpoint trước — Lịch cuộc thi đã theo dõi (2026-12-19)
 
 - 2026-12-19: người dùng yêu cầu clone `donllibee/HackathonHub_WebProject_20251` và hoàn thiện lịch cuộc thi để người dùng đã đăng nhập thấy các cuộc thi đang theo dõi trên calendar. Clone bằng tài khoản `gh` tại nhánh `main` `93f2754`; làm trực tiếp working tree, chưa commit/push/deploy.
 - Backend: thêm `GET /api/schedule` (`routes/schedule.routes.js`, `controllers/schedule.controller.js`, mount trong `app.js`): no-store → authenticate → requireOnboarding → chặn query/body; chỉ đọc Registration của `req.user._id` (Admin không bypass), batch Hackathon allowlist `_id title archived registrationDeadline startDate endDate registrationUrl`, bỏ tham chiếu mất, gồm archived, sort startDate/_id. Không đổi schema/DB/dependency/endpoint cũ.

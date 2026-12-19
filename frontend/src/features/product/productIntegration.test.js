@@ -183,6 +183,7 @@ test('MB-T06 title/status combine and reset; mutation/remove retain shared reloa
   fixture.registrations = { items: [{ _id: 'r1', status: 'saved', hackathonId: 'h', hackathon: fixture.item }, { _id: 'r2', status: 'registered', hackathonId: 'old', hackathon: { ...fixture.item, title: 'Web', archived: true } }], reload() { reloads++; } };
   fixture.registrationsApi = { status: async (...args) => mutations.push(args), remove: async id => mutations.push(id) };
   const r = new Runner(modules.MyHackathons); r.render();
+  assert.ok(nodes(r.tree).some(n => n.props?.to === '/schedule'));
   find(r.tree, n => n.props?.placeholder === 'Nhập tên cuộc thi…').props.onChange({ target: { value: ' AI ' } }); r.render();
   find(r.tree, n => n.props?.value === '' && n.props.as === 'select').props.onChange({ target: { value: 'registered' } }); r.render(); assert.match(text(r.tree), /Không có cuộc thi/);
   click(button(r.tree, 'Đặt lại bộ lọc')); r.render(); assert.equal(nodes(r.tree).filter(n => n.type === 'article').length, 2);
@@ -203,9 +204,10 @@ test('MB-T07 Dashboard counts and routes, empty/loading/error', () => {
   reset(); const stats = { savedCount: 0, registeredCount: 0, assignedCount: 0, doneCount: 0, upcomingDeadlines: [], recentTasks: [] };
   fixture.personal = [{ data: stats }, () => {}]; const r = new Runner(modules.Dashboard); r.render();
   assert.deepEqual(nodes(r.tree).filter(n => n.type === 'dd').map(text), ['0', '0', '0', '0']);
-  assert.ok(nodes(r.tree).filter(n => n.props?.to).every(n => ['/', '/teams', '/my-hackathons', '/schedule'].includes(n.props.to)));
-  assert.ok(nodes(r.tree).some(n => n.props?.to === '/schedule'));
-  assert.ok(nodes(r.tree).filter(n => n.props?.to).every(n => ['/', '/teams', '/my-hackathons?status=saved', '/my-hackathons?status=registered', '/my-tasks', '/my-tasks?status=done'].includes(n.props.to)));
+  assert.ok(nodes(r.tree).filter(n => n.props?.to).every(n => ['/', '/teams', '/my-hackathons?status=saved', '/my-hackathons?status=registered', '/my-tasks', '/my-tasks?status=done', '/schedule'].includes(n.props.to)));
+  for (const to of ['/schedule', '/my-hackathons?status=saved', '/my-hackathons?status=registered', '/my-tasks', '/my-tasks?status=done']) {
+    assert.ok(nodes(r.tree).some(n => n.props?.to === to), `Dashboard preserves ${to}`);
+  }
   fixture.personal = [{ loading: true }, () => {}]; r.render(); assert.match(text(r.tree), /Đang tải/);
   fixture.personal = [{ error: 'offline' }, () => {}]; r.render(); assert.ok(find(r.tree, n => n.props?.message === 'offline')); r.dispose();
 });

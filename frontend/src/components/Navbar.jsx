@@ -3,8 +3,6 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import AccountDropdown from './AccountDropdown.jsx';
 
-const links = [['/', 'Hackathon'], ['/teams', 'Đội thi'], ['/my-hackathons', 'Đã lưu'], ['/schedule', 'Lịch'], ['/dashboard', 'Tổng quan']];
-const itemClass = ({ isActive }) => isActive ? 'text-indigo-700 underline underline-offset-8' : 'text-slate-600 hover:text-indigo-700';
 function NavIcon({ name }) {
   const props = {
     className: 'h-5 w-5 shrink-0',
@@ -25,6 +23,8 @@ function NavIcon({ name }) {
       return <svg {...props}><polyline points="9 11 12 14 22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>;
     case 'saved':
       return <svg {...props}><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z" /></svg>;
+    case 'schedule':
+      return <svg {...props}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg>;
     case 'dashboard':
       return <svg {...props}><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></svg>;
     case 'admin':
@@ -41,6 +41,7 @@ const baseLinks = [
   ['/teams', 'Đội thi', 'teams'],
   ['/my-tasks', 'Công việc', 'tasks'],
   ['/my-hackathons', 'Đã lưu', 'saved'],
+  ['/schedule', 'Lịch', 'schedule'],
   ['/dashboard', 'Tổng quan', 'dashboard'],
 ];
 

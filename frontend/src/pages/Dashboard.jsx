@@ -50,22 +50,19 @@ export default function Dashboard() {
     ['Task được giao', data.assignedCount, '/my-tasks', 'Xem task được giao', 'assigned', 'bg-slate-100 text-slate-700'],
     ['Task hoàn thành', data.doneCount, '/my-tasks?status=done', 'Xem task hoàn thành', 'done', 'bg-emerald-50 text-emerald-700'],
   ];
-  return <section><div className="mb-4 flex flex-wrap items-center gap-4"><h1 className="text-2xl font-bold sm:text-3xl">Tổng quan</h1><button onClick={reload} className="text-sm font-medium text-indigo-700 underline underline-offset-4">Làm mới</button><Link to="/schedule" className="text-sm font-medium text-indigo-700 underline underline-offset-4">Xem lịch cuộc thi →</Link></div>
-    <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">{stats.map(([label, count, to, cta]) => <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-5" key={label}><dt className="text-sm text-slate-600">{label}</dt><dd className="mt-1 text-3xl font-bold">{count}</dd><Link to={to} className="mt-3 text-sm font-medium text-indigo-700 underline underline-offset-4">{cta} →</Link></div>)}</dl>
-    <div className="mt-6 flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">Deadline cần chú ý</h2><Link to="/my-hackathons" className="text-sm font-medium text-indigo-700 underline underline-offset-4">Xem cuộc thi đã lưu</Link></div><p className="mb-3 mt-1 text-sm text-slate-600">Gồm Task quá hạn chưa hoàn thành; tối đa 5 deadline gần nhất.</p>
-    {!data.upcomingDeadlines.length ? <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">Chưa có deadline cần chú ý. <Link to="/" className="font-medium text-indigo-700 underline underline-offset-4">Khám phá Hackathon</Link></p> : <ul className="space-y-3">{data.upcomingDeadlines.map(item => <li className="rounded-xl border border-slate-200 bg-white p-4" key={`${item.type}-${item._id}`}><Link className="break-words font-medium text-indigo-700 underline underline-offset-4" to={item.type === 'task' ? `/teams/${item.teamId}` : `/hackathons/${item._id}`}>{item.type === 'task' ? 'Task' : 'Hackathon'}: {item.title}</Link><p className="mt-1 text-sm text-slate-600">{new Date(item.dueDate).toLocaleString('vi-VN')} {new Date(item.dueDate) < new Date() && <strong className="text-red-700">Quá hạn</strong>}</p></li>)}</ul>}
-    <div className="mt-6 mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">Task cập nhật gần đây</h2><Link to="/teams" className="text-sm font-medium text-indigo-700 underline underline-offset-4">Đi tới Đội thi</Link></div>
-    {!data.recentTasks.length ? <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">Chưa có Task được giao. <Link to="/teams" className="font-medium text-indigo-700 underline underline-offset-4">Xem đội thi của bạn</Link></p> : <ul className="space-y-3">{data.recentTasks.map(item => <li key={item._id} className="rounded-xl border border-slate-200 bg-white p-4"><Link className="break-words font-medium text-indigo-700 underline underline-offset-4" to={`/teams/${item.teamId}`}>{item.title} · {item.team.name}</Link><p className="mt-1 text-sm text-slate-600">{({ todo: 'Cần làm', in_progress: 'Đang làm', done: 'Hoàn thành' })[item.status]} · {new Date(item.updatedAt).toLocaleString('vi-VN')}</p></li>)}</ul>}
   return <section className="space-y-6">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h1 className="text-2xl font-bold sm:text-3xl">Tổng quan</h1>
         <p className="mt-1 text-sm text-slate-600">Theo dõi nhanh cuộc thi đã lưu, tiến độ Task và các hạn chót sắp tới.</p>
       </div>
-      <Button variant="ghost" onClick={reload} className="border border-slate-200 bg-white hover:bg-slate-50">
-        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></svg>
-        Làm mới
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Link to="/schedule" className={navButtonClass}>Xem lịch →</Link>
+        <Button variant="ghost" onClick={reload} className="border border-slate-200 bg-white hover:bg-slate-50">
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></svg>
+          Làm mới
+        </Button>
+      </div>
     </div>
 
     <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
