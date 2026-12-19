@@ -203,7 +203,7 @@ test('MB-T07 Dashboard counts and routes, empty/loading/error', () => {
   reset(); const stats = { savedCount: 0, registeredCount: 0, assignedCount: 0, doneCount: 0, upcomingDeadlines: [], recentTasks: [] };
   fixture.personal = [{ data: stats }, () => {}]; const r = new Runner(modules.Dashboard); r.render();
   assert.deepEqual(nodes(r.tree).filter(n => n.type === 'dd').map(text), ['0', '0', '0', '0']);
-  assert.ok(nodes(r.tree).filter(n => n.props?.to).every(n => ['/', '/teams', '/my-hackathons'].includes(n.props.to)));
+  assert.ok(nodes(r.tree).filter(n => n.props?.to).every(n => ['/', '/teams', '/my-hackathons?status=saved', '/my-hackathons?status=registered', '/my-tasks', '/my-tasks?status=done'].includes(n.props.to)));
   fixture.personal = [{ loading: true }, () => {}]; r.render(); assert.match(text(r.tree), /Đang tải/);
   fixture.personal = [{ error: 'offline' }, () => {}]; r.render(); assert.ok(find(r.tree, n => n.props?.message === 'offline')); r.dispose();
 });

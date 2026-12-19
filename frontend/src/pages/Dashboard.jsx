@@ -45,10 +45,10 @@ export default function Dashboard() {
   const now = new Date();
   const completionPct = data.assignedCount ? Math.round((data.doneCount / data.assignedCount) * 100) : 0;
   const stats = [
-    ['Cuộc thi đã lưu', data.savedCount, '/my-hackathons', 'Xem danh sách', 'saved', 'bg-indigo-50 text-indigo-700'],
-    ['Đã đăng ký', data.registeredCount, '/my-hackathons', 'Quản lý đã lưu', 'registered', 'bg-emerald-50 text-emerald-700'],
-    ['Task được giao', data.assignedCount, '/teams', 'Xem đội thi', 'assigned', 'bg-slate-100 text-slate-700'],
-    ['Task hoàn thành', data.doneCount, '/teams', 'Xem tiến độ', 'done', 'bg-emerald-50 text-emerald-700'],
+    ['Cuộc thi đã lưu', data.savedCount, '/my-hackathons?status=saved', 'Xem đã lưu', 'saved', 'bg-indigo-50 text-indigo-700'],
+    ['Đã đăng ký', data.registeredCount, '/my-hackathons?status=registered', 'Quản lý đã đăng ký', 'registered', 'bg-emerald-50 text-emerald-700'],
+    ['Task được giao', data.assignedCount, '/my-tasks', 'Xem task được giao', 'assigned', 'bg-slate-100 text-slate-700'],
+    ['Task hoàn thành', data.doneCount, '/my-tasks?status=done', 'Xem task hoàn thành', 'done', 'bg-emerald-50 text-emerald-700'],
   ];
   return <section className="space-y-6">
     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -98,7 +98,7 @@ export default function Dashboard() {
             <h2 className="text-lg font-bold text-slate-900">Deadline cần chú ý</h2>
             <p className="text-xs text-slate-500">Gồm Task quá hạn chưa hoàn thành; tối đa 5 deadline gần nhất.</p>
           </div>
-          <Link to="/my-hackathons" className={navButtonClass}>Xem đã lưu</Link>
+          <Link to="/my-hackathons?status=saved" className={navButtonClass}>Xem đã lưu</Link>
         </div>
         {!data.upcomingDeadlines.length ? (
           <div className="flex flex-col items-start gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -142,7 +142,7 @@ export default function Dashboard() {
             <h2 className="text-lg font-bold text-slate-900">Task cập nhật gần đây</h2>
             <p className="text-xs text-slate-500">Các công việc được giao cho bạn có thay đổi mới nhất.</p>
           </div>
-          <Link to="/teams" className={navButtonClass}>Đi tới Đội thi</Link>
+          <Link to="/my-tasks" className={navButtonClass}>Xem tất cả Task</Link>
         </div>
         {!data.recentTasks.length ? (
           <div className="flex flex-col items-start gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">

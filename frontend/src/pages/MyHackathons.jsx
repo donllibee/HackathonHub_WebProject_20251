@@ -1,6 +1,6 @@
 import Input from '../components/Input.jsx';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { registrationsApi } from '../api/registrations.js';
 import { useRegistrations } from '../features/registrations/RegistrationsContext.jsx';
 import Button from '../components/Button.jsx';
@@ -9,6 +9,33 @@ import Loading from '../components/Loading.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 
 const statuses = { saved: 'Đã lưu', preparing: 'Đang chuẩn bị', registered: 'Đã đăng ký' };
+const validStatus = value => (value && Object.hasOwn(statuses, value) ? value : '');
+const viewMeta = {
+  '': {
+    title: 'Cuộc thi của tôi',
+    subtitle: 'Trạng thái do bạn tự cập nhật. Hãy đăng ký tại trang chính thức của ban tổ chức.',
+    emptyTitle: 'Chưa lưu cuộc thi nào.',
+    emptyHint: 'Lưu cuộc thi từ danh sách để theo dõi hạn đăng ký tại đây.',
+  },
+  saved: {
+    title: 'Cuộc thi đã lưu',
+    subtitle: 'Các cuộc thi bạn đã lưu để theo dõi và chuẩn bị đăng ký.',
+    emptyTitle: 'Chưa có cuộc thi ở trạng thái Đã lưu.',
+    emptyHint: 'Lưu cuộc thi từ danh sách hoặc chuyển trạng thái để theo dõi tại đây.',
+  },
+  preparing: {
+    title: 'Cuộc thi đang chuẩn bị',
+    subtitle: 'Các cuộc thi bạn đang chuẩn bị hồ sơ hoặc lập đội tham gia.',
+    emptyTitle: 'Chưa có cuộc thi ở trạng thái Đang chuẩn bị.',
+    emptyHint: 'Cập nhật trạng thái cuộc thi đã lưu sang “Đang chuẩn bị” khi bắt đầu.',
+  },
+  registered: {
+    title: 'Cuộc thi đã đăng ký',
+    subtitle: 'Các cuộc thi bạn đã tự đánh dấu hoàn tất đăng ký tại trang chính thức.',
+    emptyTitle: 'Chưa có cuộc thi đã đăng ký.',
+    emptyHint: 'Sau khi đăng ký ở trang ban tổ chức, đổi trạng thái sang “Đã đăng ký”.',
+  },
+};
 const statusMeta = {
   saved: {
     dot: 'bg-slate-400',
@@ -26,12 +53,28 @@ const statusMeta = {
     activePill: 'border-emerald-300 bg-emerald-100 text-emerald-800 font-semibold shadow-sm',
   },
 };
-const navButtonClass = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 motion-safe:transition-colors hover:border-indigo-300 hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+const navButtonClass = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 no-underline motion-safe:transition-colors hover:border-indigo-300 hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
 
 export default function MyHackathons() {
   const { items, loading, error: loadError, reload } = useRegistrations();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlStatus = validStatus(searchParams.get('status'));
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [success, setSuccess] = useState('');
-  const [search, setSearch] = useState(''), [statusFilter, setStatusFilter] = useState('');
+  const [search, setSearch] = useState(''), [statusFilter, setStatusFilter] = useState(urlStatus);
+
+  useEffect(() => {
+    setStatusFilter(urlStatus);
+  }, [urlStatus]);
+
+  function changeStatusFilter(next) {
+    const value = validStatus(next);
+    setStatusFilter(value);
+    const params = new URLSearchParams(searchParams);
+    if (value) params.set('status', value);
+    else params.delete('status');
+    setSearchParams(params, { replace: true });
+  }
+
   async function mutate(action, done) {
     setBusy(true); setError(''); setSuccess('');
     try { await action(); reload(); setSuccess(done); }
@@ -47,14 +90,22 @@ export default function MyHackathons() {
     if (statusFilter && item.status !== statusFilter) return false;
     return true;
   });
-  function resetFilters() { setSearch(''); setStatusFilter(''); }
+  function resetFilters() {
+    setSearch('');
+    changeStatusFilter('');
+  }
+  const currentView = viewMeta[statusFilter] || viewMeta[''];
+
   return <section className="space-y-5">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">Cuộc thi đã lưu</h1>
-        <p className="mt-1 text-sm text-slate-600">Trạng thái do bạn tự cập nhật. Hãy đăng ký tại trang chính thức của ban tổ chức.</p>
+        <h1 className="text-2xl font-bold sm:text-3xl">{currentView.title}</h1>
+        <p className="mt-1 text-sm text-slate-600">{currentView.subtitle}</p>
       </div>
-      <Link to="/" className={navButtonClass}>Khám phá Hackathon →</Link>
+      <div className="flex flex-wrap gap-2">
+        <Link to="/dashboard" className={navButtonClass}>← Tổng quan</Link>
+        <Link to="/" className={navButtonClass}>Khám phá Hackathon →</Link>
+      </div>
     </div>
     {success && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 ring-1 ring-emerald-200">{success}</p>}
     {error && <ErrorMessage message={error} />}
@@ -62,7 +113,7 @@ export default function MyHackathons() {
       <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc nhanh theo trạng thái">
         <button
           type="button"
-          onClick={() => setStatusFilter('')}
+          onClick={() => changeStatusFilter('')}
           aria-pressed={statusFilter === ''}
           className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs motion-safe:transition-colors ${statusFilter === '' ? 'border-indigo-300 bg-indigo-100 font-semibold text-indigo-800 shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50/70 hover:text-indigo-700'}`}
         >
@@ -74,7 +125,7 @@ export default function MyHackathons() {
           return <button
             key={value}
             type="button"
-            onClick={() => setStatusFilter(active ? '' : value)}
+            onClick={() => changeStatusFilter(active ? '' : value)}
             aria-pressed={active}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs motion-safe:transition-colors ${active ? statusMeta[value].activePill : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'}`}
           >
@@ -85,11 +136,11 @@ export default function MyHackathons() {
       </div>
       <div className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,220px)_auto]">
         <label className="min-w-0 text-sm font-medium text-slate-700">Tìm theo tên cuộc thi<input value={search} onChange={e => setSearch(e.target.value)} placeholder="Nhập tên cuộc thi…" className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-300 p-2.5 font-normal" /></label>
-        <label className="min-w-0 text-sm font-medium text-slate-700">Lọc trạng thái<Input as="select" value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-300 p-2.5 font-normal"><option value="">Tất cả ({items.length})</option>{Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Input></label>
+        <label className="min-w-0 text-sm font-medium text-slate-700">Lọc trạng thái<Input as="select" value={statusFilter} onChange={e => changeStatusFilter(e.target.value)} className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-300 p-2.5 font-normal"><option value="">Tất cả ({items.length})</option>{Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Input></label>
         <div className="flex items-end">{hasFilter && <Button variant="secondary" onClick={resetFilters}>Đặt lại</Button>}</div>
       </div>
     </>}
-    {loadError && !items.length ? <ErrorMessage message={loadError} onRetry={reload} /> : (!items.length && loading) ? <Loading /> : !items.length ? <EmptyState title="Chưa lưu cuộc thi nào." hint="Lưu cuộc thi từ danh sách để theo dõi hạn đăng ký tại đây." to="/" cta="Khám phá Hackathon" /> : !filteredItems.length ? <div className="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm"><p className="font-semibold">Không có cuộc thi đã lưu nào khớp bộ lọc.</p><Button variant="text" className="mt-2" onClick={resetFilters}>Đặt lại bộ lọc</Button></div> : <div className="grid gap-4 md:grid-cols-2">{filteredItems.map(item => {
+    {loadError && !items.length ? <ErrorMessage message={loadError} onRetry={reload} /> : (!items.length && loading) ? <Loading /> : !items.length ? <EmptyState title={currentView.emptyTitle} hint={currentView.emptyHint} to="/" cta="Khám phá Hackathon" /> : !filteredItems.length ? <div className="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm"><p className="font-semibold">Không có cuộc thi đã lưu nào khớp bộ lọc.</p><Button variant="text" className="mt-2" onClick={resetFilters}>Đặt lại bộ lọc</Button></div> : <div className="grid gap-4 md:grid-cols-2">{filteredItems.map(item => {
       const meta = statusMeta[item.status] || statusMeta.saved;
       const isPast = item.hackathon?.registrationDeadline && new Date(item.hackathon.registrationDeadline) < now;
       return <article className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm motion-safe:transition-shadow hover:shadow-md" key={item._id}>
