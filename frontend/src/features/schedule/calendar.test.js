@@ -75,9 +75,11 @@ test('calendar route is protected and reachable from signed-in navigation; API u
   const app = read('../../App.jsx');
   const scheduleRoute = app.indexOf('<Route path="schedule"');
   const protectedBlock = app.indexOf('<Route element={<ProtectedRoute />}><Route element={<OnboardingGuard />}>');
-  assert.ok(scheduleRoute > protectedBlock);
+  assert.ok(protectedBlock >= 0 && scheduleRoute > protectedBlock);
+  assert.ok(scheduleRoute < app.indexOf('</Route></Route>', protectedBlock));
+  assert.ok(app.includes('<Route path="my-tasks" element={<MyTasks />} />'));
   assert.ok(app.includes("import Schedule from './pages/Schedule.jsx'"));
-  assert.ok(read('../../components/Navbar.jsx').includes("['/schedule', 'Lịch']"));
+  assert.ok(read('../../components/Navbar.jsx').includes("['/schedule', 'Lịch', 'schedule']"));
   assert.ok(read('../../api/registrations.js').includes("client.get('/schedule', { signal })"));
   const page = read('../../pages/Schedule.jsx');
   assert.ok(page.includes('usePersonalData(getSchedule)'));
