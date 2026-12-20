@@ -1,0 +1,1385 @@
+{
+  "assets": [
+    {
+      "path": "applications/github-readme-banner.svg",
+      "type": "svg",
+      "dimensions": [
+        1600.0,
+        500.0
+      ],
+      "bytes": 64623,
+      "sha256": "2d221d3dafea8c760221a3c9ab662aef8ffb4f4e67cdee8e3a3c9894bc458012"
+    },
+    {
+      "path": "applications/github-social-preview.svg",
+      "type": "svg",
+      "dimensions": [
+        1280.0,
+        640.0
+      ],
+      "bytes": 68104,
+      "sha256": "78066c241b36e728a2b3cfb0bfc49f4b84ccb576a2eff96005cdc7976dae2f1d"
+    },
+    {
+      "path": "applications/loading-brand-mark.svg",
+      "type": "svg",
+      "dimensions": [
+        96.0,
+        96.0
+      ],
+      "bytes": 367,
+      "sha256": "a467781593064686517314e1f08f9d76f355fb2a9114fbe9b710c6565a02b84a"
+    },
+    {
+      "path": "applications/presentation-closing.svg",
+      "type": "svg",
+      "dimensions": [
+        1600.0,
+        900.0
+      ],
+      "bytes": 67367,
+      "sha256": "6d9a305ceb3fe67d92d4fb82d943f4101b0aa78ff5a82ae6df5f5063e8923477"
+    },
+    {
+      "path": "applications/presentation-content.svg",
+      "type": "svg",
+      "dimensions": [
+        1600.0,
+        900.0
+      ],
+      "bytes": 90905,
+      "sha256": "1fd180dbe4fa8d8fe9be5680397a4efa948f35fa237bedb8b0bb219f8a3bdf14"
+    },
+    {
+      "path": "applications/presentation-cover.svg",
+      "type": "svg",
+      "dimensions": [
+        1600.0,
+        900.0
+      ],
+      "bytes": 70892,
+      "sha256": "9f3d2f22a5bb6ba4a8a76c7c55cd4b3f5315eb62758474c34f97f693c2844d9d"
+    },
+    {
+      "path": "applications/presentation-section-divider.svg",
+      "type": "svg",
+      "dimensions": [
+        1600.0,
+        900.0
+      ],
+      "bytes": 69726,
+      "sha256": "2a2e478cd41994cd3c14fe2a41cabacabff2706b2b19b93348749fc29ce08ec9"
+    },
+    {
+      "path": "applications/project-branding-header.svg",
+      "type": "svg",
+      "dimensions": [
+        1600.0,
+        360.0
+      ],
+      "bytes": 63779,
+      "sha256": "7dff453089bb0d20f4124224fefea039211cfd32be5dd34ab8fd63e679fee800"
+    },
+    {
+      "path": "applications/promotional-banner.svg",
+      "type": "svg",
+      "dimensions": [
+        1600.0,
+        600.0
+      ],
+      "bytes": 65794,
+      "sha256": "ff0d05dd12d351cdbd9064dd3936ce15a319aa33f7c9987c9e3e614f41165b6f"
+    },
+    {
+      "path": "applications/promotional-poster.svg",
+      "type": "svg",
+      "dimensions": [
+        1080.0,
+        1350.0
+      ],
+      "bytes": 85440,
+      "sha256": "31c9944a77a81fcb0aba21de716652d106c253afeb6950152559083a074a9531"
+    },
+    {
+      "path": "applications/report-cover.svg",
+      "type": "svg",
+      "dimensions": [
+        1240.0,
+        1754.0
+      ],
+      "bytes": 78580,
+      "sha256": "55f5c5ebc823ef894f719119b099ad38ff834ccc689558d64ef16a69afcdb8d6"
+    },
+    {
+      "path": "applications/report-header-footer.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        720.0
+      ],
+      "bytes": 47047,
+      "sha256": "46eef6ec5aa2c2c7d9da10e9e5642d3cd0eb790718b919966c8c20da3c266843"
+    },
+    {
+      "path": "applications/social-template.svg",
+      "type": "svg",
+      "dimensions": [
+        1080.0,
+        1080.0
+      ],
+      "bytes": 76060,
+      "sha256": "dba58251ea101663051627b6b2e2c1833dc2519a094e092df6cc6bc4636130ba"
+    },
+    {
+      "path": "applications/website-banner.svg",
+      "type": "svg",
+      "dimensions": [
+        1600.0,
+        900.0
+      ],
+      "bytes": 70761,
+      "sha256": "64b53edc4efa4cae9042558e1977ea1ada6601805b6f3812a324571a00681299"
+    },
+    {
+      "path": "applications/website-placements.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        820.0
+      ],
+      "bytes": 200538,
+      "sha256": "e5a05300fb339b145c749439ee25bfa0a3ea3318ed5bbcbe4411747081d0648b"
+    },
+    {
+      "path": "graphic-elements/brand-pattern-white.svg",
+      "type": "svg",
+      "dimensions": [
+        640.0,
+        320.0
+      ],
+      "bytes": 3197,
+      "sha256": "fbde7e3ab8ca3352dad6e330e490e68ac5ecca68508c24b4dfcd2aab883a61af"
+    },
+    {
+      "path": "graphic-elements/brand-pattern.svg",
+      "type": "svg",
+      "dimensions": [
+        640.0,
+        320.0
+      ],
+      "bytes": 3189,
+      "sha256": "1203365b371055a04ba2cae8b94902468a9c0c28c695b761f73edeffc7fb9102"
+    },
+    {
+      "path": "graphic-elements/connected-nodes-white.svg",
+      "type": "svg",
+      "dimensions": [
+        640.0,
+        320.0
+      ],
+      "bytes": 501,
+      "sha256": "aa157c975544ef77b96f0a9749d0ff7d6369d8c0cd41c3a638c93ae205fdbea6"
+    },
+    {
+      "path": "graphic-elements/connected-nodes.svg",
+      "type": "svg",
+      "dimensions": [
+        640.0,
+        320.0
+      ],
+      "bytes": 493,
+      "sha256": "7b46759f136c088f2123b8a7302ac03c444039492e93d56af2fe060b9d9ff738"
+    },
+    {
+      "path": "graphic-elements/geometric-frame-white.svg",
+      "type": "svg",
+      "dimensions": [
+        640.0,
+        320.0
+      ],
+      "bytes": 295,
+      "sha256": "34c23dec804ed18c3da83cba601cd0a7464b5ae72edf8f7f51873411d39c850c"
+    },
+    {
+      "path": "graphic-elements/geometric-frame.svg",
+      "type": "svg",
+      "dimensions": [
+        640.0,
+        320.0
+      ],
+      "bytes": 287,
+      "sha256": "9f661831b25154f2ebd73101510bf0c4f193cc9df46a52763cd95b9ec569124a"
+    },
+    {
+      "path": "graphic-elements/geometric-pattern-white.svg",
+      "type": "svg",
+      "dimensions": [
+        640.0,
+        320.0
+      ],
+      "bytes": 1393,
+      "sha256": "e227c18f28c98c93fb16cea6ac40f9701aa7e865a5c0d0475adca5f87689826f"
+    },
+    {
+      "path": "graphic-elements/geometric-pattern.svg",
+      "type": "svg",
+      "dimensions": [
+        640.0,
+        320.0
+      ],
+      "bytes": 1385,
+      "sha256": "ee29386901b0ee3570426bc50f6818a0553a013e642222c85388e85de94aa016"
+    },
+    {
+      "path": "graphic-elements/modular-blocks-white.svg",
+      "type": "svg",
+      "dimensions": [
+        640.0,
+        320.0
+      ],
+      "bytes": 574,
+      "sha256": "cbb217347eb4b2bfcfda1fcab9f1682d48694eff97d7a966c1274f845e59ce10"
+    },
+    {
+      "path": "graphic-elements/modular-blocks.svg",
+      "type": "svg",
+      "dimensions": [
+        640.0,
+        320.0
+      ],
+      "bytes": 566,
+      "sha256": "c33c017708fe5801131d1a80c1bd0aad02feed2fc8b7553e03b70110bab8b1a6"
+    },
+    {
+      "path": "graphic-elements/progress-motif-white.svg",
+      "type": "svg",
+      "dimensions": [
+        640.0,
+        320.0
+      ],
+      "bytes": 586,
+      "sha256": "f7b77e3d32375225bfaed4274f4389ab9ad0dd37e710492fd30affaae927913a"
+    },
+    {
+      "path": "graphic-elements/progress-motif.svg",
+      "type": "svg",
+      "dimensions": [
+        640.0,
+        320.0
+      ],
+      "bytes": 578,
+      "sha256": "56f77c954ff310e1356a22b8525062457107cbc9002880b5f199488431dea2a6"
+    },
+    {
+      "path": "icons/app-icon.svg",
+      "type": "svg",
+      "dimensions": [
+        512.0,
+        512.0
+      ],
+      "bytes": 442,
+      "sha256": "3d1330a7f92616bfa2c87bf843701ce981fc9e13e1dcecbbf26a024235b2647b"
+    },
+    {
+      "path": "icons/avatar-brand-mark.svg",
+      "type": "svg",
+      "dimensions": [
+        512.0,
+        512.0
+      ],
+      "bytes": 451,
+      "sha256": "1f8486757de0f22342420a104da0b1360d59e2ec7e489dd86ced2ae5f348061a"
+    },
+    {
+      "path": "icons/favicon.svg",
+      "type": "svg",
+      "dimensions": [
+        32.0,
+        32.0
+      ],
+      "bytes": 434,
+      "sha256": "1c8ea7e174816a470ab306aaaf13066e0f123a59b5ff622469f5ab14daef5b29"
+    },
+    {
+      "path": "icons/iconography.svg",
+      "type": "svg",
+      "dimensions": [
+        960.0,
+        360.0
+      ],
+      "bytes": 88388,
+      "sha256": "1a4025389c8c5272bb0c338aa1da4d162e732b363c052d13fc9d4a6d64401abe"
+    },
+    {
+      "path": "icons/product/admin.svg",
+      "type": "svg",
+      "dimensions": [
+        24.0,
+        24.0
+      ],
+      "bytes": 344,
+      "sha256": "2c4f03236b6d4d8dacf25e9c64e20da754879a89c49c21cdb4262ae7b32dd68b"
+    },
+    {
+      "path": "icons/product/hackathons.svg",
+      "type": "svg",
+      "dimensions": [
+        24.0,
+        24.0
+      ],
+      "bytes": 555,
+      "sha256": "cc48ae3fa45d95614510a6c93e50ffb8b9d1eb16d85a4679385ea45eff2fa696"
+    },
+    {
+      "path": "icons/product/profile.svg",
+      "type": "svg",
+      "dimensions": [
+        24.0,
+        24.0
+      ],
+      "bytes": 331,
+      "sha256": "190ce91141971233bca4833cea695c3de8ab6cd374d3ff32077ce3f2ec71c00c"
+    },
+    {
+      "path": "icons/product/saved.svg",
+      "type": "svg",
+      "dimensions": [
+        24.0,
+        24.0
+      ],
+      "bytes": 326,
+      "sha256": "4050c34dc460bf3887fd5301febd929b4cd14f063f80636c29462d452c5be899"
+    },
+    {
+      "path": "icons/product/schedule.svg",
+      "type": "svg",
+      "dimensions": [
+        24.0,
+        24.0
+      ],
+      "bytes": 349,
+      "sha256": "a5732d8623a5f4dc92cba3044320859c1da1c268cf6ad0e7230a1bfff03ae8af"
+    },
+    {
+      "path": "icons/product/settings.svg",
+      "type": "svg",
+      "dimensions": [
+        24.0,
+        24.0
+      ],
+      "bytes": 390,
+      "sha256": "b2b0863c51d4757875f7854db4452925582d7f8935805ed2cfc9db8a4567d0b6"
+    },
+    {
+      "path": "icons/product/tasks.svg",
+      "type": "svg",
+      "dimensions": [
+        24.0,
+        24.0
+      ],
+      "bytes": 369,
+      "sha256": "1f03247c5dc03f2be07e67c2c57d67294ad09a6e948c0c494003701f7b56e536"
+    },
+    {
+      "path": "icons/product/teams.svg",
+      "type": "svg",
+      "dimensions": [
+        24.0,
+        24.0
+      ],
+      "bytes": 423,
+      "sha256": "10d810be3b2e33e1a3dabc29aca49958b203caacb05d78fe8893c74a781276d2"
+    },
+    {
+      "path": "icons/square-brand-icon.svg",
+      "type": "svg",
+      "dimensions": [
+        512.0,
+        512.0
+      ],
+      "bytes": 451,
+      "sha256": "a891435daa7b962d39538046c90056c398493ca84393ffd69ee3e8fe4ec8f5fb"
+    },
+    {
+      "path": "key-visual/abstract-background-dark.svg",
+      "type": "svg",
+      "dimensions": [
+        1600.0,
+        900.0
+      ],
+      "bytes": 3055,
+      "sha256": "704045a17f1409af860f08c31ec2e473d2ef9464e76e487a3a1b6c73462c3918"
+    },
+    {
+      "path": "key-visual/abstract-background-light.svg",
+      "type": "svg",
+      "dimensions": [
+        1600.0,
+        900.0
+      ],
+      "bytes": 3056,
+      "sha256": "adc94e20b18e44be6b311f055451084395c5f20afb65fa1912fb9e4b46099664"
+    },
+    {
+      "path": "key-visual/hero-dark.svg",
+      "type": "svg",
+      "dimensions": [
+        1600.0,
+        900.0
+      ],
+      "bytes": 2832,
+      "sha256": "dd28780af467892a45dc1868b0548f5be49432448d4d60b1e2bbbdb67d2d61c5"
+    },
+    {
+      "path": "key-visual/hero-light.svg",
+      "type": "svg",
+      "dimensions": [
+        1600.0,
+        900.0
+      ],
+      "bytes": 2833,
+      "sha256": "d5a2e83c1ae917618a829dc890233eed60b287857c79ef13972a002e96438224"
+    },
+    {
+      "path": "key-visual/portrait-dark.svg",
+      "type": "svg",
+      "dimensions": [
+        1080.0,
+        1350.0
+      ],
+      "bytes": 552,
+      "sha256": "1458a1ef526802f355bf9cce398ec8c590b62d57208a175fea3abbd2652c9ee8"
+    },
+    {
+      "path": "key-visual/portrait-light.svg",
+      "type": "svg",
+      "dimensions": [
+        1080.0,
+        1350.0
+      ],
+      "bytes": 553,
+      "sha256": "1563b8d99e1b6c48d6a23e589ee63ca9793c8b77257f8765082206e14c3bbe1b"
+    },
+    {
+      "path": "key-visual/square-dark.svg",
+      "type": "svg",
+      "dimensions": [
+        1080.0,
+        1080.0
+      ],
+      "bytes": 549,
+      "sha256": "6e4e78c19eea2812d7b6d605786982568a10d2eeb04f5ac0928fcf0bce25bbc8"
+    },
+    {
+      "path": "key-visual/square-light.svg",
+      "type": "svg",
+      "dimensions": [
+        1080.0,
+        1080.0
+      ],
+      "bytes": 550,
+      "sha256": "a9c378790e75d270e58fd02507931a252a5f2fc82357868303f2f3be34cf626e"
+    },
+    {
+      "path": "logo/brand-mark-white.svg",
+      "type": "svg",
+      "dimensions": [
+        96.0,
+        96.0
+      ],
+      "bytes": 364,
+      "sha256": "adf7a034bb7740701e033698b2e7b61e9ced8d112374bedb01b51e20e942869f"
+    },
+    {
+      "path": "logo/brand-mark.svg",
+      "type": "svg",
+      "dimensions": [
+        96.0,
+        96.0
+      ],
+      "bytes": 358,
+      "sha256": "81da3f5211f13a8994851b4e9623887c5a95cced377ff8d0f4ca8fb48db34c9e"
+    },
+    {
+      "path": "logo/logo-dark.svg",
+      "type": "svg",
+      "dimensions": [
+        480.0,
+        112.0
+      ],
+      "bytes": 6292,
+      "sha256": "cec79ec98d2f88771794c2f4cc8e69fbb9aa0bd6291fec453c7e53e2fb1fe69f"
+    },
+    {
+      "path": "logo/logo-light.svg",
+      "type": "svg",
+      "dimensions": [
+        480.0,
+        112.0
+      ],
+      "bytes": 6293,
+      "sha256": "65a7db213b3b23cfaf699a2742173e299274e05c0e6bf36c1eb59aecdecc8076"
+    },
+    {
+      "path": "logo/logo-monochrome-black.svg",
+      "type": "svg",
+      "dimensions": [
+        480.0,
+        112.0
+      ],
+      "bytes": 6304,
+      "sha256": "464b9c060e89e972f3b2ee0da8c646f7517bbdd8347b55d78af91d2099e5f983"
+    },
+    {
+      "path": "logo/logo-monochrome-white.svg",
+      "type": "svg",
+      "dimensions": [
+        480.0,
+        112.0
+      ],
+      "bytes": 6304,
+      "sha256": "2d219ccd518fe90a7a29f03f065d6eed1864cd37654e901b2fee4234fe30fdb2"
+    },
+    {
+      "path": "logo/logo-primary.svg",
+      "type": "svg",
+      "dimensions": [
+        480.0,
+        112.0
+      ],
+      "bytes": 6295,
+      "sha256": "1967632e6892a092e624795a04c90cb14ccc163b749b2b80ccac844c2d57e5ef"
+    },
+    {
+      "path": "logo/logo-stacked.svg",
+      "type": "svg",
+      "dimensions": [
+        360.0,
+        200.0
+      ],
+      "bytes": 6269,
+      "sha256": "10fb091d6604ec8a5d783f301012499dfff2dd230c60ac5d8b761f73783eb355"
+    },
+    {
+      "path": "logo/wordmark-white.svg",
+      "type": "svg",
+      "dimensions": [
+        400.0,
+        80.0
+      ],
+      "bytes": 6058,
+      "sha256": "fb54a5a9782f6288d5bcbeb327815caecae35ca8861ebee71efc8138571f6ca1"
+    },
+    {
+      "path": "logo/wordmark.svg",
+      "type": "svg",
+      "dimensions": [
+        400.0,
+        80.0
+      ],
+      "bytes": 6052,
+      "sha256": "ca8a7e1505d62e136cc601b64fc795f5d78a35ed440110f32c973fa83682214d"
+    },
+    {
+      "path": "showcase/brand-identity-board.svg",
+      "type": "svg",
+      "dimensions": [
+        1600.0,
+        2350.0
+      ],
+      "bytes": 771288,
+      "sha256": "bb53b3fb05dce7583be24904f266624b1bd2b0d0216846c510e7318f28e22225"
+    },
+    {
+      "path": "showcase/guideline-pages/01.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        900.0
+      ],
+      "bytes": 97334,
+      "sha256": "b7a8a8ff799e55aaffc81c1f1952506073bb7ca6bfc0c370613d9cf75b00a37c"
+    },
+    {
+      "path": "showcase/guideline-pages/02.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        900.0
+      ],
+      "bytes": 241894,
+      "sha256": "e47fcf4dc4a5b15a40dcdfb87563308b87ab3b8d1a1d422328051cdb6f81fabc"
+    },
+    {
+      "path": "showcase/guideline-pages/03.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        900.0
+      ],
+      "bytes": 237855,
+      "sha256": "d35d94b265712f6ee0d1aaf854f357f1184acf69a2f628f46c83c8937552993b"
+    },
+    {
+      "path": "showcase/guideline-pages/04.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        900.0
+      ],
+      "bytes": 273685,
+      "sha256": "e6a6f3d2891a252e7aaed93dd7b308e4db4b5c03970252d1b22dae07688e7b33"
+    },
+    {
+      "path": "showcase/guideline-pages/05.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        900.0
+      ],
+      "bytes": 277384,
+      "sha256": "900136eea9ed30fe6f4ee9e9a48105a6fe336ea8d0611ac0c81f0801f1f5a9d0"
+    },
+    {
+      "path": "showcase/guideline-pages/06.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        900.0
+      ],
+      "bytes": 317426,
+      "sha256": "46d46dd8c92f4e097e190593750d2526074c79b7b78520b50d31ac6faff91307"
+    },
+    {
+      "path": "showcase/guideline-pages/07.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        900.0
+      ],
+      "bytes": 344230,
+      "sha256": "767d4a3e6277ff22c8a8c40142103c51221d77763cfdb4b3a4a7e2cadb00801a"
+    },
+    {
+      "path": "showcase/guideline-pages/08.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        900.0
+      ],
+      "bytes": 199669,
+      "sha256": "1383a6aeeafb2beb782b2ea9eff8babaf56e22db7f41a06592920e47ab970330"
+    },
+    {
+      "path": "showcase/guideline-pages/09.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        900.0
+      ],
+      "bytes": 238297,
+      "sha256": "9d16df52511bfaf6a8900c82c6412ba819ce4da8cf53c96a1816f8b28bfaf3ea"
+    },
+    {
+      "path": "showcase/guideline-pages/10.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        900.0
+      ],
+      "bytes": 281010,
+      "sha256": "59cad348af17ed059910110e896e90581662b98065aee7174e736c19d117efb6"
+    },
+    {
+      "path": "showcase/guideline-pages/11.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        900.0
+      ],
+      "bytes": 322650,
+      "sha256": "720b5cb74fe5416be7d80b463265d87e9d532a295131e47f5d5d47bdef3c960b"
+    },
+    {
+      "path": "showcase/guideline-pages/12.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        900.0
+      ],
+      "bytes": 711982,
+      "sha256": "76e4f5a33aa2cbaccc2f1cb3e0a38dffc15cfac8cfa7f61edc069089c3182faa"
+    },
+    {
+      "path": "showcase/guideline-pages/13.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        900.0
+      ],
+      "bytes": 289119,
+      "sha256": "03cd5cd39d11ce5f9f8ab55aa002b59216aac986f1e0d95bded877096471bcc1"
+    },
+    {
+      "path": "showcase/guideline-pages/14.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        900.0
+      ],
+      "bytes": 409834,
+      "sha256": "7de7406621a125f6c9eef3de004cd042d6f78de61234213763499e2affbaf241"
+    },
+    {
+      "path": "tokens/color-palette.svg",
+      "type": "svg",
+      "dimensions": [
+        1200.0,
+        840.0
+      ],
+      "bytes": 272108,
+      "sha256": "bfede210d4a93cd792c0abe91aea33ed1fa55ecc7d82116d4fa285c8e716a1b3"
+    },
+    {
+      "path": "applications/github-readme-banner.png",
+      "type": "png",
+      "dimensions": [
+        1600,
+        500
+      ],
+      "mode": "RGBA",
+      "bytes": 32882,
+      "sha256": "2281f526e9e9e26da1b790e25ba5ad908d7b2e8b52eb87b5f7511457b0ea6bb8"
+    },
+    {
+      "path": "applications/github-social-preview.png",
+      "type": "png",
+      "dimensions": [
+        1280,
+        640
+      ],
+      "mode": "RGBA",
+      "bytes": 42311,
+      "sha256": "e4a095f23d7d9b29bd8951cf593f2eebd3adcd080e7f728b2d7bb14d5ea2f94e"
+    },
+    {
+      "path": "applications/presentation-closing.png",
+      "type": "png",
+      "dimensions": [
+        1600,
+        900
+      ],
+      "mode": "RGBA",
+      "bytes": 59867,
+      "sha256": "e1f1f71cd8993ff5eb064ce1607fad96c346be449afbc218b9aec4630f62d2ab"
+    },
+    {
+      "path": "applications/presentation-content.png",
+      "type": "png",
+      "dimensions": [
+        1600,
+        900
+      ],
+      "mode": "RGB",
+      "bytes": 53836,
+      "sha256": "16d57325f2ef67b1b8af85e88fd8d7480ba3c106d9b55f0e2ca1c6bb8cdab240"
+    },
+    {
+      "path": "applications/presentation-cover.png",
+      "type": "png",
+      "dimensions": [
+        1600,
+        900
+      ],
+      "mode": "RGBA",
+      "bytes": 62854,
+      "sha256": "4988234983d0b09c5dbdb36434238c78aaa6182842b644dd141461a426804cf2"
+    },
+    {
+      "path": "applications/presentation-section-divider.png",
+      "type": "png",
+      "dimensions": [
+        1600,
+        900
+      ],
+      "mode": "RGBA",
+      "bytes": 63945,
+      "sha256": "a14c45d05b0092f35a42666bd7194d08b3559e961f5c2d7dddc94ac12efc5f37"
+    },
+    {
+      "path": "applications/project-branding-header.png",
+      "type": "png",
+      "dimensions": [
+        1600,
+        360
+      ],
+      "mode": "RGBA",
+      "bytes": 23488,
+      "sha256": "ce8a533e572571e1bf536042d183cc88fee3dbcbcd4cbcd22b8010f5dff6e8f7"
+    },
+    {
+      "path": "applications/promotional-banner.png",
+      "type": "png",
+      "dimensions": [
+        1600,
+        600
+      ],
+      "mode": "RGBA",
+      "bytes": 41087,
+      "sha256": "d95bdbd954effe942e8edf5129c970da1f9a9011b2d16b85096e6c6e19e80005"
+    },
+    {
+      "path": "applications/promotional-poster.png",
+      "type": "png",
+      "dimensions": [
+        1080,
+        1350
+      ],
+      "mode": "RGBA",
+      "bytes": 57820,
+      "sha256": "a9dcaf540e1b50fc9c71342c2926bc79bc0608eef418e8c43d3e5daf7d7ce061"
+    },
+    {
+      "path": "applications/report-cover.png",
+      "type": "png",
+      "dimensions": [
+        1240,
+        1754
+      ],
+      "mode": "RGBA",
+      "bytes": 59462,
+      "sha256": "ec10df177fa035292700d11554f23636bf2700fec4c5bcd2eb68b3995a9fc3d0"
+    },
+    {
+      "path": "applications/report-header-footer.png",
+      "type": "png",
+      "dimensions": [
+        1200,
+        720
+      ],
+      "mode": "RGB",
+      "bytes": 19510,
+      "sha256": "2d9f69df696da24b65c17ebf3d8a5b36e66506dd81dd7a1fa098a83015b26924"
+    },
+    {
+      "path": "applications/social-template.png",
+      "type": "png",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "mode": "RGBA",
+      "bytes": 44138,
+      "sha256": "831141496a6f6d803efe58405e887930195c5a29367471001b73bf851d2fa528"
+    },
+    {
+      "path": "applications/website-banner.png",
+      "type": "png",
+      "dimensions": [
+        1600,
+        900
+      ],
+      "mode": "RGBA",
+      "bytes": 64420,
+      "sha256": "90e7e8e22d3e7648401a9d532cd0e556a6003ade51271f6746cd51e6080a8029"
+    },
+    {
+      "path": "applications/website-placements.png",
+      "type": "png",
+      "dimensions": [
+        1200,
+        820
+      ],
+      "mode": "RGBA",
+      "bytes": 62127,
+      "sha256": "12be11df71fdcbff8ebcfecefe43d97694e31238fea1169d6abefc023c6c4ebd"
+    },
+    {
+      "path": "graphic-elements/brand-pattern-white.png",
+      "type": "png",
+      "dimensions": [
+        640,
+        320
+      ],
+      "mode": "RGBA",
+      "bytes": 7558,
+      "sha256": "2f6e2a3527f7c5060fcf5c2f12c48e801fed3148b8610f5c5442568c89117757"
+    },
+    {
+      "path": "graphic-elements/brand-pattern.png",
+      "type": "png",
+      "dimensions": [
+        640,
+        320
+      ],
+      "mode": "RGBA",
+      "bytes": 6394,
+      "sha256": "e08ddb7e45e953fd1af6289a786b88d34dd2cc607f16cd1d4cdd61d842f28393"
+    },
+    {
+      "path": "graphic-elements/connected-nodes-white.png",
+      "type": "png",
+      "dimensions": [
+        640,
+        320
+      ],
+      "mode": "RGBA",
+      "bytes": 1989,
+      "sha256": "1def5d5b2cadbb02138d476405d2974944f9c9eda323d44af1de324c881c0cb2"
+    },
+    {
+      "path": "graphic-elements/connected-nodes.png",
+      "type": "png",
+      "dimensions": [
+        640,
+        320
+      ],
+      "mode": "RGBA",
+      "bytes": 2054,
+      "sha256": "769c9271f389fbf31bf70d6fd37c98fa90e8f41d10c47eb6f64c3450f5b6fd52"
+    },
+    {
+      "path": "graphic-elements/geometric-frame-white.png",
+      "type": "png",
+      "dimensions": [
+        640,
+        320
+      ],
+      "mode": "RGBA",
+      "bytes": 1833,
+      "sha256": "8a6edf18155695bc7449be810f2d27dbe734e62560a8ba9ca6a18e5be12a9a21"
+    },
+    {
+      "path": "graphic-elements/geometric-frame.png",
+      "type": "png",
+      "dimensions": [
+        640,
+        320
+      ],
+      "mode": "RGBA",
+      "bytes": 1867,
+      "sha256": "20263c698b56be5b04b50f168e9270d795d42e076bc44f6925c28a158c741bae"
+    },
+    {
+      "path": "graphic-elements/geometric-pattern-white.png",
+      "type": "png",
+      "dimensions": [
+        640,
+        320
+      ],
+      "mode": "RGBA",
+      "bytes": 5566,
+      "sha256": "394c41baabc0b39701e58a54d923d3faf0adb4237ad973e04b935f68d90e935e"
+    },
+    {
+      "path": "graphic-elements/geometric-pattern.png",
+      "type": "png",
+      "dimensions": [
+        640,
+        320
+      ],
+      "mode": "RGBA",
+      "bytes": 6066,
+      "sha256": "404b72c1a272a398540ff9b0ac27719a746da7c0cfb6cba845b99bacd9a35b8a"
+    },
+    {
+      "path": "graphic-elements/modular-blocks-white.png",
+      "type": "png",
+      "dimensions": [
+        640,
+        320
+      ],
+      "mode": "RGBA",
+      "bytes": 5245,
+      "sha256": "7bf0d49d935461931b843df744029c1e5786db3f2f4a2534b5314d81fc72e0f6"
+    },
+    {
+      "path": "graphic-elements/modular-blocks.png",
+      "type": "png",
+      "dimensions": [
+        640,
+        320
+      ],
+      "mode": "RGBA",
+      "bytes": 5753,
+      "sha256": "bbd82bd90691e96ebfdd7578db7f80666cc80991c3fbf25edfc6202c8662944a"
+    },
+    {
+      "path": "graphic-elements/progress-motif-white.png",
+      "type": "png",
+      "dimensions": [
+        640,
+        320
+      ],
+      "mode": "RGBA",
+      "bytes": 3558,
+      "sha256": "ccf007b0c0dd1bb2c1b4e219e292425a62b002cc3e6651d21e599070e5fdb632"
+    },
+    {
+      "path": "graphic-elements/progress-motif.png",
+      "type": "png",
+      "dimensions": [
+        640,
+        320
+      ],
+      "mode": "RGBA",
+      "bytes": 3804,
+      "sha256": "16821fc50c28af41e6e6bc3a0ef4bfba9fbe8add2081b6ffa61aea22381568ae"
+    },
+    {
+      "path": "icons/app-icon-192.png",
+      "type": "png",
+      "dimensions": [
+        192,
+        192
+      ],
+      "mode": "RGB",
+      "bytes": 1366,
+      "sha256": "088bbe67a2216e2568bcfe4a581e6ce64d4502a14d485da61fc6230c2b22f986"
+    },
+    {
+      "path": "icons/app-icon-512.png",
+      "type": "png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "bytes": 6852,
+      "sha256": "c632173cc5769ab9cd8ea70a91b41808dc3bd66bec84a6c9a19920d866749bd2"
+    },
+    {
+      "path": "icons/apple-touch-icon.png",
+      "type": "png",
+      "dimensions": [
+        180,
+        180
+      ],
+      "mode": "RGB",
+      "bytes": 1469,
+      "sha256": "035baeea376dc8310088da6a5a71f22789f2a8ce993ec752c257418fd52d33c7"
+    },
+    {
+      "path": "icons/avatar-brand-mark.png",
+      "type": "png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bytes": 10280,
+      "sha256": "0ecb3e79e21c4a1450b622581e85534aff700ecf10ce214ecef39e860d09d8e0"
+    },
+    {
+      "path": "icons/favicon-16.png",
+      "type": "png",
+      "dimensions": [
+        16,
+        16
+      ],
+      "mode": "RGB",
+      "bytes": 199,
+      "sha256": "8d8a28f2f7528b724fe50492949ce5198605740b11d7f31100fd22d2e76ee1f6"
+    },
+    {
+      "path": "icons/favicon-32.png",
+      "type": "png",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "bytes": 242,
+      "sha256": "edf1d9aefa9ffb9cbe73c49f443c6edc81436ce374d70df53dcd0157638046e9"
+    },
+    {
+      "path": "icons/favicon-48.png",
+      "type": "png",
+      "dimensions": [
+        48,
+        48
+      ],
+      "mode": "RGB",
+      "bytes": 363,
+      "sha256": "fd21ea0ec2f2bdd0723d20562c7f90d75b545a31e6bde5ece64fdb48a3310259"
+    },
+    {
+      "path": "icons/iconography.png",
+      "type": "png",
+      "dimensions": [
+        960,
+        360
+      ],
+      "mode": "RGB",
+      "bytes": 15908,
+      "sha256": "99f7bab8697e5005cc088bd241f3400d627f4fb96d51e1feef3f3d75480f70fb"
+    },
+    {
+      "path": "icons/square-brand-icon.png",
+      "type": "png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bytes": 9504,
+      "sha256": "d23822276b9b3679d94d4289eb1c160626a1e549fb016ca04e799e0290e023b2"
+    },
+    {
+      "path": "key-visual/abstract-background-dark.png",
+      "type": "png",
+      "dimensions": [
+        1600,
+        900
+      ],
+      "mode": "RGBA",
+      "bytes": 31780,
+      "sha256": "c38bab1b87032b55552bcd84c4c85e4c632a7f10c42e70a5805e68bd27611bc1"
+    },
+    {
+      "path": "key-visual/abstract-background-light.png",
+      "type": "png",
+      "dimensions": [
+        1600,
+        900
+      ],
+      "mode": "RGBA",
+      "bytes": 31284,
+      "sha256": "6ef4b1cd322e06180dc2b0fdb759145955e5ad442ec214c7219674b6ca2ec2b4"
+    },
+    {
+      "path": "key-visual/hero-dark.png",
+      "type": "png",
+      "dimensions": [
+        1600,
+        900
+      ],
+      "mode": "RGBA",
+      "bytes": 29562,
+      "sha256": "5ff2e5c39a1e004bb57068e6f46fb9c89f8d0bca95722b3ceb61ebea7070b901"
+    },
+    {
+      "path": "key-visual/hero-light.png",
+      "type": "png",
+      "dimensions": [
+        1600,
+        900
+      ],
+      "mode": "RGBA",
+      "bytes": 29304,
+      "sha256": "dc35887d1c9a577dafbe5a6dab510638ca36cc92ac89b901cb4f854d6e5afb92"
+    },
+    {
+      "path": "key-visual/portrait-dark.png",
+      "type": "png",
+      "dimensions": [
+        1080,
+        1350
+      ],
+      "mode": "RGBA",
+      "bytes": 18440,
+      "sha256": "abac6c3c07e32903babf383eb0f05cbdbe2bab51384d88ea1ceb8b3e5d269351"
+    },
+    {
+      "path": "key-visual/portrait-light.png",
+      "type": "png",
+      "dimensions": [
+        1080,
+        1350
+      ],
+      "mode": "RGBA",
+      "bytes": 18199,
+      "sha256": "167860029e8d6f70fd9844c32399ce1c032a0e6175215853d9ccb11d171bccaa"
+    },
+    {
+      "path": "key-visual/square-dark.png",
+      "type": "png",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "mode": "RGBA",
+      "bytes": 16474,
+      "sha256": "9bb241d15ef69b75970444cfad5c72d2e9ff6a2ca60b33c640120e6a16687637"
+    },
+    {
+      "path": "key-visual/square-light.png",
+      "type": "png",
+      "dimensions": [
+        1080,
+        1080
+      ],
+      "mode": "RGBA",
+      "bytes": 16253,
+      "sha256": "c845d46088112abbf8dfa05c0f902214785c88d6db96eb4cd8acfa95a5f9d45f"
+    },
+    {
+      "path": "logo/brand-mark-white.png",
+      "type": "png",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "bytes": 651,
+      "sha256": "6367cc4242e9e9470f80f795d1c12185723e8c78d49540f07d799dfb1e3d4f19"
+    },
+    {
+      "path": "logo/brand-mark.png",
+      "type": "png",
+      "dimensions": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "bytes": 618,
+      "sha256": "0c5b0b4e0c0317a4fdf1f1ece6079bc6127188b6a224e6e882117b89275c0e53"
+    },
+    {
+      "path": "logo/logo-dark.png",
+      "type": "png",
+      "dimensions": [
+        480,
+        112
+      ],
+      "mode": "RGBA",
+      "bytes": 4130,
+      "sha256": "f35149e1498865922c8ac6bffdb984da794ea653fce1d3406ea3bf907efceb21"
+    },
+    {
+      "path": "logo/logo-light.png",
+      "type": "png",
+      "dimensions": [
+        480,
+        112
+      ],
+      "mode": "RGBA",
+      "bytes": 4551,
+      "sha256": "6d29e3c43c8042b5ba9724f592d3a116ea85d8c4bc08cccefc05ee9324fae0c4"
+    },
+    {
+      "path": "logo/logo-monochrome-black.png",
+      "type": "png",
+      "dimensions": [
+        480,
+        112
+      ],
+      "mode": "RGBA",
+      "bytes": 3926,
+      "sha256": "118ce58c605b3de2b39852df55dd3b74ebaaa875b9381ac06ff453070df18b0c"
+    },
+    {
+      "path": "logo/logo-monochrome-white.png",
+      "type": "png",
+      "dimensions": [
+        480,
+        112
+      ],
+      "mode": "RGBA",
+      "bytes": 4199,
+      "sha256": "af7121628d85ff14abb0247160369d6fe00937843bc32c085c7bbc29e5373952"
+    },
+    {
+      "path": "logo/logo-primary.png",
+      "type": "png",
+      "dimensions": [
+        480,
+        112
+      ],
+      "mode": "RGBA",
+      "bytes": 4585,
+      "sha256": "6139a192293b6186ed4decc51b179930ebb05d9f946bed04ca53c408fd139482"
+    },
+    {
+      "path": "logo/logo-stacked.png",
+      "type": "png",
+      "dimensions": [
+        360,
+        200
+      ],
+      "mode": "RGBA",
+      "bytes": 4294,
+      "sha256": "5e0eb0def744f3495f09e2d6aee91263bb53be767e271b23633feca7359f5cc8"
+    },
+    {
+      "path": "logo/wordmark-white.png",
+      "type": "png",
+      "dimensions": [
+        400,
+        80
+      ],
+      "mode": "RGBA",
+      "bytes": 3987,
+      "sha256": "04c17f57f6a4378823d06838f4d1852f0e6b1d130d7666e07c6860b9b4b79247"
+    },
+    {
+      "path": "logo/wordmark.png",
+      "type": "png",
+      "dimensions": [
+        400,
+        80
+      ],
+      "mode": "RGBA",
+      "bytes": 4353,
+      "sha256": "61cea1d3562212ab33a309fb2a0e5003b9bf22a68afa7503941a0f81605a6095"
+    },
+    {
+      "path": "showcase/brand-identity-board.png",
+      "type": "png",
+      "dimensions": [
+        1600,
+        2350
+      ],
+      "mode": "RGB",
+      "bytes": 213661,
+      "sha256": "54257b2bf5540615af14ba51c0958ecfa093c41bb66f92fc71b57269507e4dd9"
+    },
+    {
+      "path": "showcase/favicon-scale-review.png",
+      "type": "png",
+      "dimensions": [
+        800,
+        260
+      ],
+      "mode": "RGB",
+      "bytes": 4360,
+      "sha256": "f96942ca78cb89d1aaf08b63a54c22ea4d398b27ba2b91dc1f7526ad99deedcd"
+    },
+    {
+      "path": "showcase/guidelines-contact-sheet.png",
+      "type": "png",
+      "dimensions": [
+        1200,
+        1650
+      ],
+      "mode": "RGB",
+      "bytes": 319344,
+      "sha256": "1eff49a79e727c4da808caf0ba7f08ed239b221d1a48245b4f409265f26f79c2"
+    },
+    {
+      "path": "tokens/color-palette.png",
+      "type": "png",
+      "dimensions": [
+        1200,
+        840
+      ],
+      "mode": "RGB",
+      "bytes": 53116,
+      "sha256": "55c3ed443b42db2a7d1f00af2862257884e43c53ebd226c4d9979e968c3e06bd"
+    },
+    {
+      "path": "brand-guidelines.pdf",
+      "type": "pdf",
+      "pages": 14,
+      "bytes": 926407,
+      "sha256": "b59baed6ad18e78166574d891d8d70252b4cb1a40a9b73e9f644b7c46efb4186"
+    },
+    {
+      "path": "showcase/brand-identity-board.pdf",
+      "type": "pdf",
+      "pages": 1,
+      "bytes": 193503,
+      "sha256": "836887201179805b17680676ad7d1000815c7d79a7d5fb7a9e496c039a8fdeb6"
+    }
+  ]
+}

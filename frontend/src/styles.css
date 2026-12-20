@@ -1,9 +1,64 @@
 @import "tailwindcss";
+@import "./assets/brand/brand-tokens.css";
+
+@font-face {
+  font-family: "Inter";
+  src: url("./assets/brand/Inter-ui.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("./assets/brand/PlusJakartaSans-headings.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+/* Tailwind 4 aliases; leave all existing semantic/color utilities intact. */
+@theme inline {
+  --font-sans: var(--hh-font-body);
+  --font-hh-heading: var(--hh-font-heading);
+  --color-hh-brand: var(--hh-brand-indigo);
+  --color-hh-deep: var(--hh-brand-deepIndigo);
+  --color-hh-tint: var(--hh-brand-lightIndigo);
+  --color-hh-ink: var(--hh-text-primary);
+  --color-hh-muted: var(--hh-text-muted);
+  --color-hh-border: var(--hh-border);
+  --color-hh-canvas: var(--hh-surface-canvas);
+  --color-hh-panel: var(--hh-surface-panel);
+}
 
 @layer base {
-  body { @apply m-0 bg-slate-50 text-slate-900 antialiased; }
+  body { @apply m-0 bg-hh-canvas font-sans text-hh-ink antialiased; }
+  :where(h1, h2, h3, h4) { font-family: var(--hh-font-heading); }
+  button, input, select, textarea, table { font-family: var(--hh-font-body); }
   button:not(:disabled), a { @apply cursor-pointer; }
   :focus-visible { @apply outline-2 outline-offset-4 outline-indigo-600; }
+  :where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--hh-brand-indigo); }
+}
+
+@layer components {
+  .hh-logo { display: block; flex-shrink: 0; height: auto; object-fit: contain; }
+  .hh-logo-lockup { min-width: 160px; }
+  .hh-logo-mark { min-width: 24px; }
+  .hh-auth-shell { border-radius: var(--hh-radius-large); box-shadow: var(--hh-shadow-small); }
+  .hh-auth-brand { background: var(--hh-neutral-slate900); }
+  .hh-button { border-radius: var(--hh-component-button-radius); min-height: var(--hh-component-button-minHeight); }
+  .hh-input { border-radius: var(--hh-component-input-radius); min-height: var(--hh-component-input-minHeight); background-color: var(--hh-surface-panel); }
+  .hh-card { border-radius: var(--hh-component-card-radius); border-color: var(--hh-border); background-color: var(--hh-surface-panel); }
+  .hh-empty { padding: var(--hh-component-card-padding); }
+  .hh-empty-title { font-family: var(--hh-font-heading); }
+  .hh-motion { transition: color var(--hh-motion-fast) var(--hh-motion-easing), background-color var(--hh-motion-fast) var(--hh-motion-easing), border-color var(--hh-motion-fast) var(--hh-motion-easing); }
+  /* The full lockup is displayed only when the existing rail is expanded. */
+  .hh-rail-lockup { display: none; }
+  .group:is(:hover, :focus-within) .hh-rail-lockup { display: block; }
+  .group:is(:hover, :focus-within) .hh-rail-mark { display: none; }
+  .hh-navigation a[aria-current="page"] { box-shadow: inset 3px 0 var(--hh-brand-indigo); }
+  @media (prefers-reduced-motion: reduce) {
+    .hh-motion { transition-duration: var(--hh-motion-reduced); }
+  }
 }
 
 /* Text-entry controls use their existing border as the focus indicator.

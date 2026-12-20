@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import AccountDropdown from './AccountDropdown.jsx';
+import BrandLogo from './BrandLogo.jsx';
 
 function NavIcon({ name }) {
   const props = {
@@ -44,15 +45,15 @@ const userGroups = [
 const railItemClass = ({ isActive }) =>
   `flex h-11 items-center gap-3 overflow-hidden rounded-xl px-2.5 text-sm font-medium motion-safe:transition-colors ${
     isActive
-      ? 'bg-indigo-50 text-indigo-700 font-semibold'
-      : 'text-slate-600 hover:bg-slate-100 hover:text-indigo-700'
+      ? 'bg-hh-tint text-hh-deep font-semibold'
+      : 'text-slate-600 hover:bg-slate-100 hover:text-hh-deep'
   }`;
 
 const mobileItemClass = ({ isActive }) =>
   `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium motion-safe:transition-colors ${
     isActive
-      ? 'bg-indigo-50 text-indigo-700 font-semibold'
-      : 'text-slate-700 hover:bg-slate-100 hover:text-indigo-700'
+      ? 'bg-hh-tint text-hh-deep font-semibold'
+      : 'text-slate-700 hover:bg-slate-100 hover:text-hh-deep'
   }`;
 
 export default function Navbar() {
@@ -75,12 +76,12 @@ export default function Navbar() {
     <>
       <aside
         aria-label="Thanh điều hướng bên trái"
-        className="group fixed inset-y-0 left-0 z-40 hidden w-16 flex-col border-r border-slate-200/80 bg-white/85 opacity-85 backdrop-blur-sm motion-safe:transition-[width,opacity,background-color,box-shadow] motion-safe:duration-200 hover:w-60 hover:bg-white hover:opacity-100 hover:shadow-xl hover:shadow-slate-900/10 focus-within:w-60 focus-within:bg-white focus-within:opacity-100 focus-within:shadow-xl focus-within:shadow-slate-900/10 md:flex"
+        className="hh-navigation group fixed inset-y-0 left-0 z-40 hidden w-16 flex-col border-r border-hh-border bg-hh-panel motion-safe:transition-[width] motion-safe:duration-200 hover:w-60 focus-within:w-60 md:flex"
       >
         <div className="flex h-16 items-center border-b border-slate-200/70 px-3">
-          <NavLink to={home} aria-label="Trang chủ HackathonHub" className="flex min-w-0 items-center gap-3 overflow-hidden">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-700 text-sm font-bold tracking-tight text-white shadow-sm">HH</span>
-            <span className="whitespace-nowrap text-lg font-bold tracking-tight text-indigo-700 opacity-0 motion-safe:transition-opacity motion-safe:duration-150 group-hover:opacity-100 group-focus-within:opacity-100">HackathonHub</span>
+          <NavLink to={home} aria-label="Trang chủ HackathonHub" className="flex min-h-11 min-w-0 items-center">
+            <BrandLogo variant="mark" decorative className="hh-rail-mark w-10" />
+            <BrandLogo decorative className="hh-rail-lockup w-48" />
           </NavLink>
         </div>
 
@@ -121,7 +122,7 @@ export default function Navbar() {
         </div>
       </aside>
 
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm md:hidden">
+      <header className="sticky top-0 z-40 border-b border-hh-border bg-hh-panel md:hidden">
         <div className="flex h-14 items-center justify-between gap-3 px-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
@@ -130,7 +131,7 @@ export default function Navbar() {
               aria-expanded={mobileOpen}
               aria-controls={drawerId}
               onClick={() => setMobileOpen(open => !open)}
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100"
             >
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 {mobileOpen ? (
@@ -147,7 +148,7 @@ export default function Navbar() {
                 )}
               </svg>
             </button>
-            <NavLink to={home} className="min-w-0 truncate text-lg font-bold tracking-tight text-indigo-700">HackathonHub</NavLink>
+            <NavLink to={home} aria-label="Trang chủ HackathonHub" className="flex min-h-11 min-w-0 items-center"><BrandLogo variant="mark" decorative className="w-10 min-[400px]:hidden" /><BrandLogo decorative className="hidden w-40 min-[400px]:block" /></NavLink>
           </div>
           <div className="text-sm font-medium">
             {user ? (
@@ -169,18 +170,18 @@ export default function Navbar() {
           <nav
             id={drawerId}
             aria-label="Menu điều hướng di động"
-            className="relative flex h-full w-64 max-w-[80vw] flex-col border-r border-slate-200 bg-white shadow-xl"
+            className="hh-navigation relative flex h-full w-64 max-w-[80vw] flex-col border-r border-hh-border bg-hh-panel shadow-xl"
           >
-            <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4">
-              <NavLink to={home} onClick={() => setMobileOpen(false)} className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-700 text-xs font-bold text-white">HH</span>
-                <span className="font-bold text-indigo-700">HackathonHub</span>
+            <div className="flex h-14 items-center justify-between gap-2 border-b border-slate-200 px-4">
+              <NavLink to={home} aria-label="Trang chủ HackathonHub" onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center">
+                <BrandLogo variant="mark" decorative className="w-10 min-[400px]:hidden" />
+                <BrandLogo decorative className="hidden w-40 min-[400px]:block" />
               </NavLink>
               <button
                 type="button"
                 aria-label="Đóng menu"
                 onClick={() => setMobileOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <line x1="18" y1="6" x2="6" y2="18" />

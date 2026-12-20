@@ -6,7 +6,7 @@ import { teamsApi } from '../api/teams.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import SaveButton from '../features/registrations/SaveButton.jsx';
 import ProfileLink from '../components/ProfileLink.jsx';
-import Button from '../components/Button.jsx';
+import Button, { buttonClassName } from '../components/Button.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 
 export default function HackathonDetail() {
@@ -78,28 +78,26 @@ export default function HackathonDetail() {
   if (state.error) return <section><p role="alert">{state.error}</p><button className="my-4 underline" onClick={() => setRevision(value => value + 1)}>Thử lại</button><p><Link to={backTo}>{tasksReturn ? "Về Công việc" : "Về danh sách"}</Link></p></section>;
   const item = state.item;
   const isOpen = new Date(item.registrationDeadline) >= new Date();
-  return <article className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6">
-    <div>
-      <Link to={backTo} className="inline-flex items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-700 no-underline hover:bg-indigo-100">{tasksReturn ? '← Công việc' : '← Danh sách Hackathon'}</Link>
-      <div className="my-4 flex flex-wrap items-center gap-3">
-        <h1 className="break-words text-2xl font-bold sm:text-3xl">{item.title}</h1>
-        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${isOpen ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700'}`}>
-          {isOpen ? 'Đang mở đăng ký' : 'Đã hết hạn đăng ký'}
-        </span>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <SaveButton key={item._id} hackathonId={item._id} />
-        <a href={item.registrationUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white no-underline hover:bg-indigo-800">Trang đăng ký chính thức</a>
-        {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-400 px-4 py-2.5 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-100">Nguồn thông tin</a>}
-        <button
-          type="button"
-          aria-expanded={showPublicTeams}
-          onClick={() => setShowPublicTeams(open => !open)}
-          className="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:border-indigo-300 hover:bg-indigo-100"
-        >
-          {showPublicTeams ? 'Ẩn các đội tuyển thành viên' : 'Các đội tuyển thành viên'}
-        </button>
-      </div>
+  return <article className="rounded-2xl border border-slate-200 bg-white p-6">
+    <Link to={backTo} className="text-indigo-700 underline underline-offset-4">{tasksReturn ? "← Công việc" : "← Danh sách Hackathon"}</Link>
+    <div className="my-4 flex flex-wrap items-center gap-3">
+      <h1 className="break-words text-2xl font-bold sm:text-3xl">{item.title}</h1>
+      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${isOpen ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700'}`}>
+        {isOpen ? 'Đang mở đăng ký' : 'Đã hết hạn đăng ký'}
+      </span>
+    </div>
+    <div className="mb-6 flex flex-wrap items-center gap-3">
+      <SaveButton key={item._id} hackathonId={item._id} />
+      <a href={item.registrationUrl} target="_blank" rel="noopener noreferrer" className={buttonClassName()}>Trang đăng ký chính thức</a>
+      {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-400 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Nguồn thông tin</a>}
+      <button
+        type="button"
+        aria-expanded={showPublicTeams}
+        onClick={() => setShowPublicTeams(open => !open)}
+        className="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:border-indigo-300 hover:bg-indigo-100"
+      >
+        {showPublicTeams ? 'Ẩn các đội tuyển thành viên' : 'Các đội tuyển thành viên'}
+      </button>
     </div>
 
     {showPublicTeams && (

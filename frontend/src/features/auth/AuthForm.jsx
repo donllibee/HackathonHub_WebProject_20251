@@ -9,6 +9,8 @@ import PasswordField from './PasswordField.jsx';
 import PasswordStrength from './PasswordStrength.jsx';
 import PasswordRequirements from './PasswordRequirements.jsx';
 import { validateAuth, safeAuthTarget } from './authValidation.js';
+import BrandLogo from '../../components/BrandLogo.jsx';
+import AuthBrandPanel from './AuthBrandPanel.jsx';
 export default function AuthForm({ register = false }) {
   const { authenticate, error: sessionError } = useAuth();
   const [values, setValues] = useState({ name: '', email: '', password: '', confirmPassword: '' });
@@ -57,13 +59,9 @@ export default function AuthForm({ register = false }) {
   function field(name, label, props) {
     return <div><label htmlFor={`auth-${name}`} className="text-sm font-semibold text-slate-800">{label}</label><Input {...props} id={`auth-${name}`} name={name} value={values[name]} onChange={change} onBlur={blur} required aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? `auth-${name}-error` : undefined} className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" />{errors[name] && <p id={`auth-${name}-error`} className="mt-1 text-sm text-red-700">{errors[name]}</p>}</div>;
   }
-  return <section className="grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-indigo-100/40 lg:grid-cols-2" aria-labelledby="auth-title">
-    <aside className="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-700 p-6 text-white sm:p-10 lg:flex lg:flex-col lg:justify-between">
-      <div><p className="text-sm font-bold tracking-widest text-indigo-200">HACKATHONHUB / CÙNG NHAU KIẾN TẠO</p><h2 className="mt-5 text-3xl font-bold leading-tight sm:text-4xl">Ý tưởng lớn.<br />Khởi đầu cùng nhau.</h2><p className="mt-4 max-w-sm text-indigo-100">Khám phá cuộc thi, tìm đồng đội và biến những ý tưởng táo bạo thành sản phẩm.</p></div>
-      <div aria-hidden="true" className="my-10 hidden rounded-2xl border border-white/20 bg-white/10 p-6 lg:block"><div className="flex gap-2"><span className="h-2 w-2 rounded-full bg-indigo-200"/><span className="h-2 w-2 rounded-full bg-indigo-300"/><span className="h-2 w-2 rounded-full bg-white"/></div><p className="mt-6 font-mono text-sm text-indigo-200">&lt;ý_tưởng&gt;</p><p className="my-3 text-2xl font-semibold">Bạn + Đồng đội<br /><span className="text-indigo-200">= Điều khác biệt</span></p><p className="font-mono text-sm text-indigo-200">&lt;/sản_phẩm&gt;</p><div className="mt-6 h-1.5 rounded bg-white/20"><div className="h-full w-2/3 rounded bg-indigo-200"/></div></div>
-      <ul className="mt-6 hidden space-y-3 text-sm text-indigo-100 lg:block"><li>01 · Khám phá Hackathon phù hợp</li><li>02 · Kết nối và xây dựng đội thi</li><li>03 · Theo dõi công việc và tiến độ</li></ul>
-    </aside>
-    <div className="min-w-0 p-6 sm:p-10"><div className="mx-auto max-w-md"><p className="text-sm font-semibold text-indigo-700">BẮT ĐẦU HÀNH TRÌNH CỦA BẠN</p><h1 id="auth-title" className="mt-3 text-3xl font-bold tracking-tight text-slate-900">{register ? 'Tạo tài khoản' : 'Chào mừng trở lại'}</h1><p className="mt-3 text-sm text-slate-600">{register ? 'Một tài khoản. Thêm nhiều cơ hội cùng đội thi.' : 'Đăng nhập để tiếp tục hành trình Hackathon.'}</p>
+  return <section className="grid overflow-hidden hh-auth-shell border border-hh-border bg-hh-panel lg:grid-cols-2" aria-labelledby="auth-title">
+    <AuthBrandPanel />
+    <div className="min-w-0 p-6 sm:p-10"><div className="mx-auto max-w-md"><BrandLogo className="mb-6 w-48 lg:hidden" /><p className="text-sm font-semibold text-indigo-700">BẮT ĐẦU HÀNH TRÌNH CỦA BẠN</p><h1 id="auth-title" className="mt-3 text-3xl font-bold tracking-tight text-slate-900">{register ? 'Tạo tài khoản' : 'Chào mừng trở lại'}</h1><p className="mt-3 text-sm text-slate-600">{register ? 'Một tài khoản. Thêm nhiều cơ hội cùng đội thi.' : 'Đăng nhập để tiếp tục hành trình Hackathon.'}</p>
       <div className="mt-5"><ErrorMessage message={error || sessionError} /></div>
       <form noValidate onSubmit={submit} aria-busy={busy} className="mt-6 space-y-4">
         {register && field('name', 'Họ tên', { autoComplete: 'name', maxLength: 100 })}

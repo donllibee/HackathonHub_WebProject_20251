@@ -6,6 +6,7 @@ import { teamsApi } from '../api/teams.js';
 import { listHackathons } from '../api/hackathons.js';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import Loading from '../components/Loading.jsx';
+import EmptyState from '../components/EmptyState.jsx';
 
 const navButtonClass = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 no-underline motion-safe:transition-colors hover:border-indigo-300 hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
 
@@ -108,7 +109,7 @@ export default function Teams() {
             <span>Trang {page}/{Math.max(1, Math.ceil(total / 50))} cuộc thi</span>
             <Button variant="secondary" disabled={optionsBusy || page * 50 >= total} onClick={() => setPage(p => p + 1)} className="min-h-8 rounded-lg border border-slate-300 px-2.5 py-1 disabled:opacity-40">Tiếp</Button>
           </div>
-          <Button type="submit" disabled={busy || optionsBusy || !options.length} className="rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-60">{busy ? 'Đang tạo…' : '+ Tạo đội'}</Button>
+          <Button type="submit" disabled={busy || optionsBusy || !options.length} className="px-5">{busy ? 'Đang tạo…' : '+ Tạo đội'}</Button>
         </div>
         {formError && <ErrorMessage message={formError} />}
         {optionsError && <ErrorMessage message={optionsError} onRetry={() => setRevision(v => v + 1)} />}
@@ -148,7 +149,7 @@ export default function Teams() {
       </form>
     </div>
 
-    {data ? (!data.length ? <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">Bạn chưa có đội thi.</p> : <div className="grid gap-4 md:grid-cols-2">{data.map(team => {
+    {data ? (!data.length ? <EmptyState artwork title="Bạn chưa có đội thi." hint="Tạo đội mới hoặc nhập mã mời từ trưởng nhóm ở phía trên." /> : <div className="grid gap-4 md:grid-cols-2">{data.map(team => {
       const isPublic = team.visibility === 'public';
       return <article className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm motion-safe:transition-shadow hover:shadow-md" key={team._id}>
         <div className="min-w-0">
