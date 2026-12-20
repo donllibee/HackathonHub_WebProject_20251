@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { getHackathon } from '../api/hackathons.js';
+import { myTasksReturn } from '../features/tasks/myTasksNavigation.js';
 import SaveButton from '../features/registrations/SaveButton.jsx';
 export default function HackathonDetail() {
   const { id } = useParams();
@@ -8,7 +9,8 @@ export default function HackathonDetail() {
   const [state, setState] = useState({ loading: true });
   const [revision, setRevision] = useState(0);
   const fromSearch = location.state?.fromSearch;
-  const backTo = typeof fromSearch === 'string' && fromSearch.startsWith('?') ? `/${fromSearch}` : '/';
+  const tasksReturn = myTasksReturn(location.state?.fromMyTasks);
+  const backTo = tasksReturn || (typeof fromSearch === 'string' && fromSearch.startsWith('?') ? `/${fromSearch}` : '/');
   useEffect(() => {
     const controller = new AbortController(); setState({ loading: true });
     getHackathon(id, controller.signal).then(item => { if (!controller.signal.aborted) setState({ item }); }).catch(error => {
@@ -17,11 +19,11 @@ export default function HackathonDetail() {
     return () => controller.abort();
   }, [id, revision]);
   if (state.loading) return <p role="status">Đang tải chi tiết…</p>;
-  if (state.error) return <section><p role="alert">{state.error}</p><button className="my-4 underline" onClick={() => setRevision(value => value + 1)}>Thử lại</button><p><Link to={backTo}>Về danh sách</Link></p></section>;
+  if (state.error) return <section><p role="alert">{state.error}</p><button className="my-4 underline" onClick={() => setRevision(value => value + 1)}>Thử lại</button><p><Link to={backTo}>{tasksReturn ? "Về Công việc" : "Về danh sách"}</Link></p></section>;
   const item = state.item;
   const isOpen = new Date(item.registrationDeadline) >= new Date();
   return <article className="rounded-2xl border border-slate-200 bg-white p-6">
-    <Link to={backTo} className="text-indigo-700 underline underline-offset-4">← Danh sách Hackathon</Link>
+    <Link to={backTo} className="text-indigo-700 underline underline-offset-4">{tasksReturn ? "← Công việc" : "← Danh sách Hackathon"}</Link>
     <div className="my-4 flex flex-wrap items-center gap-3">
       <h1 className="break-words text-2xl font-bold sm:text-3xl">{item.title}</h1>
       <span className={`rounded-full px-3 py-1 text-xs font-semibold ${isOpen ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700'}`}>

@@ -69,9 +69,17 @@ Chốt Phase 4: title trim 1–200; description mặc định rỗng/tối đa 1
 | title, description | String; title cần validate; required/độ dài chờ chốt |
 | assigneeId | ObjectId → users, bắt buộc là thành viên đội |
 | dueDate | Date hợp lệ; chưa quy định phải thuộc lịch cuộc thi hoặc được ở quá khứ không |
-| status | String enum todo/in_progress/done; PDF chưa chốt default khi thiếu |
+| status | String enum todo/in_progress/in_review/done, mặc định todo theo source hiện tại |
 
-Mọi truy vấn taskId phải đồng thời lọc teamId. Quyền CRUD Leader; status Leader hoặc người được giao. Tiến độ 0% nếu rỗng, còn lại done/tổng × 100%; overdue khi dueDate < now và chưa done. Làm tròn hiển thị chưa chốt.
+Mọi truy vấn taskId đồng thời lọc teamId. MT1 giữ schema/index hiện hữu. Metadata đã có trong Task model là submittedAt Date|null, reviewedAt Date|null, lastReviewDecision approved/rejected/null và reviewComment string mặc định rỗng/tối đa2000. Bốn nhãn là Cần làm, Đang thực hiện, Chờ duyệt, Hoàn thành.
+
+Create chỉ todo. Assignee nhận việc/gửi duyệt, Leader review với comment bắt buộc, reject về in_progress. Submit ghi submittedAt mới, giữ review result gần nhất được UI ghi rõ là lần trước. Approve/reject ghi reviewedAt/decision/comment, reject xóa submittedAt. Reassign khác người reset status todo và cả bốn metadata fields, chỉ khi task chưa done. Cùng assignee hoặc edit title/description/deadline giữ workflow. Reopen explicit đã duyệt trong MT1, chỉ Leader, done→in_progress với assignee còn thuộc đội và reset cả bốn review metadata. General edit/status không thay thế được. Chi tiết quyền/lỗi tại [API_SPEC](API_SPEC.md#mt1-task-workflow-2026-12-20).
+
+Không migration/backfill/đổi legacy done. Rejected todo legacy còn đọc được và nhận việc lại. Current member bắt buộc cho active assignee, mutation dùng Team transaction để serialize/recheck membership. Giữ membership removal policy hiện có. Tiến độ done/tổng, 0% khi rỗng, overdue khi dueDate<now và chưa done. Kiểm chứng DB/runtime pending MT Final.
+
+### MT2 personal read query
+
+GET /api/my-tasks đọc Team.memberIds hiện tại với projection _id/name/hackathonId, batch Hackathon _id/title/archived và Task aggregate assigneeId+teamId $in, facet summary/filtered total/items. Task chỉ declared teamId index, Team unique (hackathonId,memberIds) không phải memberIds-leading. Candidates để đánh giá ở MT Final gồm Team(memberIds) và Task(assigneeId,teamId,dueDate,_id), cân nhắc updatedAt sort theo query plans thực tế. Chưa tạo index/migration/schema changes, chưa chạy explain hoặc đo hiệu năng. Facet filter/sort và large membership option set cần kiểm với representative dataset, không tuyên bố index mới là bắt buộc. Calendar dùng lại Task.dueDate với range+paging, không collection mới.
 
 ## Quan hệ và index
 

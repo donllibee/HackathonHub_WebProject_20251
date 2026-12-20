@@ -7,7 +7,10 @@ function body(value, allowed, required = []) {
 }
 function text(value, max, empty = false) { if (typeof value !== 'string' || (!empty && !value.trim()) || value.trim().length > max) fail(400, 'Chuỗi không hợp lệ.'); return value.trim(); }
 function taskInput(value, patch = false, statusOnly = false) {
-  body(value, statusOnly ? ['status'] : ['title', 'description', 'assigneeId', 'dueDate', 'status'], statusOnly ? ['status'] : patch ? [] : ['title', 'assigneeId', 'dueDate']);
+  const allowed = ['title', 'description', 'assigneeId', 'dueDate'];
+  if (!patch) allowed.push('status');
+  const required = patch ? [] : ['title', 'assigneeId', 'dueDate'];
+  body(value, statusOnly ? ['status'] : allowed, statusOnly ? ['status'] : required);
   if (!Object.keys(value).length) fail(400, 'Không có trường cập nhật.');
   const result = { ...value };
   if ('title' in result) result.title = text(result.title, 200);

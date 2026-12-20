@@ -26,6 +26,7 @@ function createApp({ clientOrigin, authSecurityConfig = require('./config/authSe
   app.use('/api/profile', require('./routes/profile.routes'));
   app.use('/api/auth', require('./routes/auth.routes'));
   app.use('/api', require('./routes/hackathon.routes'));
+  app.use('/api/my-tasks', require('./routes/personalTasks.routes'));
   app.use('/api/teams', require('./routes/team.routes'));
   app.use('/api/registrations', require('./routes/registration.routes'));
   app.use('/api/schedule', require('./routes/schedule.routes'));
