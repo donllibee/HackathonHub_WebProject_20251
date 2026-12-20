@@ -64,7 +64,7 @@ class Runner {
   dispose() { for (const slot of this.slots) slot?.cleanup?.(); }
 }
 before(async () => {
-  const names = ['TeamDetail', 'MyHackathons', 'Teams', 'HackathonDetail', 'Dashboard', 'HackathonCard', 'HackathonForm', 'Filters'];
+  const names = ['TeamDetail', 'MyHackathons', 'Teams', 'HackathonDetail', 'HackathonCard', 'HackathonForm', 'Filters'];
   server = await createServer({
     root: fileURLToPath(new URL('../../../', import.meta.url)), appType: 'custom',
     server: { middlewareMode: true, hmr: false },
@@ -199,17 +199,6 @@ test('MB-T01 Filters submit trims values/resets page and summary; reset clears q
   reset(); const r = new Runner(modules.Filters); r.render(); assert.match(text(r.tree), /Đang lọc: Tên: “AI”/);
   find(r.tree, n => n.type === 'form').props.onSubmit(event({ q: ' Web ', topic: ' AI ', format: '', openOnly: 'true' })); r.render(); assert.equal(fixture.query.toString(), 'q=Web&topic=AI&openOnly=true');
   click(button(r.tree, 'Đặt lại')); r.render(); assert.equal(fixture.query.toString(), ''); r.dispose();
-});
-test('MB-T07 Dashboard counts and routes, empty/loading/error', () => {
-  reset(); const stats = { savedCount: 0, registeredCount: 0, assignedCount: 0, doneCount: 0, upcomingDeadlines: [], recentTasks: [] };
-  fixture.personal = [{ data: stats }, () => {}]; const r = new Runner(modules.Dashboard); r.render();
-  assert.deepEqual(nodes(r.tree).filter(n => n.type === 'dd').map(text), ['0', '0', '0', '0']);
-  assert.ok(nodes(r.tree).filter(n => n.props?.to).every(n => ['/', '/teams', '/my-hackathons?status=saved', '/my-hackathons?status=registered', '/my-tasks', '/my-tasks?status=done', '/schedule'].includes(n.props.to)));
-  for (const to of ['/schedule', '/my-hackathons?status=saved', '/my-hackathons?status=registered', '/my-tasks', '/my-tasks?status=done']) {
-    assert.ok(nodes(r.tree).some(n => n.props?.to === to), `Dashboard preserves ${to}`);
-  }
-  fixture.personal = [{ loading: true }, () => {}]; r.render(); assert.match(text(r.tree), /Đang tải/);
-  fixture.personal = [{ error: 'offline' }, () => {}]; r.render(); assert.ok(find(r.tree, n => n.props?.message === 'offline')); r.dispose();
 });
 test('MB-T02 Admin form reduced motion/focus, validation, failure, edit save and cancel', async () => {
   reset(); let saved = 0, cancelled = 0, calls = [];

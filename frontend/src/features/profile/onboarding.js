@@ -11,5 +11,5 @@ export function stepErrors(draft, step) {
 export function resumeStep(saved) { return Object.keys(stepErrors(saved, 1)).length ? 1 : Object.keys(stepErrors(saved, 2)).length ? 2 : 3; }
 export function onboardingDestination(value) {
   const target = safeAuthTarget(value);
-  return /^\/(onboarding|login|register|forgot-password|reset-password|verify-email-change)(\/|[?#]|$)/.test(target) || target === '/profile' ? '/dashboard' : target;
+  return /^\/(onboarding|login|register|forgot-password|reset-password|verify-email-change)(\/|[?#]|$)/.test(target) || target === '/profile' ? '/' : target;
 }
