@@ -13,10 +13,14 @@ export function ManagementIcon({ name }) {
   return <svg aria-hidden="true" className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
 }
 
-export function ManagementPagination({ page, limit, total, onChange, label }) {
-  const pages = Math.max(1, Math.ceil(total / limit));
-  return <nav aria-label={label} className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-5">
-    <p className="text-sm text-slate-500">Trang <span className="font-medium text-slate-800">{page}</span> / {pages}</p>
-    <div className="flex flex-wrap gap-2"><Button variant="secondary" disabled={page <= 1} onClick={() => onChange(page - 1)}>Trang trước</Button><Button variant="secondary" disabled={page >= pages} onClick={() => onChange(page + 1)}>Trang sau</Button>{page > pages && <Button variant="text" onClick={() => onChange(1)}>Về trang đầu</Button>}</div>
+// Presentation only: callers own totals, page correction and data fetching.
+export function ManagementPagination({ page, totalPages, onPrevious, onNext, loading = false, disabled = false, label = 'Phân trang' }) {
+  if (!Number.isInteger(page) || page < 1 || !Number.isInteger(totalPages) || totalPages < 1) return null;
+  return <nav aria-label={label} aria-busy={loading} className="flex w-full min-w-0 flex-wrap items-center justify-between gap-4 border-t border-[#E2E8F0] pt-5">
+    <p className="text-sm text-slate-500">Trang <span className="font-medium text-slate-800">{page}</span> / {totalPages}</p>
+    <div className="flex flex-wrap gap-2">
+      <Button variant="secondary" className="min-h-11 bg-white" disabled={disabled || loading || page <= 1} onClick={onPrevious}>Trang trước</Button>
+      <Button variant="secondary" className="min-h-11 bg-white" disabled={disabled || loading || page >= totalPages} onClick={onNext}>Trang sau</Button>
+    </div>
   </nav>;
 }

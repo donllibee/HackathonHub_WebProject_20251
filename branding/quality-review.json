@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-20",
+  "status": "Automated integrity checks passed; visual review recorded in README.md",
+  "counts": {
+    "svg": 74,
+    "png": 57,
+    "pdf": 2
+  },
+  "checks": {
+    "validSvgViewBox": true,
+    "noEmbeddedRasterOrScript": true,
+    "allSvgRendered": true,
+    "pngDecode": true,
+    "transparentLogoPng": true,
+    "fontVietnameseGlyphCoverage": true,
+    "jsonParse": true,
+    "noByteIdenticalAssets": true
+  },
+  "contrast": [
+    {
+      "role": "Primary action",
+      "foreground": "#FFFFFF",
+      "background": "#4F46E5",
+      "ratio": 6.288,
+      "normalTextAA": true
+    },
+    {
+      "role": "Hover action",
+      "foreground": "#FFFFFF",
+      "background": "#3730A3",
+      "ratio": 9.933,
+      "normalTextAA": true
+    },
+    {
+      "role": "Body",
+      "foreground": "#0F172A",
+      "background": "#FFFFFF",
+      "ratio": 17.853,
+      "normalTextAA": true
+    },
+    {
+      "role": "Secondary",
+      "foreground": "#334155",
+      "background": "#FFFFFF",
+      "ratio": 10.355,
+      "normalTextAA": true
+    },
+    {
+      "role": "Muted",
+      "foreground": "#64748B",
+      "background": "#FFFFFF",
+      "ratio": 4.759,
+      "normalTextAA": true
+    },
+    {
+      "role": "Active nav",
+      "foreground": "#3730A3",
+      "background": "#EEF2FF",
+      "ratio": 8.883,
+      "normalTextAA": true
+    },
+    {
+      "role": "Success",
+      "foreground": "#047857",
+      "background": "#D1FAE5",
+      "ratio": 4.835,
+      "normalTextAA": true
+    },
+    {
+      "role": "Warning",
+      "foreground": "#92400E",
+      "background": "#FEF3C7",
+      "ratio": 6.367,
+      "normalTextAA": true
+    },
+    {
+      "role": "Error",
+      "foreground": "#B91C1C",
+      "background": "#FEE2E2",
+      "ratio": 5.296,
+      "normalTextAA": true
+    },
+    {
+      "role": "Info",
+      "foreground": "#1D4ED8",
+      "background": "#DBEAFE",
+      "ratio": 5.493,
+      "normalTextAA": true
+    },
+    {
+      "role": "Dark body",
+      "foreground": "#CBD5E1",
+      "background": "#0F172A",
+      "ratio": 12.024,
+      "normalTextAA": true
+    },
+    {
+      "role": "Focus ring",
+      "foreground": "#3730A3",
+      "background": "#FFFFFF",
+      "ratio": 9.933,
+      "normalTextAA": true
+    },
+    {
+      "role": "Input focus border",
+      "foreground": "#3730A3",
+      "background": "#F8FAFC",
+      "ratio": 9.494,
+      "normalTextAA": true
+    }
+  ],
+  "limits": [
+    "No production integration or frontend runtime testing",
+    "RGB screen assets; no CMYK or printer proof",
+    "Outlined SVG/PDF text; accessible text edition is brand-guidelines.md",
+    "Glyph coverage checks do not replace every browser/font shaping scenario",
+    "Original geometry created for this project; no trademark clearance performed"
+  ]
+}

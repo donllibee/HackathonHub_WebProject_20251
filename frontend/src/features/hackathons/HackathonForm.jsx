@@ -42,6 +42,6 @@ export default function HackathonForm({ item, onSaved, onCancel, modal = false, 
       <label className="sm:col-span-2">Mô tả<Input as="textarea" name="description" required maxLength={10000} rows={5} defaultValue={item?.description || ''} className="mt-1 w-full rounded border p-2" /></label>
     </fieldset>
     {error && <p role="alert" className="text-red-700">{error}</p>}
-    <div className={modal ? "sticky -bottom-5 z-10 -mx-5 flex flex-wrap justify-end gap-3 border-t border-slate-200 bg-white px-5 py-4 sm:-bottom-6 sm:-mx-6 sm:px-6" : "flex gap-4"}><Button type="submit" disabled={busy} className="rounded bg-indigo-700 px-4 py-2 text-white disabled:opacity-50">{busy ? 'Đang lưu…' : 'Lưu Hackathon'}</Button><Button variant="secondary" disabled={busy} onClick={onCancel}>Hủy</Button></div>
+    <div className={modal ? "sticky -bottom-5 z-10 -mx-5 flex flex-wrap justify-end gap-3 border-t border-slate-200 bg-white px-5 py-4 sm:-bottom-6 sm:-mx-6 sm:px-6" : "flex gap-4"}><Button type="submit" disabled={busy} className="disabled:opacity-50">{busy ? 'Đang lưu…' : 'Lưu Hackathon'}</Button><Button variant="secondary" disabled={busy} onClick={onCancel}>Hủy</Button></div>
   </form>;
 }

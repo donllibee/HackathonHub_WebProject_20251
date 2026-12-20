@@ -252,7 +252,7 @@ function PersonalTaskWorkspace() {
       </p>
 
       {totalAssigned === 0 ? (
-        <EmptyState title="Bạn chưa có công việc nào được giao." hint="Khi trưởng nhóm giao việc, công việc sẽ xuất hiện tại đây." to="/teams" cta="Xem đội thi của bạn" />
+        <EmptyState artwork title="Bạn chưa có công việc nào được giao." hint="Khi trưởng nhóm giao việc, công việc sẽ xuất hiện tại đây." to="/teams" cta="Xem đội thi của bạn" />
       ) : !tasks.length ? (
         <div className="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
           <p className="font-semibold">{hasFilter ? 'Không có công việc nào khớp bộ lọc.' : 'Chưa có công việc trên trang này.'}</p>
@@ -263,7 +263,7 @@ function PersonalTaskWorkspace() {
           {tasks.map(task => <PersonalTaskItem key={task._id} task={task} asOf={data.asOf} busyId={busyId} disabled={loading || stale} onStatus={updateStatus} onDetails={setDetailId} />)}
         </div>
       )}
-      <ManagementPagination page={data.page} limit={data.limit} total={data.total} onChange={setPage} label="Phân trang công việc cá nhân" />
+      {data.total > 0 && <ManagementPagination page={data.page} totalPages={Math.max(1, Math.ceil(data.total / data.limit))} onPrevious={() => setPage(data.page > Math.max(1, Math.ceil(data.total / data.limit)) ? 1 : data.page - 1)} onNext={() => setPage(data.page + 1)} loading={loading} disabled={stale} label="Phân trang công việc cá nhân" />}
       </div>
     </>}
     {detailTask && <PersonalTaskDetail task={detailTask} asOf={data.asOf} onClose={() => setDetailId(null)} fallbackFocus={detailFallback} />}

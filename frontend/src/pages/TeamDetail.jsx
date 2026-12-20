@@ -233,7 +233,7 @@ export default function TeamDetail({ board = false }) {
               <p className="text-xs text-slate-600">Đội đang có một mã mời còn hiệu lực. Vì lý do bảo mật, mã cũ không hiển thị lại sau khi tải lại trang — bấm “Tạo mã mới” nếu bạn cần cấp mã mới.</p>
             )}
             <div className="flex flex-wrap gap-2">
-              <Button busy={inviteBusy} onClick={generateInvite} className="bg-indigo-700 px-4 py-2 text-sm text-white hover:bg-indigo-800">
+              <Button busy={inviteBusy} onClick={generateInvite} className="px-4 py-2 text-sm">
                 {inviteActive ? 'Tạo mã mới' : 'Tạo mã mời'}
               </Button>
               {inviteActive && (

@@ -1,0 +1,37 @@
+{
+  "brand": {
+    "indigo": "#4F46E5",
+    "deepIndigo": "#3730A3",
+    "lightIndigo": "#EEF2FF",
+    "violet": "#7C3AED",
+    "cyan": "#06B6D4"
+  },
+  "neutral": {
+    "slate950": "#020617",
+    "slate900": "#0F172A",
+    "slate700": "#334155",
+    "slate500": "#64748B",
+    "slate200": "#E2E8F0",
+    "slate100": "#F1F5F9",
+    "slate50": "#F8FAFC",
+    "white": "#FFFFFF"
+  },
+  "semantic": {
+    "success": {
+      "foreground": "#047857",
+      "background": "#D1FAE5"
+    },
+    "warning": {
+      "foreground": "#92400E",
+      "background": "#FEF3C7"
+    },
+    "error": {
+      "foreground": "#B91C1C",
+      "background": "#FEE2E2"
+    },
+    "information": {
+      "foreground": "#1D4ED8",
+      "background": "#DBEAFE"
+    }
+  }
+}

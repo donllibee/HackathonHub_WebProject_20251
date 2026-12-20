@@ -10,6 +10,7 @@ import Button from '../components/Button.jsx';
 import Loading from '../components/Loading.jsx';
 
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import EmptyState from '../components/EmptyState.jsx';
 
 const weekdays = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
 const badgeStyles = {
@@ -42,7 +43,7 @@ function EventChip({ event }) {
   return event.href ? <Link to={event.href} className={className} aria-label={label} title={label}>{content}</Link> : <div className={className} aria-label={label} title={label}>{content}</div>;
 }
 function Agenda({ events, hasEvents }) {
-  if (!events.length) return <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-600">{hasEvents ? 'Không có sự kiện phù hợp bộ lọc.' : 'Không có sự kiện trong ngày này.'}</p>;
+  if (!events.length) return <EmptyState artwork title={hasEvents ? 'Không có sự kiện phù hợp bộ lọc.' : 'Không có sự kiện trong ngày này.'} className="border-dashed" />;
   return <ol className="divide-y divide-slate-100 bg-white">
     {events.map(event => <li key={event.key} className="grid min-h-[64px] grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 py-3 text-sm sm:grid-cols-[4rem_minmax(0,1fr)_minmax(0,auto)]">
       <time dateTime={event.date.toISOString()} className="font-medium tabular-nums text-slate-600">{formatTime(event.date)}</time>

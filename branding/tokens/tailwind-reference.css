@@ -1,0 +1,10 @@
+/* Tailwind 4 opt-in example. Import brand-tokens.css and apply .hh-brand
+   to a preview container before using these utilities. No existing colors overridden. */
+@theme inline {
+  --color-hh-brand: var(--hh-brand-indigo);
+  --color-hh-brand-deep: var(--hh-brand-deepIndigo);
+  --color-hh-brand-tint: var(--hh-brand-lightIndigo);
+  --font-hh-heading: var(--hh-font-heading);
+  --font-hh-body: var(--hh-font-body);
+  --radius-hh-card: var(--hh-component-card-radius);
+}

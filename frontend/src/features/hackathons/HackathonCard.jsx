@@ -7,9 +7,9 @@ export default function HackathonCard({ item }) {
   const detailState = location.search ? { fromSearch: location.search } : undefined;
 
   return (
-    <article className="flex min-w-0 flex-col gap-3 break-words rounded-xl border border-slate-200 bg-white p-5">
+    <article className="hh-card flex min-w-0 flex-col gap-3 break-words rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium text-indigo-700">{item.topic} · {item.format}</p>
+        <p className="text-sm font-medium text-hh-deep">{item.topic} · {item.format}</p>
         <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${isOpen ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700'}`}>
           {isOpen ? 'Đang mở đăng ký' : 'Đã hết hạn đăng ký'}
         </span>
@@ -23,7 +23,7 @@ export default function HackathonCard({ item }) {
         <p className="text-slate-600">Bắt đầu: {new Date(item.startDate).toLocaleString('vi-VN')}</p>
       </div>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-        <Link className="text-sm font-medium text-indigo-700 underline underline-offset-4" to={`/hackathons/${item._id}`} state={detailState}>Xem chi tiết</Link>
+        <Link className="text-sm font-medium text-hh-deep underline underline-offset-4" to={`/hackathons/${item._id}`} state={detailState}>Xem chi tiết</Link>
         <SaveButton hackathonId={item._id} />
       </div>
     </article>
