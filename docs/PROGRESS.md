@@ -1,5 +1,53 @@
 # Tiến độ dự án
 
+
+## Checkpoint — Global Pagination Standardization (2026-12-20)
+
+**GLOBAL PAGINATION STANDARDIZATION — COMPLETED — FINAL VERIFICATION PENDING.**
+
+- Chuẩn hóa ManagementPagination trong components/AdminManagementUI.jsx: chỉ nhận page/totalPages/onPrevious/onNext/loading/disabled/label để render; full-width flex wrap/justify-between, border #E2E8F0/pt20px, Trang X / Y bên trái, shared outline Button44px/gap8px bên phải. Không fetching/filter/sort riêng, không controls thừa, không thêm CSS/dependency.
+- Đồng bộ đủ5 luồng existing: Discovery và Admin Hackathons qua features/hackathons/ListResults.jsx; Saved qua pages/MyHackathons.jsx; MyTasks.jsx; AdminUsers.jsx. Xóa pagination markup riêng của public Discovery, page metadata trùng và nút Về trang đầu; trường hợp query vượt trang vẫn có đường phục hồi về1 qua Trang trước, không tự request thêm. Không tìm thấy paginated UI khác qua source search; Calendar “+N sự kiện” không là pagination nên giữ nguyên.
+- Parent tính pages từ dataset/response cũ; total0 ẩn navigation, total>0 chỉ1 trang hiện1/1 và disable cả hai ở trang1 (supersede quy tắc Saved ẩn single-page trước đó). Chưa có metadata hợp lệ thì component không render. Giữ page sizes/client-vs-server/search/filter/sort/counts/API/auth/session/URL handlers và correction MyTasks/Saved; loading/stale guard truyền cho controls từ state hiện có. Không sửa card/layout ngoài pagination.
+- Chỉ sửa5 source files kể trên và checkpoint; giữ local changes cũ trên feature/saved-hackathons-enhancement. Static consumer/import/contract/empty/loading/boundary review và git diff --check hoàn thành. Không tests/build/browser/Database, không xác nhận visual/runtime PASS. Cần kiểm Final:0/1/nhiều trang, query vượt trang/recovery, mutation correction, loading/error, mobile/keyboard, Network không duplicate và mọi gate cũ. Không commit/push/merge/deploy.
+
+
+## Checkpoint — Saved Hackathons: bỏ disclaimer, grid 4 cột (2026-12-20)
+
+- MyHackathons.jsx bỏ hoàn toàn disclaimer, không thay thông báo khác; giữ status/actions/link chính thức và 12 mục/trang. savedHackathons.css bỏ selector không dùng, padding/card gap/grid gap16px; giữ palette/design, grid stretch cùng hàng, flex column/footer margin-top:auto và wrap title/badges/actions.
+- Container queries theo vùng nội dung thực tế: 1 cột <560px, 2 từ560px, 3 từ820px, 4 từ1080px. MainLayout hiện max-w-6xl/padding40px → content tối đa khoảng1112px, nên breakpoint4 cột khả dụng; container đo vùng còn lại sau layout/sidebar, không dựa viewport. Không sửa layout chung hoặc giới hạn chiều rộng riêng cho grid.
+- Chỉ sửa hai file frontend trên và checkpoint, giữ mọi local changes. Static review + git diff --check hoàn thành; không tests/build/browser/Database, chưa xác nhận visual/runtime. Các ngưỡng/grid/disclaimer cũ trong plan được supersede bởi yêu cầu này; mọi gate SH Final và gate cũ giữ nguyên. Không commit/push/merge/deploy.
+
+
+## Checkpoint — Saved Hackathons Pagination Refinement (2026-12-20)
+
+**SH PAGINATION REFINEMENT — COMPLETED — FINAL VERIFICATION PENDING.**
+
+- Branch `feature/saved-hackathons-enhancement`, giữ local changes. MyHackathons.jsx tái sử dụng ManagementPagination của MyTasks/Admin Discovery: client-side 12 mục/trang, mặc định1, range sau filter, navigation dưới grid, ẩn khi <=1 trang, disabled ở hai đầu. Không đổi card/CSS/context/API/DB.
+- Dataset → status/search/deadline → sort → slice → render; metrics/tab counts toàn dataset. Local page state theo existing local search/filter/sort, giữ status query hiện có; đổi filter về1 ngay trước slicing. Mutation giữ trang hợp lệ hoặc clamp trang gần nhất và lưu clamp; chuyển trang không HTTP.
+- Chỉ sửa MyHackathons.jsx và hai tài liệu trong lượt này. Static review pipeline/page-state/loading/error/mutation/shared-component và git diff --check hoàn thành; không tests/build/browser/DB theo yêu cầu. Runtime/mobile/keyboard/Network còn pending; checklist tại [SAVED_HACKATHONS_ENHANCEMENT_PLAN](SAVED_HACKATHONS_ENHANCEMENT_PLAN.md).
+- Không blocker source được phát hiện; giữ mọi gate/giới hạn cũ, dừng trước SH Final. Không commit/push/merge/deploy.
+
+
+## Checkpoint — Saved Hackathons UI Refinement (2026-12-20)
+
+**SH UI REFINEMENT — COMPLETED — FINAL VERIFICATION PENDING.**
+
+- Tạo đúng branch `feature/saved-hackathons-enhancement` từ branch cũ có hậu tố m, giữ toàn bộ local changes. Chỉ sửa MyHackathons.jsx, thêm savedHackathons.css và cập nhật plan/checkpoint trong lượt này; không sửa logic/context/API/DB hoặc module khác.
+- Metrics nền trắng/icon màu, segmented status control, toolbar gọn/search icon, event card header + bookmark bỏ lưu có confirm, deadline block theo status/overdue và local DD/MM/YYYY · HH:mm, footer phân cấp actions. Ghi chú đăng ký một lần; feedback nhỏ ngoài document flow, có nút đóng, success tự ẩn3500ms. Reuse shared controls/SVG; không có Toast infrastructure nên không tạo global system.
+- Grid theo available content width: 1/2/3 cột tại <720/720/1120px; wrap title/badges/actions, focus và disabled giữ nguyên. Chi tiết/file list/checklist tại [SAVED_HACKATHONS_ENHANCEMENT_PLAN](SAVED_HACKATHONS_ENHANCEMENT_PLAN.md).
+- Static review handler/business-condition preservation, imports/styles và git diff --check hoàn thành; không tests/build/browser/Database theo yêu cầu, không xác nhận runtime/visual PASS. Topic/format vẫn thiếu trong existing API summary; dùng metadata có thật. Không blocker source được phát hiện; giữ các gate cũ, dừng trước SH Final. Không commit/push/merge/deploy.
+
+
+## Checkpoint — Saved Hackathons Enhancement (2026-12-20)
+
+**SH IMPLEMENTATION — COMPLETED — FINAL VERIFICATION PENDING.**
+
+- Hoàn thiện MyHackathons: header, 4 metrics toàn dataset, 3 status tabs, literal search/deadline filter/deterministic sort, reset giữ tab, result count, card/status+overdue/countdown và responsive loading/refresh/error/retry/empty states. Overdue chỉ saved + valid deadline < now.
+- RegistrationsContext giữ snapshot refresh, cập nhật mutation đã xác nhận và route-entry refresh, chặn response cũ bằng owner/token/session/sequence. SaveButton dùng context, không giữ local saved override. Không đổi API/schema/dependency/Archive/Team/Task; giữ compatibility/migration REG hiện có.
+- Branch `feature/saved-hackathons-enhancementm`, working tree sạch trước lượt. Static review và git diff --check hoàn thành; không tests/build/browser/DB theo yêu cầu. Files/checklist tại [SAVED_HACKATHONS_ENHANCEMENT_PLAN](SAVED_HACKATHONS_ENHANCEMENT_PLAN.md).
+- Giới hạn: API summary thiếu topic/format; warning/countdown theo render; runtime/UI/session races/DB còn pending SH Final. Không blocker source được phát hiện; giữ các gate cũ. Dừng trước SH Final, không commit/push/merge/deploy.
+
+
 ## Checkpoint — Personal Profile: bỏ tab Hoạt động (2026-12-20)
 
 - Hoàn thành refinement theo yêu cầu, không mở Phase mới. `Profile.jsx` bỏ navigation/nội dung Activity; xóa `ProfileActivity.jsx` cùng state, pagination/fetching riêng và helper `getProfileActivity` không còn consumer. Không còn tham chiếu `/profile/me/activity` trong frontend source.
