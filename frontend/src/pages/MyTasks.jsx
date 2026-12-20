@@ -8,7 +8,7 @@ import Loading from '../components/Loading.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 
-const statuses = { todo: 'Cần làm', in_progress: 'Đang làm', done: 'Hoàn thành' };
+const statuses = { todo: 'Cần làm', in_progress: 'Đang làm', in_review: 'Chờ duyệt', done: 'Hoàn thành' };
 const validStatus = value => (value && Object.hasOwn(statuses, value) ? value : '');
 const viewMeta = {
   '': {
@@ -19,36 +19,51 @@ const viewMeta = {
   },
   todo: {
     title: 'Task cần làm',
-    subtitle: 'Các công việc được giao đang chờ bắt đầu.',
+    subtitle: 'Các công việc được giao đang chờ bạn nhận việc.',
     emptyTitle: 'Không có Task nào ở trạng thái Cần làm.',
-    emptyHint: 'Tất cả công việc của bạn đã bắt đầu hoặc hoàn thành.',
+    emptyHint: 'Tất cả công việc của bạn đã được nhận hoặc hoàn thành.',
   },
   in_progress: {
     title: 'Task đang làm',
     subtitle: 'Các công việc bạn đang thực hiện.',
     emptyTitle: 'Không có Task nào đang thực hiện.',
-    emptyHint: 'Chuyển trạng thái một Task sang “Đang làm” khi bắt đầu.',
+    emptyHint: 'Bấm “Nhận việc” ở một Task cần làm khi bắt đầu.',
+  },
+  in_review: {
+    title: 'Task chờ duyệt',
+    subtitle: 'Các công việc đã báo xong và đang chờ Trưởng nhóm duyệt kèm nhận xét.',
+    emptyTitle: 'Không có Task nào đang chờ duyệt.',
+    emptyHint: 'Khi xong việc, bấm “Gửi duyệt hoàn thành” để gửi lời nhắc cho Trưởng nhóm.',
   },
   done: {
     title: 'Task hoàn thành',
-    subtitle: 'Các công việc được giao mà bạn đã hoàn thành.',
+    subtitle: 'Các công việc đã được Trưởng nhóm chấp nhận hoàn thành.',
     emptyTitle: 'Chưa có Task nào hoàn thành.',
-    emptyHint: 'Khi hoàn tất công việc, bấm “Hoàn thành” để cập nhật tiến độ.',
+    emptyHint: 'Khi Trưởng nhóm duyệt chấp nhận, công việc sẽ xuất hiện tại đây.',
   },
 };
 const statusMeta = {
   todo: {
     dot: 'bg-slate-400',
+    badge: 'bg-slate-100 text-slate-700 ring-slate-200',
     active: 'border-slate-400 bg-slate-200/80 text-slate-900 font-semibold shadow-sm',
     idle: 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900',
   },
   in_progress: {
     dot: 'bg-indigo-500',
+    badge: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
     active: 'border-indigo-300 bg-indigo-100 text-indigo-800 font-semibold shadow-sm',
     idle: 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50/70 hover:text-indigo-700',
   },
+  in_review: {
+    dot: 'bg-amber-500',
+    badge: 'bg-amber-50 text-amber-800 ring-amber-200',
+    active: 'border-amber-300 bg-amber-100 text-amber-800 font-semibold shadow-sm',
+    idle: 'border-slate-200 bg-white text-slate-600 hover:border-amber-200 hover:bg-amber-50/70 hover:text-amber-800',
+  },
   done: {
     dot: 'bg-emerald-500',
+    badge: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
     active: 'border-emerald-300 bg-emerald-100 text-emerald-800 font-semibold shadow-sm',
     idle: 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/70 hover:text-emerald-700',
   },
@@ -120,7 +135,7 @@ export default function MyTasks() {
     return () => controller.abort();
   }, [user?._id, revision]);
 
-  async function updateStatus(task, nextStatus) {
+  async function updateStatus(task, nextStatus, message) {
     if (task.status === nextStatus || busyId) return;
     setBusyId(task._id);
     setError('');
@@ -128,7 +143,7 @@ export default function MyTasks() {
     try {
       await teamsApi.status(task.teamId, task._id, nextStatus);
       setTasks(prev => (prev || []).map(item => (item._id === task._id ? { ...item, status: nextStatus } : item)));
-      setSuccess(`Đã chuyển “${task.title}” sang ${statuses[nextStatus]}.`);
+      setSuccess(message);
     } catch (err) {
       setError(err.response?.data?.message || 'Không thể cập nhật trạng thái Task.');
     } finally {
@@ -143,7 +158,7 @@ export default function MyTasks() {
   const filteredTasks = allTasks.filter(task => {
     if (statusFilter && task.status !== statusFilter) return false;
     if (teamFilter && task.teamId !== teamFilter) return false;
-    if (normalized && !(task.title || '').toLowerCase().includes(normalized)) return false;
+    if (normalized && !task.title.toLowerCase().includes(normalized)) return false;
     if (overdueOnly && (task.status === 'done' || new Date(task.dueDate) >= now)) return false;
     return true;
   });
@@ -226,40 +241,64 @@ export default function MyTasks() {
         <div className="grid gap-4 md:grid-cols-2">
           {filteredTasks.map(task => {
             const overdue = task.status !== 'done' && new Date(task.dueDate) < now;
+            const meta = statusMeta[task.status] || statusMeta.todo;
             return <article key={task._id} className={`flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm motion-safe:transition-shadow hover:shadow-md ${overdue ? 'border-l-4 border-l-red-500' : ''}`}>
               <div className="space-y-2">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h2 className="min-w-0 break-words text-lg font-bold text-slate-900">{task.title}</h2>
-                  {overdue && <span className="inline-flex shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700 ring-1 ring-red-200">Quá hạn</span>}
+                  <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${meta.badge}`}>
+                    <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} aria-hidden="true" />
+                    {statuses[task.status] || task.status}
+                  </span>
                 </div>
                 {task.description && <p className="whitespace-pre-wrap break-words text-sm text-slate-600">{task.description}</p>}
+                {task.status === 'todo' && task.lastReviewDecision === 'rejected' && task.reviewComment && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-800">
+                    <p className="font-semibold">Nhận xét từ Trưởng nhóm (cần làm lại):</p>
+                    <p className="mt-0.5 whitespace-pre-wrap">{task.reviewComment}</p>
+                  </div>
+                )}
+                {task.status === 'done' && task.reviewComment && (
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-800">
+                    <p className="font-semibold">Nhận xét duyệt:</p>
+                    <p className="mt-0.5 whitespace-pre-wrap">{task.reviewComment}</p>
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
                   <span className="font-medium text-slate-700">{task.team?.name}</span>
                   <span aria-hidden="true">·</span>
                   <span>Hạn: {new Date(task.dueDate).toLocaleString('vi-VN')}</span>
+                  {overdue && <span className="inline-flex rounded-full bg-red-50 px-2 py-0.5 font-semibold text-red-700 ring-1 ring-red-200">Quá hạn</span>}
                 </div>
               </div>
 
-              <div className="space-y-3 border-t border-slate-100 pt-3">
-                <div role="group" aria-label={`Trạng thái ${task.title}`} className="flex flex-wrap gap-1.5">
-                  {Object.entries(statuses).map(([key, label]) => {
-                    const active = task.status === key;
-                    return <button
-                      key={key}
-                      type="button"
-                      disabled={busyId === task._id}
-                      aria-pressed={active}
-                      onClick={() => updateStatus(task, key)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs motion-safe:transition-colors disabled:opacity-50 ${active ? statusMeta[key].active : statusMeta[key].idle}`}
-                    >
-                      <span className={`h-1.5 w-1.5 rounded-full ${statusMeta[key].dot}`} aria-hidden="true" />
-                      {label}
-                    </button>;
-                  })}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Link className={navButtonClass} to={`/teams/${task.teamId}/board`}>Mở bảng công việc →</Link>
-                </div>
+              <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                {task.status === 'todo' && (
+                  <button
+                    type="button"
+                    disabled={busyId === task._id}
+                    onClick={() => updateStatus(task, 'in_progress', `Đã nhận việc “${task.title}”.`)}
+                    className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+                  >
+                    Nhận việc
+                  </button>
+                )}
+                {task.status === 'in_progress' && (
+                  <button
+                    type="button"
+                    disabled={busyId === task._id}
+                    onClick={() => updateStatus(task, 'in_review', `Đã gửi nhắc duyệt hoàn thành cho “${task.title}”.`)}
+                    className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-sm font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                  >
+                    Gửi duyệt hoàn thành
+                  </button>
+                )}
+                {task.status === 'in_review' && (
+                  <span className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
+                    Đang chờ Trưởng nhóm duyệt
+                  </span>
+                )}
+                <Link className={navButtonClass} to={`/teams/${task.teamId}/board`}>Mở bảng công việc →</Link>
               </div>
             </article>;
           })}
