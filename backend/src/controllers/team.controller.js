@@ -16,7 +16,7 @@ const {
 async function summaries(teams, viewerId) {
   const [users, hackathons] = await Promise.all([
     User.find({ _id: { $in: teams.flatMap(team => team.memberIds) } }).select(publicProjection).lean(),
-    Hackathon.find({ _id: { $in: teams.map(team => team.hackathonId) } }).select('_id title archived registrationDeadline startDate registrationUrl').lean(),
+    Hackathon.find({ _id: { $in: teams.map(team => team.hackathonId) } }).select('_id title archived registrationDeadline startDate endDate registrationUrl').lean(),
   ]);
   const userMap = new Map(users.map(user => [String(user._id), user]));
   const hackathonMap = new Map(hackathons.map(hackathon => [String(hackathon._id), hackathon]));

@@ -1,5 +1,17 @@
 # Thiết kế cơ sở dữ liệu
 
+## REG — Registration Status Simplification (2026-12-20)
+
+**REG — REGISTRATION STATUS SIMPLIFICATION COMPLETED — MIGRATION AND RUNTIME VERIFICATION PENDING.**
+
+- Hai status ghi mới: saved (Đã lưu, Slate), registered (Đã đăng ký, Emerald). Schema/validation không nhận preparing. PATCH hiện là direct replacement có ownership và runValidators, nên record legacy cập nhật được sang cả hai status; không có transition workflow khác.
+- Compatibility helper chuẩn hóa preparing thành saved tại Registration list/create/update DTO, Schedule DTO và Profile Activity DTO, không ghi DB khi đọc. Dashboard non-registered logic và Statistics total count đã đúng với legacy; không đổi. Discovery/Detail reuse SaveButton/shared registration state, không có preparing actions riêng. MyHackathons bỏ option/filter/view/badge preparing; Calendar/Profile dùng shared registrationStatuses hai trạng thái. Legacy URL filter không hợp lệ trở về tất cả; không hiển thị preparing.
+- Migration thủ công: backend/scripts/migrate-registration-status.js. Chạy sau khi được phép, từ backend với MONGODB_URI trong môi trường hoặc .env đúng đích; không đưa URI vào CLI/log. Dry-run mặc định: `node scripts/migrate-registration-status.js --database=TEN_DB --dry-run`. Apply chỉ khi có phê duyệt: `node scripts/migrate-registration-status.js --database=TEN_DB --apply --confirm=TEN_DB`.
+- Script xác nhận actual databaseName, log tên đích/mode/candidates rồi matched/modified/remaining; chỉ raw updateMany status=preparing -> saved, giữ ID/fields/timestamps, không xóa record, không init models/indexes/collection. Idempotent; không startup hook. Dry-run không ghi, apply phải confirm trùng tên DB. Tên DB phải được người vận hành đối chiếu cùng cluster qua môi trường an toàn trước apply; script không tự chứng minh đúng cluster. Dừng old writers trước migration; residual count khác0 báo lỗi. Không log driver errors chứa URI.
+- Chưa chạy script/Database/tests/build/browser. Test expectations/happy-path harness đã cập nhật; legacy Schedule fixtures giữ preparing để kiểm normalization sau này. Static review + git diff --check hoàn tất. CAL0–CAL2 và local changes giữ nguyên; không đổi Task Workflow/Team membership/Hackathon lifecycle/auth/dependencies/indexes. Schema chỉ đổi enum theo yêu cầu REG1.
+- Verification pending: reject preparing write400; legacy list/Schedule/Profile trả saved; PATCH legacy saved/registered và ownership, delete/duplicate behavior; Dashboard/Statistics unchanged; dry-run/apply/rerun trên test DB riêng/target mismatch/counts/no unrelated changes; UI hai statuses/colors/filter/legend/session và Calendar regression/build. CAL Final checklist cũ giữ nguyên; offset pagination/MyTasks manual gates chưa đóng.
+- Rủi ro còn lại: dữ liệu chuẩn bị chưa được migration thật, old deployed writers có thể tạo legacy, runtime/DB/UI chưa xác minh. Dừng trước CAL2-R; không commit/push/merge/deploy.
+
 Nguồn: PDF trang 5-10. Cả 5 model đã có Mongoose schema thực thi, kiểm thử Atlas theo các Phase 2–5. `_id` là ObjectId; reference dùng ObjectId, API serialize thành chuỗi. Các collection nghiệp vụ dùng timestamps Mongoose `createdAt`, `updatedAt`; ngày trao đổi ISO 8601 UTC.
 
 Kiểu dưới đây chuẩn hóa theo ý nghĩa trường và quy ước ObjectId/ngày trong PDF. PDF chưa liệt kê required/default/giới hạn độ dài cho từng trường; chỉ các optional/default được ghi rõ mới được coi là đã chốt. Xem Q05 trước khi viết model.
@@ -42,7 +54,7 @@ Phase 5 (2026-12-15): schema thực thi, userId/hackathonId required, status req
 | --- | --- |
 | userId | ObjectId → users; từ req.user |
 | hackathonId | ObjectId → hackathons; chỉ lưu cuộc thi chưa archived |
-| status | String enum saved/preparing/registered; khi tạo saved |
+| status | String enum saved/registered; khi tạo saved |
 
 Unique compound index `(userId, hackathonId)`. Lưu trùng 409; chỉ chủ sở hữu xem/sửa/xóa. Status là tự khai báo, không xác minh bên ngoài. savedCount Dashboard đếm mọi registration, không chỉ status=saved.
 

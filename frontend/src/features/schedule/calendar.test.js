@@ -38,8 +38,8 @@ test('buildEvents creates deadline/start/end events, defaults bad status, skips 
   assert.deepEqual(events.map(event => `${event.hackathonId}:${event.type}`),
     ['h1:deadline', 'h2:deadline', 'h2:start', 'h1:start', 'h1:end', 'h3:start']);
   assert.equal(events[0].dateKey, '2026-12-10');
-  assert.equal(events[0].status, 'preparing');
-  assert.equal(events[0].statusLabel, 'Đang chuẩn bị');
+  assert.equal(events[0].status, 'saved');
+  assert.equal(events[0].statusLabel, 'Đã lưu');
   assert.equal(events[0].typeLabel, 'Hạn đăng ký');
   assert.equal(events[0].typeShort, 'Hạn ĐK');
   assert.equal(events[0].registrationId, 'r1');

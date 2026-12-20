@@ -38,7 +38,7 @@ async function run() {
     assert.equal((await request('GET', `/hackathons?q=${tag}&openOnly=true`, undefined, null)).total, 1);
     await request('GET', `/hackathons/${hack._id}`, undefined, null);
     const saved = await request('POST', '/registrations', { hackathonId: hack._id }, 1, 201);
-    await request('PATCH', `/registrations/${saved._id}`, { status: 'preparing' }, 1);
+    await request('PATCH', `/registrations/${saved._id}`, { status: 'saved' }, 1);
     const team = await request('POST', '/teams', { name: 'Integration team', hackathonId: hack._id }, 0, 201); teams.push(team._id);
     const route = `/teams/${team._id}`;
     await request('POST', `${route}/members`, { email: `${tag}-1@example.invalid` }, 0);

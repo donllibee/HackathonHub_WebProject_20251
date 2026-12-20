@@ -8,7 +8,7 @@ import ErrorMessage from '../components/ErrorMessage.jsx';
 import Loading from '../components/Loading.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 
-const statuses = { saved: 'Đã lưu', preparing: 'Đang chuẩn bị', registered: 'Đã đăng ký' };
+import { registrationStatuses as statuses } from '../features/registrations/registrationStatus.js';
 const validStatus = value => (value && Object.hasOwn(statuses, value) ? value : '');
 const viewMeta = {
   '': {
@@ -23,12 +23,6 @@ const viewMeta = {
     emptyTitle: 'Chưa có cuộc thi ở trạng thái Đã lưu.',
     emptyHint: 'Lưu cuộc thi từ danh sách hoặc chuyển trạng thái để theo dõi tại đây.',
   },
-  preparing: {
-    title: 'Cuộc thi đang chuẩn bị',
-    subtitle: 'Các cuộc thi bạn đang chuẩn bị hồ sơ hoặc lập đội tham gia.',
-    emptyTitle: 'Chưa có cuộc thi ở trạng thái Đang chuẩn bị.',
-    emptyHint: 'Cập nhật trạng thái cuộc thi đã lưu sang “Đang chuẩn bị” khi bắt đầu.',
-  },
   registered: {
     title: 'Cuộc thi đã đăng ký',
     subtitle: 'Các cuộc thi bạn đã tự đánh dấu hoàn tất đăng ký tại trang chính thức.',
@@ -41,11 +35,6 @@ const statusMeta = {
     dot: 'bg-slate-400',
     badge: 'bg-slate-100 text-slate-700 ring-slate-200',
     activePill: 'border-slate-400 bg-slate-200/80 text-slate-900 font-semibold shadow-sm',
-  },
-  preparing: {
-    dot: 'bg-indigo-500',
-    badge: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
-    activePill: 'border-indigo-300 bg-indigo-100 text-indigo-800 font-semibold shadow-sm',
   },
   registered: {
     dot: 'bg-emerald-500',

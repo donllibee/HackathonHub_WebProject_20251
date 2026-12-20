@@ -285,7 +285,7 @@ Tất cả mục dưới đây PENDING, chỉ chuẩn bị checklist. Các chi t
 
 ### MT Final.A execution checkpoint (2026-12-20)
 
-Partial verification, 45 real HTTP+DB cases PASS and1 existing validator test PASS, 0 FAIL/BLOCKED,5 mandatory NOT RUN gate groups. Dedicated DB verified and owned fixtures cleaned, independent readback four collections0. Harness issues corrected, no application defect confirmed. Evidence/results/limitations/G01–G05 at [MYTASKS_FINAL_VERIFICATION](MYTASKS_FINAL_VERIFICATION.md). Final.B–D not started, no overall VERIFIED claim.
+Partial verification, 45 real HTTP+DB cases PASS and1 existing validator test PASS, 0 FAIL/BLOCKED,5 mandatory NOT RUN gate groups. Dedicated DB verified and owned fixtures cleaned, independent readback four collections0. Harness issues corrected, no application defect confirmed. Evidence/results/limitations/G01–G05 at báo cáo verification đã xóa theo yêu cầu dọn dữ liệu kiểm thử. Final.B–D not started, no overall VERIFIED claim.
 
 ### MT Final.A.1 execution checkpoint (2026-12-20)
 

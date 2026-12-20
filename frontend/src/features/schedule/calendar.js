@@ -1,12 +1,18 @@
+import { taskStatuses } from '../tasks/taskStatus.js';
+
 // Pure helpers for the tracked-hackathon calendar. Dates are stored as UTC
 // ISO strings and grouped by the browser's local calendar day.
-export const statusLabels = { saved: 'Đã lưu', preparing: 'Đang chuẩn bị', registered: 'Đã đăng ký' };
-export const eventTypes = {
-  deadline: { label: 'Hạn đăng ký', short: 'Hạn ĐK' },
-  start: { label: 'Bắt đầu', short: 'Bắt đầu' },
-  end: { label: 'Kết thúc', short: 'Kết thúc' },
-};
-const typeOrder = { deadline: 0, start: 1, end: 2 };
+import { registrationStatuses, normalizeRegistrationStatus } from '../registrations/registrationStatus.js';
+export const statusLabels = registrationStatuses;
+export const eventTypes = { registration_deadline: { label: 'Hạn đăng ký', short: 'Hạn đăng ký' } };
+const typeOrder = { registration_deadline: 0, task_deadline: 1 };
+
+export function monthRange(year, month) {
+  return {
+    dueFrom: new Date(year, month, 1).toISOString(),
+    dueTo: new Date(year, month + 1, 1).toISOString(),
+  };
+}
 
 export function dateKey(value) {
   const date = value instanceof Date ? value : new Date(value);
@@ -37,24 +43,31 @@ export function buildMonthCells(year, month) {
   });
 }
 
-export function buildEvents(items = []) {
-  const events = [];
-  for (const item of items || []) {
+export function buildEvents(items = [], teams = [], tasks = []) {
+  const events = new Map();
+  const teamItems = teams.map(team => ({ hackathon: team.hackathon, teamId: team._id, teamName: team.name }));
+  // Saved records go last so their explicit registration status wins.
+  for (const item of [...teamItems, ...(items || [])]) {
     const hackathon = item?.hackathon;
     if (!hackathon || !hackathon._id) continue;
-    const status = Object.hasOwn(statusLabels, item.status) ? item.status : 'saved';
-    for (const field of ['registrationDeadline', 'startDate', 'endDate']) {
+    const status = item.teamId ? null : Object.hasOwn(statusLabels, normalizeRegistrationStatus(item.status)) ? normalizeRegistrationStatus(item.status) : 'saved';
+    for (const field of ['registrationDeadline']) {
       const raw = hackathon[field];
       if (!raw) continue;
       const date = new Date(raw);
       if (Number.isNaN(date.getTime())) continue;
-      const type = field === 'registrationDeadline' ? 'deadline' : field === 'startDate' ? 'start' : 'end';
-      events.push({
-        key: `${hackathon._id}:${type}`,
+      const type = 'registration_deadline';
+      const key = `${hackathon._id}:${type}`;
+      const previous = events.get(key);
+      events.set(key, {
+        key,
+        category: 'hackathon',
+        teamId: item.teamId || previous?.teamId || '',
+        teamName: item.teamName || previous?.teamName || '',
         hackathonId: hackathon._id,
         registrationId: item.registrationId || item._id || '',
         status,
-        statusLabel: statusLabels[status],
+        statusLabel: status ? statusLabels[status] : '',
         type,
         typeLabel: eventTypes[type].label,
         typeShort: eventTypes[type].short,
@@ -63,12 +76,27 @@ export function buildEvents(items = []) {
         registrationUrl: hackathon.registrationUrl || '',
         date,
         dateKey: dateKey(date),
+        href: hackathon.archived ? null : `/hackathons/${encodeURIComponent(hackathon._id)}`,
       });
     }
   }
-  return events.sort((a, b) => a.date - b.date
+  for (const task of tasks) {
+    if (!task?._id || !task.dueDate) continue;
+    const date = new Date(task.dueDate);
+    if (Number.isNaN(date.getTime())) continue;
+    const key = `task:${task._id}:task_deadline`;
+    events.set(key, {
+      key, category: 'task', type: 'task_deadline', typeLabel: 'Hạn công việc', typeShort: 'Hạn việc',
+      taskId: task._id, teamId: task.teamId, teamName: task.team?.name || '',
+      hackathonId: task.team?.hackathon?._id || '', archived: Boolean(task.team?.hackathon?.archived),
+      status: task.status, statusLabel: taskStatuses[task.status] || task.status,
+      title: task.title || 'Công việc', date, dateKey: dateKey(date),
+      href: task.teamId ? `/teams/${encodeURIComponent(task.teamId)}/board` : '/my-tasks',
+    });
+  }
+  return [...events.values()].sort((a, b) => a.date - b.date
     || typeOrder[a.type] - typeOrder[b.type]
-    || a.title.localeCompare(b.title, 'vi'));
+    || a.title.localeCompare(b.title, 'vi') || a.key.localeCompare(b.key));
 }
 
 export function eventsByDay(events = []) {

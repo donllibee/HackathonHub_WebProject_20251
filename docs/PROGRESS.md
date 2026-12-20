@@ -1,5 +1,100 @@
 # Tiến độ dự án
 
+## Checkpoint — Bỏ icon tick và cảnh báo trong Lịch (2026-12-20)
+
+- Schedule.jsx bỏ tick/! khỏi compact events theo yêu cầu; giữ màu nền, accessible labels, status/overdue badges trong sự kiện ngày và các chức năng khác. Static review + git diff --check hoàn tất; không tests/build/browser/DB hoặc commit/push/merge/deploy. Dừng trước CAL Final.
+
+
+## Checkpoint — Bỏ nút Quản lý đã lưu khỏi Lịch (2026-12-20)
+
+- Schedule.jsx bỏ link Quản lý đã lưu ở header theo yêu cầu; giữ nguồn Saved Hackathons và mọi chức năng Calendar khác. Branch feature/calendar-enhancement, bảo toàn local changes.
+- Static diff review + git diff --check hoàn tất; không tests/build/browser/DB hoặc commit/push/merge/deploy. Dừng trước CAL Final.
+
+
+## Checkpoint — Calendar overdue & labels (2026-12-20)
+
+- Branch feature/calendar-enhancement, bảo toàn local changes. Schedule.jsx bỏ hoàn toàn badge Đã lưu trữ từ Calendar; metadata archived vẫn phục vụ chặn public detail link, không đổi Archive Policy.
+- Static trace xác nhận shared registrationStatuses đã đúng saved=Đã lưu, registered=Đã đăng ký; nhãn Đã lưu trữ trước đó đến từ Hackathon archived metadata, không phải mapping saved. Task giữ taskStatuses độc lập, không gán Registration Status.
+- Existing isOverdue/eventSurface đã đúng: saved deadline<now → nền #FEE2E2 + badge Quá hạn tại Selected Day; saved future và Team-only → #F1F5F9; registered → #DCFCE7 bất kể deadline; accent Indigo cố định. Không xác nhận defect màu nền bằng static source; không đổi logic đang đúng hoặc tự suy diễn lỗi runtime. Derived overdue cập nhật khi render, không polling; dữ liệu/clock/runtime còn cần CAL Final.
+- Chỉ sửa Schedule.jsx và checkpoint này; layout/filter/selected-day/fetch/session giữ nguyên. Static review + git diff --check hoàn tất; không tests/build/browser/DB hoặc commit/push/merge/deploy. Dừng trước CAL Final.
+
+## CAL2-R — Final Calendar Visual Refinement (2026-12-20)
+
+**CAL2-R — FINAL CALENDAR VISUAL REFINEMENT COMPLETED — FINAL VERIFICATION PENDING.** Branch feature/calendar-enhancement; bảo toàn local changes.
+
+- Design specification hiện hành supersede màu group-background cũ: accent3px cố định Hackathon #4F46E5 / Task #D97706. Compact event nền Neutral #F1F5F9/text #475569 khi Hackathon saved chưa quá hạn hoặc Team-only; Green #DCFCE7/#166534 cho registered và Task chưa quá hạn/done; Red #FEE2E2/#B91C1C chỉ saved past hoặc Task past khác done. Deadline so sánh timestamp < Date.now tại render, không persistence/polling. Team-only không suy diễn registration.
+- Month giữ24px/ellipsis/time/title/icons, tối đa3 +N/selected day/fixed grid; legend hai nhóm Phân loại (accent swatches) và Tình trạng (neutral/green/red swatches đúng màu), không status enumeration.
+- Selected Day Agenda reuse chuyển timeline trắng/dividers/min64px: time column4rem, content accent+title/link+secondary Hackathon · Hạn đăng ký hoặc Công việc · team, status column wrap; mobile hai cột rồi status dưới content. Không row background theo deadline, không giới hạn events/ngày. Badge palette Calendar giữ saved/todo Slate, in_progress Blue, in_review Violet, registered/done Emerald và overdue Red bổ sung. Task không archived badge, giữ metadata/navigation restriction.
+- Source chỉ Schedule.jsx; docs plan/PROGRESS. Giữ ba sources/dedup/range/paging/session/cancellation/loading/error/retry/filter/day/Today/overflow/REG/auth/navigation; selected day/filter không trong requestKey, không fetch vì đổi chúng. Không Backend/API/DB/dependency/shared Design System changes.
+- Static source/classification/render diff review + git diff --check hoàn tất. Không tests/build/browser/DB/migration. Final pending: full matrix saved future/past, registered future/past, Team-only past, 4 Task statuses future/past; fixed accent vs backgrounds, badge palette, legend matches; compact3/+N, unlimited timeline/date/filter/empty/error, mobile long content/status wrap/focus/labels, no request on day/filter và các integration/pagination/session/DB/build gates hiện có.
+- Remaining: visual/mobile/runtime chưa kiểm chứng, REG migration chưa chạy, offset snapshot và MyTasks gates giữ nguyên. Dừng trước CAL Final; không commit/push/merge/deploy.
+
+## CAL2-R refinement — Compact Calendar & Selected Day (2026-12-20)
+
+**CAL2-R — COMPACT CALENDAR & SELECTED DAY EVENTS COMPLETED — FINAL VERIFICATION PENDING.** Branch feature/calendar-enhancement; giữ toàn bộ local changes.
+
+- Schedule.jsx: Month grid dùng EventChip24px một dòng/time/title ellipsis, Indigo/Amber, status icons với accessible full label; không team/full badge. Mỗi ô fixed h40, tối đa3 events theo filter; +N chọn ngày/scroll/focus section ngày, không nested controls.
+- selectedDate mặc định hôm nay, chuyển tháng chọn ngày1, Today reset đúng hôm nay; filter giữ ngày, chọn ngày không vào requestKey nên không HTTP. Today circle riêng, selected nền #EEF2FF + Indigo inset border. Mobile native date input giới hạn tháng hiện tại thay month agenda fallback; desktop có nút chọn ngày keyboard/focus.
+- Sự kiện trong ngày thay hoàn toàn month agenda: heading/ngày/count, toàn bộ sorted events từ byDay, horizontal rows reuse Agenda/StatusBadges, đủ status/team/navigation/overdue. Phân biệt empty day/no-match; loading/error vẫn return trước render data. Không cắt số events ở danh sách ngày.
+- Archived Task badge root cause: shared renderer dùng archived metadata của Hackathon cha. Chỉ render badge archived cho category hackathon; giữ Task metadata/navigation/auth/archive policy, không xem archived là Task status.
+- Giữ loader/date range/all-pages/session/cancellation/three sources/dedup/filter/REG/overdue. Source chỉ Schedule.jsx, docs plan/PROGRESS; không Backend/DB/API/dependencies changes. Static source/diff review + git diff --check; không tests/build/browser/DB/migration.
+- Final checklist bổ sung: 0/1/3/4/nhiều events/cùng giờ/long title, N theo từng filter; day selection/today/month boundaries/filter persistence/no HTTP; +N scroll/focus/keyboard và không nested links; mobile date input chọn mọi ngày trong tháng + full list; archived Task không badge ở cả hai view; empty/no-match/loading/error và fixed grid height thực tế. Thay checklist month agenda bằng selected-day list; các integration/build/session/DB gates cũ vẫn pending.
+- Remaining: runtime/mobile/focus/visual chưa xác minh; offset pagination limitation, REG migration và MyTasks gates giữ nguyên. Dừng trước CAL Final, không commit/push/merge/deploy.
+
+## CAL2-R — 2026-12-20
+
+**CAL2-R — CALENDAR REFINEMENT COMPLETED — FINAL VERIFICATION PENDING.** Branch feature/calendar-enhancement; local changes giữ nguyên.
+
+- Approved scope thay Calendar scope cũ: chỉ registration_deadline/task_deadline, hai nhóm Hackathon/Công việc, ba filters, hai Registration statuses và bốn Task statuses. Bỏ start/end khỏi aggregation/rendering Calendar, giữ Schema/Team DTO và ba data sources. Team-only không có Registration status/badge.
+- Schedule reuse EventChip/Agenda/StatusBadges: Indigo Hackathon, Amber Task, viền trái3px; badge palette riêng Calendar saved/todo Slate, in_progress Blue, in_review Violet, registered/done Emerald. Legend chỉ deadline/Task/overdue trước Month View, timezone note cuối. Task team context có cả Month/Agenda.
+- Overdue derived tại render: Hackathon chỉ saved và deadline quá khứ; Team-only/registered không suy diễn overdue. Task past deadline và khác done. Red badge bổ sung, giữ nền theo nhóm. Không polling/persistence.
+- Giữ layout/month navigation/mobile agenda, frontend filter không request và giữ qua tháng, count/no-match, links public non-archived và Task Board/MyTasks, loading/error/retry/session/cancellation/all-pages/range/dedup. Không Task workflow/DB/API/shared Design System change.
+- Source chỉ Schedule.jsx/calendar.js; docs plan/PROGRESS. Static review + git diff --check hoàn tất, không tests/build/browser/DB/migration. Final cần cập nhật expectations test Calendar cũ (còn start/end), xác minh hai loại/key/dedup/Team-only/status/overdue palettes/legend/order/filter Network/long titles/keyboard/mobile, cùng các paging/session/realDB/build gates CAL Final. Các yêu cầu start/end/bốn màu trong checklist lịch sử bị supersede bởi scope này.
+- Remaining: offset snapshot limitation, REG migration chưa chạy, runtime/UI/DB/build pending; gate MyTasks cũ giữ nguyên. Dừng trước CAL Final, không commit/push/merge/deploy.
+
+## REG — Registration Status Simplification (2026-12-20)
+
+**REG — REGISTRATION STATUS SIMPLIFICATION COMPLETED — MIGRATION AND RUNTIME VERIFICATION PENDING.** Branch feature/calendar-enhancement, HEAD85a575c; bảo toàn CAL0–CAL2/local changes.
+
+- Schema/validation chỉ saved/registered; shared read compatibility preparing→saved tại Registration/Schedule/Profile DTO. UI shared mapping hai trạng thái Slate/Emerald; bỏ preparing option/filter/badge/legend. Discovery/Detail shared SaveButton, Statistics counts/Dashboard logic đã tương thích, không đổi Task Workflow/auth/membership/archive.
+- Migration manual idempotent có dry-run/explicit target+confirm/count/report, không startup hook. Quy trình và compatibility tại [DATABASE](DATABASE.md#reg--registration-status-simplification-2026-12-20). Chưa chạy DB/migration/tests/build/browser.
+- Cập nhật test expectations/harness (chưa chạy), static source/consumer review + git diff --check hoàn tất. Chưa biết số legacy records; old writers/concurrent data/runtime/UI còn pending. CAL Final checklist giữ nguyên, dừng trước CAL2-R; không commit/push/merge/deploy.
+
+## CAL2 — 2026-12-20
+
+**CAL2 — CALENDAR UI INTEGRATION COMPLETED — FINAL VERIFICATION PENDING.**
+
+- Schedule.jsx reuse EventChip/Agenda/Button và shared taskStatusMeta: Amber registration, Indigo start, Slate end, Emerald Task; legend/labels/status/archived và Quá hạn chỉ với Task chưa done. Done vẫn hiển thị. Overdue dùng local clock tại render, không polling.
+- Filter all/hackathon/task chỉ lọc dataset client, không nằm trong requestKey/effect dependencies; giữ khi đổi tháng. Grid/agenda/count dùng cùng filtered events; phân biệt tháng rỗng với không phù hợp filter. Giữ month controls khi rỗng.
+- Public Hackathon href giữ nguyên, archived không public detail; Board đội link từ current Team context, Task dùng Board/MyTasks href CAL1. Giữ fetching/error/retry/session guards và cancellation. Titles wrap anywhere, filters wrap/native buttons aria-pressed/focus, mobile agenda giữ nguyên.
+- Chỉ source Schedule.jsx và docs plan/PROGRESS trong CAL2. Static review + git diff --check hoàn tất; không tests/build/browser/DB, không API/dependency/workflow changes. Không commit/push/merge/deploy. Dừng trước CAL Final.
+- Final bổ sung: Network xác nhận filter không request và giữ filter qua month; bốn màu/legend/labels đồng nhất grid-agenda; 4 task statuses/done-past không overdue/active-past overdue; archived Board vs public detail; empty/no-match/error; keyboard/focus/mobile/long unbroken titles. Các checklist API/realDB/pagination/race/build CAL Final hiện có vẫn bắt buộc; offset limitation và MyTasks merge gate giữ nguyên.
+
+
+## Checkpoint hiện tại — CAL1 Calendar Data Integration (2026-12-20)
+
+- **CAL1 — CALENDAR DATA INTEGRATION COMPLETED — RUNTIME VERIFICATION PENDING.** Branch mới feature/calendar-enhancement từ HEAD `85a575c682883537900f2c85fa0168882185607f`; MyTasks API/client/page đã có trong baseline, giữ local docs/deletions, không reset/stash/merge.
+- CAL-B01 RESOLVED (source): Team batch Hackathon projection thêm optional endDate theo phê duyệt; không N+1/schema/index/auth/detail/archive policy changes. Thiếu ngày bỏ event.
+- Schedule/calendar.js + loader mới loadCalendar.js tích hợp saved/current Teams/all pages MyTasks local month range; Map dedup/context/status, session/token/abort/sequence/key guards, bounded rescan/error/retry. Không publish partial/stale batch, không đổi MyTasks workflow.
+- [CALENDAR_ENHANCEMENT_PLAN](CALENDAR_ENHANCEMENT_PLAN.md) checklist CAL1 và API_SPEC cập nhật. Static source/contract/diff + git diff --check hoàn tất; không tests/build/browser/Database, runtime pending CAL Final. Offset snapshot limitation, MyTasks manual merge gate và gate cũ giữ nguyên.
+- Dừng trước CAL2 filters/màu/legend/context links/copy-count/responsive. Không commit/push/merge/deploy.
+
+
+## Checkpoint hiện tại — CAL0 Lightweight Calendar Review (2026-12-20)
+
+- **CAL0 — LIGHTWEIGHT CALENDAR REVIEW COMPLETED.** Branch `feature/mytasks-enhancement`, HEAD `85a575c682883537900f2c85fa0168882185607f`; giữ thay đổi docs MyTasks/PROGRESS và bốn artifacts đã xóa trước lượt, không fetch remote.
+- Tạo [CALENDAR_ENHANCEMENT_PLAN](CALENDAR_ENHANCEMENT_PLAN.md): targeted KEEP/FIX/ADD, saved/current Teams/MyTasks sources, normalization/dedup, local month range + all-pages/session guards, navigation/archive, files/checklists CAL1–CAL2/Final.
+- **CAL-B01 OPEN:** Team summary thiếu endDate; public detail không đọc archived, nên chưa đủ ba mốc cho Team-only archived. Cần chọn bổ sung field existing Team DTO hoặc chấp nhận available-milestone limitation trước phần phụ thuộc; chưa đổi contract/backend.
+- Chỉ static source/contract và Git review, chỉ sửa hai tài liệu Calendar/PROGRESS. Không tests/build/browser/Database hoặc application source changes; MyTasks manual merge gate và T01–T08/Q13/Q14/pending cũ giữ nguyên, không báo runtime PASS.
+- Dừng trước CAL1; chỉ tiếp tục khi có yêu cầu rõ ràng. Không commit/push/merge/deploy.
+
+## Checkpoint hiện tại — Dọn artifacts kiểm thử MyTasks
+
+- Theo yêu cầu người dùng, xóa docs/MYTASKS_FINAL_A_RESULTS.json, MYTASKS_FINAL_A1_RESULTS.json, MYTASKS_FINAL_A1_RERUN_RESULTS.json và MYTASKS_FINAL_VERIFICATION.md. Những tên file này trong checkpoint lịch sử là tham chiếu lịch sử, artifacts đã được xóa.
+- Giữ MYTASKS_ENHANCEMENT_PLAN.md là kế hoạch dự án, giữ test harness là mã kiểm thử có thể tái sử dụng và toàn bộ application source. Gỡ link Markdown tới report đã xóa trong plan.
+- Read-only connection xác nhận hackathonhub_mytasks_test, users/teams/hackathons/tasks đều0 records. Không còn fixtures cần xóa, không drop database hoặc tác động dữ liệu khác. Trạng thái merge gate trước vẫn manual verification required, việc dọn artifacts không đóng gate.
+
+
 ## Checkpoint hiện tại — Minimum Merge Gate Closure (2026-12-20)
 
 - MINIMUM MERGE GATE — MANUAL VERIFICATION REQUIRED. Branch feature/mytasks-enhancement HEAD0255ac9, tracked/untracked intended changes vẫn còn. Previous81 PASS và MG01/02/05/09/10 PASS giữ evidence cũ, không rerun.

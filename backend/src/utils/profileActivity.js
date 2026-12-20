@@ -1,3 +1,4 @@
+const normalizeRegistrationStatus = require('./registrationStatus');
 const { Types } = require('mongoose');
 function invalid() { const error = new Error('Tham số hoạt động không hợp lệ.'); error.status = 400; throw error; }
 function parseActivityQuery(query) {
@@ -36,7 +37,7 @@ function activityDto(record, kind, owner, teamMap = new Map()) {
     const team = teamMap.get(String(record.teamId));
     return { ...common, title: record.title, status: record.status, team: team ? { _id: String(team._id), name: team.name } : null };
   }
-  if (kind === 'registrations') return { ...common, status: record.status, createdAt: record.createdAt, hackathon: hackathonDto(record.hackathonId) };
+  if (kind === 'registrations') return { ...common, status: normalizeRegistrationStatus(record.status), createdAt: record.createdAt, hackathon: hackathonDto(record.hackathonId) };
   return { ...common, name: record.name, relationship: String(record.leaderId) === String(owner) ? 'leader' : 'member', createdAt: record.createdAt, hackathon: hackathonDto(record.hackathonId) };
 }
 module.exports = { parseActivityQuery, pageResult, activityDto };
