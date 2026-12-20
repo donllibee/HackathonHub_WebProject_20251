@@ -1,5 +1,41 @@
 # Tiến độ dự án
 
+## Checkpoint hiện tại — Phase R3 Refinement Roadmap (2026-12-20)
+
+- PHASE R3 — CONSOLIDATED PRODUCT REFINEMENT ROADMAP COMPLETED — AWAITING PRODUCT DECISIONS AND IMPLEMENTATION APPROVAL. Local `main`, HEAD `1647431`; giữ local review/checkpoint R0–R2.
+- Tạo [PRODUCT_REFINEMENT_PLAN](PRODUCT_REFINEMENT_PLAN.md) đủ14 sections, map23 findings vào14 WP + WP15 optional, giữ original IDs/priority/effort/evidence/limitations. Có12 PD chưa duyệt, proposal architecture/integration/dependencies/API-DB impact/scope/approval checklist và P0–P5 + Final.
+- Đề xuất đưa WP09/accessibility, WP12-A/bootstrap và WP14-A/current docs lên P0, WP08/context ở P1; lifecycle/Calendar/API mới cần quyết định riêng. Static gates implementation và execution tập trung Final theo yêu cầu R3; phase IDs khác severity và kế hoạch gốc, từng phase cần yêu cầu rõ ràng.
+- PROJECT_REVIEW chỉ append completion summary/link roadmap, đã xác minh hash prefix bảo toàn R0–R2. Kiểm tra đủ mapping23/PD12/WP15/sections14, relative evidence paths và Git whitespace. Chỉ docs; không application/config/dependency/API/schema changes, không test/build/browser/DB/email/production/commit/push/merge/deploy.
+- Các gate T01–T08/Q13/Q14/Auth/Profile/Admin/Navigation/proxy chưa đóng. Dừng chờ product decisions/scope/implementation approval, chưa bắt đầu implementation.
+
+
+## Checkpoint hiện tại — Phase R2 Technical Review (2026-12-20)
+
+- PHASE R2 — ARCHITECTURE, CODE QUALITY, SECURITY & PERFORMANCE REVIEW COMPLETED — AWAITING REVIEW. Static review local `main`, HEAD `1647431`; giữ PROJECT_REVIEW untracked và PROGRESS modified từ R0/R1.
+- Bổ sung13 mục R2 vào [PROJECT_REVIEW](PROJECT_REVIEW.md) sau nội dung R0/R1. Đối chiếu architecture/API/database/deployment docs với routes/guards/context/controllers/models/validators/security/config và hot paths liên quan.
+- 8 findings mới: R2-01 P1 Registration save response thiếu session guard, R2-03 P1 Render blueprint thiếu AUTH_RATE_KEY_SECRET bắt buộc. P2 R2-02 concurrent Hackathon dates, R2-04 fan-out/N+1, R2-05 query/index/readiness, R2-06 contract drift, R2-08 socket quota sau proxy. P3 R2-07 skeleton/unused page. Phân biệt source gaps và conditional risks, chưa tái hiện races hoặc xác minh actual deployed config/indexes.
+- Giữ strengths backend scope/DTO/validation, Team transaction, Profile/security CAS và Auth client guards. Tham chiếu R0/R1 khi trùng. Chỉ docs review/checkpoint; không sửa application/API/schema/dependency, không chạy test/build/browser/DB/email/production, không đọc secret/generated artifacts, không commit/push/merge/deploy.
+- Kiểm tra evidence paths, đủ13 R2 sections và Git whitespace. Các gate Auth/Profile/Navigation/manual/DB/proxy/Q13/Q14/T08 trước đó còn theo PROGRESS. Dừng chờ review/phê duyệt trước R3, chưa triển khai recommendation.
+
+
+## Checkpoint hiện tại — Phase R1 UI/UX Review (2026-12-20)
+
+- PHASE R1 — UI/UX, INFORMATION ARCHITECTURE & USER JOURNEY REVIEW COMPLETED — AWAITING REVIEW. Static source review trên local `main`, HEAD `1647431`; đầu lượt có PROJECT_REVIEW untracked và PROGRESS modified từ R0.
+- Bổ sung 12 mục R1 vào [PROJECT_REVIEW](PROJECT_REVIEW.md), giữ nguyên bytes phần R0 đã có. Reviewed core Hackathon/Workspace, Auth/recovery/onboarding, User/Public/Admin Profile, Security và Admin Dashboard/management, shared controls/layout/navigation.
+- 6 findings mới: R1-01 P1 mobile drawer thiếu focus/background management; R1-02 P2 Profile thiếu in_review label; R1-03 P2 Public Profile back mất context đội/board; R1-04 P2 Detail/Board lặp task UI; R1-05 P2 invalid field focus indicator; R1-06 P3 Discovery state/pagination UI chưa thống nhất. Tham chiếu R0-03/04/07/08/09, chưa triển khai proposal nào.
+- Strengths gồm theme/components, role actions, labels/status bằng chữ, agenda mobile, dialog native và tables có named scroll region. Schedule có chú thích giờ địa phương ở source hiện tại. Responsive/contrast/computed focus/touch/screen-reader đều MANUAL VERIFICATION REQUIRED.
+- Chỉ đọc source/docs cần thiết, kiểm tra evidence paths, đủ12 R1 sections và Git whitespace. Không chạy test/build/app/browser/DB, không thay source/API/schema/dependency, không commit/push/merge/deploy. Các gate và manual acceptance trước đó giữ theo checkpoint tương ứng. Dừng chờ review/phê duyệt trước R2.
+
+
+## Checkpoint hiện tại — Phase R0 Product Review (2026-12-20)
+
+- PHASE R0 — PRODUCT, BUSINESS LOGIC & FEATURE INTEGRATION REVIEW COMPLETED — AWAITING REVIEW. Static review trên local `main`, HEAD `1647431`, working tree ban đầu sạch; không fetch remote.
+- Tạo [PROJECT_REVIEW](PROJECT_REVIEW.md) đủ 15 mục, feature inventory, 10 integration relationships, BS01–BS15 và 9 findings có evidence/impact/priority/effort/dependencies. Reviewed Hackathon/Tracking/Team/Task/Schedule và supporting Auth/Profile/Admin theo source hiện tại.
+- P1 R0-01: Leader edit/status có đường đưa Task sang done thiếu review metadata/comment. P1 R0-02 kế thừa ADM-C2-P01: public profile policy áp dụng Admin nhưng thiếu owner privacy UI. P2 gồm context tạo đội/login, phạm vi Schedule, offboarding, MyTasks error states và snapshot freshness. R0-08 là CTA Discovery lặp P3. Đề xuất thiết kế được đánh dấu, chưa đổi hợp đồng.
+- Chỉ đọc source/docs/config liên quan, kiểm tra đường dẫn và Git diff whitespace. Không chạy app/test/build/browser, không kết nối/ghi DB, không sửa application/dependency/schema/API, không commit/push/merge/deploy. Không có runtime/E2E PASS mới; các gate/manual acceptance/Q13/Q14 trước đó giữ nguyên.
+- Files chỉ `docs/PROJECT_REVIEW.md` mới và checkpoint này. Dừng chờ review/phê duyệt; chưa mở R1 hoặc triển khai recommendation.
+
+
 ## Checkpoint - User Navigation Refinement (2026-12-20)
 
 - USER NAVIGATION REFINEMENT - MANUAL VERIFICATION PENDING. NAV01-05 implemented on `feature/user-navigation-refinement`, branched from synchronized main `c7170ef`; initial working tree clean. No commit/push/merge/deploy performed (main fast-forward only).
