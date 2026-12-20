@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { getHackathon } from '../api/hackathons.js';
 import { myTasksReturn } from '../features/tasks/myTasksNavigation.js';
 import SaveButton from '../features/registrations/SaveButton.jsx';
+import { buttonClassName } from '../components/Button.jsx';
 export default function HackathonDetail() {
   const { id } = useParams();
   const location = useLocation();
@@ -32,7 +33,7 @@ export default function HackathonDetail() {
     </div>
     <div className="mb-6 flex flex-wrap items-center gap-3">
       <SaveButton key={item._id} hackathonId={item._id} />
-      <a href={item.registrationUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800">Trang đăng ký chính thức</a>
+      <a href={item.registrationUrl} target="_blank" rel="noopener noreferrer" className={buttonClassName()}>Trang đăng ký chính thức</a>
       {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-400 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">Nguồn thông tin</a>}
     </div>
     <dl className="grid gap-3 break-words rounded-xl bg-slate-50 p-4 sm:grid-cols-2">{[['Ban tổ chức', item.organizer], ['Chủ đề', item.topic], ['Hình thức', item.format], ['Địa điểm', item.location], ['Hạn đăng ký', new Date(item.registrationDeadline).toLocaleString('vi-VN')], ['Bắt đầu', new Date(item.startDate).toLocaleString('vi-VN')], ...(item.endDate ? [['Kết thúc', new Date(item.endDate).toLocaleString('vi-VN')]] : [])].map(([label, value]) => <div key={label}><dt className="text-sm text-slate-600">{label}</dt><dd className="font-medium text-slate-900">{value}</dd></div>)}</dl>

@@ -5,6 +5,7 @@ import { verifyEmailChange } from '../api/accountSecurity.js';
 import { verificationToken, shouldClearVerifiedSession } from '../features/profile/emailVerification.js';
 import Button from '../components/Button.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import BrandLogo from '../components/BrandLogo.jsx';
 export default function VerifyEmailChange() {
   const { user, loading, logout, sessionId } = useAuth(); const navigate = useNavigate();
   const [token, setToken] = useState(() => verificationToken(window.location.hash));
@@ -35,7 +36,7 @@ export default function VerifyEmailChange() {
       }
     } finally { pending.current = false; if (!controller.signal.aborted) setBusy(false); }
   }
-  return <section className="mx-auto max-w-xl space-y-5 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"><h1 className="text-2xl font-bold">Xác nhận thay đổi email</h1>
+  return <section className="mx-auto max-w-xl space-y-5 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"><BrandLogo className="w-48" /><h1 className="text-2xl font-bold">Xác nhận thay đổi email</h1>
     <p>Chỉ xác nhận nếu bạn đã yêu cầu thay đổi địa chỉ email đăng nhập HackathonHub. Việc xác nhận sẽ vô hiệu hóa các phiên đăng nhập cũ.</p>
     <ErrorMessage message={error || (!token && !success ? 'Liên kết không hợp lệ, đã hết hạn hoặc đã được sử dụng.' : '')} />
     {success ? <p role="status" className="text-emerald-800">Thay đổi email thành công. Vui lòng đăng nhập lại bằng địa chỉ email mới.</p> : <Button busy={busy} disabled={busy || !token || loading} onClick={confirm}>Xác nhận thay đổi email</Button>}

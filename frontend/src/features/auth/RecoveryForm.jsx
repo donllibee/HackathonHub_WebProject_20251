@@ -9,6 +9,8 @@ import PasswordField from './PasswordField.jsx';
 import PasswordStrength from './PasswordStrength.jsx';
 import PasswordRequirements from './PasswordRequirements.jsx';
 import { validateAuth } from './authValidation.js';
+import BrandLogo from '../../components/BrandLogo.jsx';
+import AuthBrandPanel from './AuthBrandPanel.jsx';
 export default function RecoveryForm({ reset = false }) {
   const { logout } = useAuth(); const navigate = useNavigate();
   const [token, setToken] = useState(() => reset ? new URLSearchParams(window.location.hash.slice(1)).get('token') || '' : '');
@@ -57,9 +59,9 @@ export default function RecoveryForm({ reset = false }) {
     } finally { pending.current = false; setBusy(false); }
   }
   const blocked = reset && (!validToken || invalidLink);
-  return <section className="mx-auto grid max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-indigo-100/40 lg:grid-cols-2" aria-labelledby="recovery-title">
-    <aside className="bg-gradient-to-br from-indigo-950 to-indigo-700 p-6 text-white sm:p-10"><p className="text-sm font-bold tracking-widest text-indigo-200">HACKATHONHUB</p><h2 className="mt-5 text-3xl font-bold">Trở lại hành trình.<br />Tiếp tục kiến tạo.</h2><p className="mt-4 text-indigo-100">Kết nối lại với những ý tưởng và đội thi của bạn.</p></aside>
-    <div className="min-w-0 space-y-5 p-6 sm:p-10"><h1 id="recovery-title" className="text-3xl font-bold">{reset ? 'Đặt lại mật khẩu' : 'Quên mật khẩu'}</h1>
+  return <section className="mx-auto grid max-w-4xl overflow-hidden hh-auth-shell border border-hh-border bg-hh-panel lg:grid-cols-2" aria-labelledby="recovery-title">
+    <AuthBrandPanel />
+    <div className="min-w-0 space-y-5 p-6 sm:p-10"><BrandLogo className="w-48 lg:hidden" /><h1 id="recovery-title" className="text-3xl font-bold">{reset ? 'Đặt lại mật khẩu' : 'Quên mật khẩu'}</h1>
       {!reset && <p className="text-sm text-slate-600">Nhập email để nhận hướng dẫn đặt lại mật khẩu.</p>}
       <ErrorMessage message={error || (blocked && !success ? 'Liên kết không hợp lệ, đã hết hạn hoặc đã được sử dụng. Vui lòng quay lại Đăng nhập và chọn Quên mật khẩu.' : '')} />
       {success && <p role="status" className="rounded-lg bg-emerald-50 p-4 text-emerald-800">{success}</p>}

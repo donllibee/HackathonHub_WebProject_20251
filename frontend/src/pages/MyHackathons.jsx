@@ -1,166 +1,143 @@
-import Input from '../components/Input.jsx';
-import { useEffect, useState } from 'react';
+import '../features/registrations/savedHackathons.css';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { registrationsApi } from '../api/registrations.js';
 import { useRegistrations } from '../features/registrations/RegistrationsContext.jsx';
-import Button from '../components/Button.jsx';
+import { registrationStatuses as statuses } from '../features/registrations/registrationStatus.js';
+import { deadlineOf, isRegistrationOverdue, selectRegistrations } from '../features/registrations/savedHackathons.js';
+import Input from '../components/Input.jsx';
+import Button, { buttonClassName } from '../components/Button.jsx';
+import { ManagementIcon, ManagementPagination } from '../components/AdminManagementUI.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import Loading from '../components/Loading.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 
-import { registrationStatuses as statuses } from '../features/registrations/registrationStatus.js';
-const validStatus = value => (value && Object.hasOwn(statuses, value) ? value : '');
-const viewMeta = {
-  '': {
-    title: 'Cuộc thi của tôi',
-    subtitle: 'Trạng thái do bạn tự cập nhật. Hãy đăng ký tại trang chính thức của ban tổ chức.',
-    emptyTitle: 'Chưa lưu cuộc thi nào.',
-    emptyHint: 'Lưu cuộc thi từ danh sách để theo dõi hạn đăng ký tại đây.',
-  },
-  saved: {
-    title: 'Cuộc thi đã lưu',
-    subtitle: 'Các cuộc thi bạn đã lưu để theo dõi và chuẩn bị đăng ký.',
-    emptyTitle: 'Chưa có cuộc thi ở trạng thái Đã lưu.',
-    emptyHint: 'Lưu cuộc thi từ danh sách hoặc chuyển trạng thái để theo dõi tại đây.',
-  },
-  registered: {
-    title: 'Cuộc thi đã đăng ký',
-    subtitle: 'Các cuộc thi bạn đã tự đánh dấu hoàn tất đăng ký tại trang chính thức.',
-    emptyTitle: 'Chưa có cuộc thi đã đăng ký.',
-    emptyHint: 'Sau khi đăng ký ở trang ban tổ chức, đổi trạng thái sang “Đã đăng ký”.',
-  },
-};
-const statusMeta = {
-  saved: {
-    dot: 'bg-slate-400',
-    badge: 'bg-slate-100 text-slate-700 ring-slate-200',
-    activePill: 'border-slate-400 bg-slate-200/80 text-slate-900 font-semibold shadow-sm',
-  },
-  registered: {
-    dot: 'bg-emerald-500',
-    badge: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-    activePill: 'border-emerald-300 bg-emerald-100 text-emerald-800 font-semibold shadow-sm',
-  },
-};
-const navButtonClass = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 no-underline motion-safe:transition-colors hover:border-indigo-300 hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
-
+const PAGE_SIZE = 12;
+const badge = { saved: 'bg-[#F1F5F9] text-[#475569]', registered: 'bg-[#D1FAE5] text-[#047857]' };
+// The app uses inline SVG icons; reuse its shared search/calendar/reset icons.
+function SavedIcon({ name }) {
+  const paths = {
+    bookmark: 'M6 3h12v18l-6-4-6 4V3Z',
+    check: 'm5 12 4 4L19 6',
+    warning: 'm12 3 10 18H2L12 3Zm0 6v5m0 3h.01',
+    external: 'M14 3h7v7m0-7L10 14M10 3H3v18h18v-7',
+    close: 'm6 6 12 12M6 18 18 6',
+  };
+  return <svg aria-hidden="true" className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
+}
+function formatDeadline(time) {
+  const date = new Date(time);
+  const pad = value => String(value).padStart(2, '0');
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} · ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
 export default function MyHackathons() {
-  const { items, loading, error: loadError, reload } = useRegistrations();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const urlStatus = validStatus(searchParams.get('status'));
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [success, setSuccess] = useState('');
-  const [search, setSearch] = useState(''), [statusFilter, setStatusFilter] = useState(urlStatus);
-
+  const { items, loaded, loading, error: loadError, reload, updateStatus, remove, owner } = useRegistrations();
+  const [params, setParams] = useSearchParams();
+  const status = Object.hasOwn(statuses, params.get('status')) ? params.get('status') : '';
+  const [search, setSearch] = useState(''), [deadline, setDeadline] = useState('all'), [sort, setSort] = useState('nearest');
+  const [pagination, setPagination] = useState({ key: '', page: 1 });
+  const [feedback, setFeedback] = useState({}), [busy, setBusy] = useState(false);
+  const pending = useRef(false), activeOwner = useRef(owner); activeOwner.current = owner;
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  useEffect(() => { setFeedback({}); setSearch(''); setDeadline('all'); setSort('nearest'); }, [owner]);
   useEffect(() => {
-    setStatusFilter(urlStatus);
-  }, [urlStatus]);
-
-  function changeStatusFilter(next) {
-    const value = validStatus(next);
-    setStatusFilter(value);
-    const params = new URLSearchParams(searchParams);
-    if (value) params.set('status', value);
-    else params.delete('status');
-    setSearchParams(params, { replace: true });
+    if (!feedback.success) return;
+    const timer = setTimeout(() => setFeedback({}), 3500);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+  async function mutate(action, message) {
+    if (pending.current) return;
+    pending.current = true; setBusy(true); setFeedback({});
+    const startedOwner = owner;
+    try {
+      const accepted = await action();
+      if (accepted && mounted.current && activeOwner.current === startedOwner) setFeedback({ success: message });
+    } catch (error) {
+      if (mounted.current && activeOwner.current === startedOwner) setFeedback({ error: error.response?.data?.message || 'Không thể cập nhật. Hãy thử lại.' });
+    } finally { pending.current = false; if (mounted.current) setBusy(false); }
   }
+  function reset() { setSearch(''); setDeadline('all'); setSort('nearest'); setPagination({ key: '', page: 1 }); }
+  const now = Date.now();
+  const counts = { saved: items.filter(item => item.status === 'saved').length, registered: items.filter(item => item.status === 'registered').length };
+  const total = counts.saved + counts.registered;
+  const overdue = items.filter(item => isRegistrationOverdue(item, now)).length;
+  const filtered = selectRegistrations(items, { search, status, deadline, sort }, now);
+  const reliable = loaded && !loadError;
+  // Local search/deadline/sort are not URL-backed; keep their page state together.
+  // Derive the valid page before slicing so a smaller result set never flashes empty.
+  const filterKey = JSON.stringify([owner, status, search, deadline, sort]);
+  const requestedPage = pagination.key === filterKey ? pagination.page : 1;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const page = reliable ? Math.min(requestedPage, totalPages) : requestedPage;
+  const offset = (page - 1) * PAGE_SIZE;
+  const pageItems = filtered.slice(offset, offset + PAGE_SIZE);
+  useEffect(() => {
+    if (pagination.key !== filterKey || pagination.page !== page) setPagination({ key: filterKey, page });
+  }, [filterKey, page, pagination.key, pagination.page]);
 
-  async function mutate(action, done) {
-    setBusy(true); setError(''); setSuccess('');
-    try { await action(); reload(); setSuccess(done); }
-    catch (err) { setError(err.response?.data?.message || 'Không thể cập nhật. Hãy thử lại.'); }
-    finally { setBusy(false); }
-  }
-  const now = new Date();
-  const normalized = search.trim().toLowerCase();
-  const hasFilter = Boolean(normalized || statusFilter);
-  const filteredItems = items.filter(item => {
-    const title = (item.hackathon?.title || '').toLowerCase();
-    if (normalized && !title.includes(normalized)) return false;
-    if (statusFilter && item.status !== statusFilter) return false;
-    return true;
-  });
-  function resetFilters() {
-    setSearch('');
-    changeStatusFilter('');
-  }
-  const currentView = viewMeta[statusFilter] || viewMeta[''];
-
-  return <section className="space-y-5">
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">{currentView.title}</h1>
-        <p className="mt-1 text-sm text-slate-600">{currentView.subtitle}</p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Link to="/" className={navButtonClass}>← Khám phá</Link>
-        <Link to="/schedule" className={navButtonClass}>Xem lịch →</Link>
-        <Link to="/" className={navButtonClass}>Khám phá Hackathon →</Link>
-      </div>
+  return <section className="saved-hackathons space-y-6">
+    <header>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Hackathon đã lưu</h1>
+      <p className="mt-2 text-sm text-slate-500">Quản lý và theo dõi các Hackathon bạn quan tâm.</p>
+    </header>
+    {(feedback.success || feedback.error) && <div className={`sh-feedback ${feedback.error ? 'sh-feedback-error' : ''}`}>
+      <p role={feedback.error ? 'alert' : 'status'}>{feedback.success || feedback.error}</p>
+      <button type="button" className="sh-icon-button" aria-label="Đóng thông báo" onClick={() => setFeedback({})}><SavedIcon name="close" /></button>
+    </div>}
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[
+      ['Tổng số', total, 'indigo', 'calendar'], ['Đã lưu', counts.saved, 'slate', 'bookmark'],
+      ['Đã đăng ký', counts.registered, 'emerald', 'check'], ['Quá hạn', overdue, 'red', 'warning'],
+    ].map(([label, count, color, icon]) => <div key={label} className="sh-metric">
+      <span className={`sh-metric-icon sh-tone-${color}`}>{icon === 'calendar' ? <ManagementIcon name="calendar" /> : <SavedIcon name={icon} />}</span>
+      <div className="min-w-0"><p className="text-sm text-slate-500">{label}</p><p className="mt-1 text-3xl font-semibold tabular-nums">{reliable ? count : '—'}</p></div>
+    </div>)}</div>
+    <div className="sh-segments" role="group" aria-label="Trạng thái Hackathon">{[['', 'Tất cả'], ...Object.entries(statuses)].map(([value, label]) => <button
+      key={value} type="button" aria-pressed={status === value}
+      onClick={() => { const next = new URLSearchParams(params); if (value) next.set('status', value); else next.delete('status'); setParams(next, { replace: true }); }}
+    >{label}<span>{reliable ? value ? counts[value] : total : '—'}</span></button>)}</div>
+    <div className="sh-toolbar">
+      <label className="sh-search"><span className="sr-only">Tên Hackathon</span><ManagementIcon name="search" /><Input value={search} onChange={event => setSearch(event.target.value)} placeholder="Tìm kiếm Hackathon..." /></label>
+      <label><span className="sr-only">Lọc hạn đăng ký</span><Input as="select" value={deadline} onChange={event => setDeadline(event.target.value)}><option value="all">Tất cả hạn đăng ký</option><option value="open">Còn hạn</option><option value="overdue">Quá hạn</option></Input></label>
+      <label><span className="sr-only">Sắp xếp</span><Input as="select" value={sort} onChange={event => setSort(event.target.value)}><option value="nearest">Hạn đăng ký gần nhất</option><option value="farthest">Hạn đăng ký xa nhất</option><option value="newest">Mới lưu nhất</option></Input></label>
+      <Button variant="text" className="sh-reset" onClick={reset}><ManagementIcon name="reset" />Đặt lại</Button>
     </div>
-    {success && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 ring-1 ring-emerald-200">{success}</p>}
-    {error && <ErrorMessage message={error} />}
-    {items.length > 0 && <>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc nhanh theo trạng thái">
-        <button
-          type="button"
-          onClick={() => changeStatusFilter('')}
-          aria-pressed={statusFilter === ''}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs motion-safe:transition-colors ${statusFilter === '' ? 'border-indigo-300 bg-indigo-100 font-semibold text-indigo-800 shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50/70 hover:text-indigo-700'}`}
-        >
-          Tất cả <span className="rounded-full bg-white/80 px-1.5 py-0.5 text-[11px]">{items.length}</span>
-        </button>
-        {Object.entries(statuses).map(([value, label]) => {
-          const count = items.filter(item => item.status === value).length;
-          const active = statusFilter === value;
-          return <button
-            key={value}
-            type="button"
-            onClick={() => changeStatusFilter(active ? '' : value)}
-            aria-pressed={active}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs motion-safe:transition-colors ${active ? statusMeta[value].activePill : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'}`}
-          >
-            <span className={`h-1.5 w-1.5 rounded-full ${statusMeta[value].dot}`} aria-hidden="true" />
-            {label} <span className="rounded-full bg-white/80 px-1.5 py-0.5 text-[11px]">{count}</span>
-          </button>;
-        })}
-      </div>
-      <div className="grid min-w-0 grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,220px)_auto]">
-        <label className="min-w-0 text-sm font-medium text-slate-700">Tìm theo tên cuộc thi<input value={search} onChange={e => setSearch(e.target.value)} placeholder="Nhập tên cuộc thi…" className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-300 p-2.5 font-normal" /></label>
-        <label className="min-w-0 text-sm font-medium text-slate-700">Lọc trạng thái<Input as="select" value={statusFilter} onChange={e => changeStatusFilter(e.target.value)} className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-300 p-2.5 font-normal"><option value="">Tất cả ({items.length})</option>{Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Input></label>
-        <div className="flex items-end">{hasFilter && <Button variant="secondary" onClick={resetFilters}>Đặt lại</Button>}</div>
-      </div>
-    </>}
-    {loadError && !items.length ? <ErrorMessage message={loadError} onRetry={reload} /> : (!items.length && loading) ? <Loading /> : !items.length ? <EmptyState title={currentView.emptyTitle} hint={currentView.emptyHint} to="/" cta="Khám phá Hackathon" /> : !filteredItems.length ? <div className="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm"><p className="font-semibold">Không có cuộc thi đã lưu nào khớp bộ lọc.</p><Button variant="text" className="mt-2" onClick={resetFilters}>Đặt lại bộ lọc</Button></div> : <div className="grid gap-4 md:grid-cols-2">{filteredItems.map(item => {
-      const meta = statusMeta[item.status] || statusMeta.saved;
-      const isPast = item.hackathon?.registrationDeadline && new Date(item.hackathon.registrationDeadline) < now;
-      return <article className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm motion-safe:transition-shadow hover:shadow-md" key={item._id}>
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <h2 className="min-w-0 break-words text-lg font-bold text-slate-900">{item.hackathon?.title || 'Cuộc thi không còn khả dụng'}</h2>
-            <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${meta.badge}`}>
-              <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} aria-hidden="true" />
-              {statuses[item.status] || item.status}
-            </span>
+    {loading && <div role="status"><Loading />{loaded && <p className="text-sm text-slate-500">Đang làm mới danh sách…</p>}</div>}
+    {loadError ? <ErrorMessage message={loadError} onRetry={reload} /> : loaded && <>
+      <p role="status" className="text-sm text-slate-500">Hiển thị {filtered.length ? offset + 1 : 0}–{Math.min(offset + PAGE_SIZE, filtered.length)} trên {filtered.length} Hackathon</p>
+      {!items.length ? <EmptyState artwork title="Bạn chưa lưu Hackathon nào." to="/" cta="Khám phá Hackathon" /> : !filtered.length ? <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center"><p>Không tìm thấy Hackathon phù hợp.</p><Button variant="text" onClick={reset}>Đặt lại bộ lọc</Button></div> : <div className="sh-grid">{pageItems.map(item => {
+        const hackathon = item.hackathon;
+        const time = deadlineOf(item);
+        const isOverdue = isRegistrationOverdue(item, now);
+        const remaining = time === null ? null : Math.max(0, Math.ceil((time - now) / 60000));
+        const deadlineTone = item.status === 'registered' ? 'registered' : isOverdue ? 'overdue' : 'saved';
+        return <article key={item._id} className="sh-card">
+          <div className="sh-card-header">
+            <span className="sh-event-icon"><ManagementIcon name="calendar" /></span>
+            <div className="sh-badges"><span className={badge[item.status] || badge.saved}>{statuses[item.status]}</span>{isOverdue && <span className="bg-[#FEE2E2] text-[#B91C1C]">Quá hạn</span>}{hackathon?.archived && <span className="bg-slate-100 text-slate-600">Đã lưu trữ</span>}</div>
+            <button type="button" className="sh-icon-button sh-bookmark" title="Bỏ lưu" aria-label={`Bỏ lưu ${hackathon?.title || 'Hackathon này'}`} disabled={busy} onClick={() => { if (window.confirm(`Bỏ lưu “${hackathon?.title || 'Hackathon này'}”?`)) mutate(() => remove(item._id), 'Đã bỏ lưu Hackathon.'); }}><SavedIcon name="bookmark" /></button>
           </div>
-          {item.hackathon && <div className="space-y-2 text-sm text-slate-600">
-            <p className="flex flex-wrap items-center gap-2">
-              <span>Hạn đăng ký: <span className="font-medium text-slate-800">{new Date(item.hackathon.registrationDeadline).toLocaleString('vi-VN')}</span></span>
-              {isPast && <span className="inline-flex rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700 ring-1 ring-red-200">Quá hạn</span>}
-              {item.hackathon.archived && <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Đã lưu trữ</span>}
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              {!item.hackathon.archived && <Link to={`/hackathons/${item.hackathonId}`} className={navButtonClass}>Xem chi tiết</Link>}
-              <a className={navButtonClass} href={item.hackathon.registrationUrl} target="_blank" rel="noopener noreferrer">Trang đăng ký chính thức ↗</a>
+          <div>
+            <h2 className="sh-card-title">{hackathon?.title || 'Hackathon không còn khả dụng'}</h2>
+            {(hackathon?.topic || hackathon?.format) && <p className="mt-2 text-sm text-slate-500">{[hackathon.topic, hackathon.format].filter(Boolean).join(' · ')}</p>}
+          </div>
+          <div className={`sh-deadline sh-deadline-${deadlineTone}`}>
+            <ManagementIcon name="calendar" />
+            <div className="min-w-0"><p className="text-xs font-medium">Hạn đăng ký</p><p className="mt-1 text-sm font-semibold">{time === null ? 'Chưa có thông tin' : <time dateTime={new Date(time).toISOString()}>{formatDeadline(time)}</time>}</p>
+              {isOverdue ? <p className="mt-1 text-xs">Đã quá hạn đăng ký</p> : time !== null && time >= now && <p className="mt-1 text-xs">Còn {remaining >= 1440 ? `${Math.floor(remaining / 1440)} ngày ${Math.floor(remaining % 1440 / 60)} giờ` : remaining >= 60 ? `${Math.floor(remaining / 60)} giờ ${remaining % 60} phút` : `${remaining} phút`}</p>}
             </div>
-          </div>}
-        </div>
-        <div className="flex flex-wrap items-end justify-between gap-3 border-t border-slate-100 pt-3">
-          <label className="min-w-[180px] flex-1 text-xs font-medium text-slate-600">Trạng thái
-            <Input as="select" className="mt-1 w-full max-w-full min-w-0 rounded-lg border border-slate-300 p-2 text-sm font-normal text-slate-900" aria-label={`Trạng thái ${item.hackathon?.title || 'cuộc thi'}`} value={item.status} disabled={busy} onChange={e => mutate(() => registrationsApi.status(item._id, e.target.value), 'Đã cập nhật trạng thái.')}>{Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Input>
-          </label>
-          <Button variant="text" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100" disabled={busy} onClick={() => { if (window.confirm(`Bỏ lưu “${item.hackathon?.title || 'cuộc thi này'}”? Bạn có thể lưu lại từ trang danh sách.`)) mutate(() => registrationsApi.remove(item._id), 'Đã bỏ lưu cuộc thi.'); }}>Bỏ lưu</Button>
-        </div>
-      </article>;
-    })}</div>}
+          </div>
+          <div className="sh-card-footer">
+            <div className="sh-card-actions">
+              {hackathon && !hackathon.archived && <Link className={`${buttonClassName('secondary')} sh-secondary`} to={`/hackathons/${item.hackathonId}`}>Xem chi tiết</Link>}
+              <Button variant={item.status === 'registered' ? 'secondary' : 'primary'} className={item.status === 'registered' ? 'sh-secondary' : 'sh-primary'} disabled={busy} onClick={() => mutate(() => updateStatus(item._id, item.status === 'registered' ? 'saved' : 'registered'), 'Đã cập nhật trạng thái.')}>
+                {item.status === 'registered' ? 'Chuyển về Đã lưu' : 'Đánh dấu đã đăng ký'}
+              </Button>
+            </div>
+            {hackathon?.registrationUrl && <a className="sh-external" href={hackathon.registrationUrl} target="_blank" rel="noopener noreferrer">Trang đăng ký chính thức<SavedIcon name="external" /></a>}
+          </div>
+        </article>;
+      })}</div>}
+      {filtered.length > 0 && <ManagementPagination page={page} totalPages={totalPages} onPrevious={() => setPagination({ key: filterKey, page: Math.max(1, page - 1) })} onNext={() => setPagination({ key: filterKey, page: Math.min(page + 1, totalPages) })} loading={loading} label="Phân trang Hackathon đã lưu" />}
+    </>}
   </section>;
 }

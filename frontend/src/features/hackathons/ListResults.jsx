@@ -9,21 +9,19 @@ export default function ListResults({ state, children, retry, admin = false }) {
     if (state.loading) return <Loading>Đang tải Hackathon…</Loading>;
     if (state.error) return <ErrorMessage message={state.error} onRetry={retry} />;
     const { total, page, limit, items } = state.data;
+    const pages = Math.max(1, Math.ceil(total / limit));
     const change = next => { const params = new URLSearchParams(query); params.set('page', next); setQuery(params); };
-    return <div className="space-y-5"><p role="status" className="text-sm text-slate-600">{total.toLocaleString('vi-VN')} cuộc thi</p>{items.length ? children : <EmptyState title="Không có cuộc thi phù hợp" hint="Thử thay đổi hoặc đặt lại bộ lọc." />}<ManagementPagination total={total} page={page} limit={limit} onChange={change} label="Phân trang Hackathon" /></div>;
+    return <div className="space-y-5"><p role="status" className="text-sm text-slate-600">{total.toLocaleString('vi-VN')} cuộc thi</p>{items.length ? children : <EmptyState title="Không có cuộc thi phù hợp" hint="Thử thay đổi hoặc đặt lại bộ lọc." />}{total > 0 && <ManagementPagination page={page} totalPages={pages} onPrevious={() => change(page > pages ? 1 : page - 1)} onNext={() => change(page + 1)} label="Phân trang Hackathon quản trị" />}</div>;
   }
-  if (state.loading) return <p role="status" className="py-6">Đang tải Hackathon…</p>;
+  if (state.loading) return <Loading>Đang tải Hackathon…</Loading>;
   if (state.error) return <div role="alert" className="my-4 rounded border border-red-200 p-4"><p>{state.error}</p><button onClick={retry} className="mt-3 underline">Thử lại</button></div>;
   const { total, page, limit } = state.data;
   const pages = Math.max(1, Math.ceil(total / limit));
   function change(next) { const params = new URLSearchParams(query); params.set('page', next); setQuery(params); }
   return <>
-    <p role="status" className="my-4">{total} cuộc thi · Trang {page}/{pages}</p>
-    {state.data.items.length ? children : <p className="rounded-xl bg-white p-6">Không có cuộc thi phù hợp. Hãy thay đổi bộ lọc.</p>}
-    <div className="mt-6 flex flex-wrap items-center gap-4" aria-label="Phân trang">
-      <button disabled={page <= 1} onClick={() => change(page - 1)} className="rounded border px-4 py-2 disabled:opacity-40">Trang trước</button>
-      <button disabled={page >= pages} onClick={() => change(page + 1)} className="rounded border px-4 py-2 disabled:opacity-40">Trang sau</button>
-      {page > pages && <button className="underline" onClick={() => change(1)}>Về trang đầu</button>}
-    </div>
+    <p role="status" className="my-4">{total} cuộc thi</p>
+    {state.data.items.length ? children : <EmptyState artwork title="Không có cuộc thi phù hợp." hint="Hãy thay đổi bộ lọc." />}
+    {total > 0 && <ManagementPagination page={page} totalPages={pages} onPrevious={() => change(page > pages ? 1 : page - 1)} onNext={() => change(page + 1)} label="Phân trang khám phá Hackathon" />}
+
   </>;
 }

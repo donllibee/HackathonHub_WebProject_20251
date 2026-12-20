@@ -56,7 +56,7 @@ export default function AdminUsers() {
         <td className="whitespace-nowrap px-4 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${account.role === 'admin' ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-700'}`}>{account.role === 'admin' ? 'Quản trị viên' : 'Thành viên'}</span></td>
         <td className="whitespace-nowrap px-4 py-4 text-slate-600">{account.createdAt ? new Date(account.createdAt).toLocaleDateString('vi-VN') : '—'}</td>
       </tr>)}</tbody></table></div>}
-      <ManagementPagination page={data.page} limit={data.limit} total={data.total} onChange={changePage} label="Phân trang tài khoản" />
+      {data.total > 0 && <ManagementPagination page={data.page} totalPages={Math.max(1, Math.ceil(data.total / data.limit))} onPrevious={() => changePage(data.page > Math.max(1, Math.ceil(data.total / data.limit)) ? 1 : data.page - 1)} onNext={() => changePage(data.page + 1)} label="Phân trang tài khoản" />}
     </>}
   </section>;
 }

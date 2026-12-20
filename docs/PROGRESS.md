@@ -1,5 +1,23 @@
 # Tiến độ dự án
 
+## Checkpoint — Complete Brand Identity Integration (2026-12-21)
+
+**BI INTEGRATION — COMPLETE BRAND IDENTITY APPLIED — FINAL VERIFICATION PENDING.** Branch `feature/brand-identity`; giữ toàn bộ local changes và master `branding/`. Scope A–K theo yêu cầu trực tiếp; mapping/file list/checklist tại [BRAND_INTEGRATION_PLAN](BRAND_INTEGRATION_PLAN.md).
+
+- Tích hợp SVG logo/mark qua shared BrandLogo cho sidebar/mobile/auth/onboarding/verification; favicon SVG/PNG/Apple qua BASE_URL. AuthBrandPanel reuse dark logo + hero + tagline, bỏ gradient/decor cũ; mobile ưu tiên form. Thêm cue active navigation; giữ routes/drawer/hover/focus/avatar/quyền.
+- Inter UI400–700 và Plus Jakarta Sans headings600–700 self-host, font-display swap, đủ glyph tiếng Việt, giữ OFL; font dẫn xuất TTF654,284 bytes vì tooling hiện có thiếu Brotli/WOFF2, không cài dependency. 101 scoped tokens mirror từ master, `.hh-brand` ở html, Tailwind4 namespace; giữ màu semantic/Calendar và input focus rules. Đồng bộ Button/Input/Card/heading qua shared CSS, bỏ override primary dư; profile cover/Discovery accent nhỏ. Full-page session Loading có mark; local loading giữ status text. Empty artwork chọn lọc Saved/Teams/MyTasks/Calendar/search; CTA/reset/error/loading branches giữ nguyên. README dùng banner tương đối.
+- Static parse24 JSX/3 CSS,120 relative imports và CSS URLs resolve;10 master copies/viewBox/PNG/font axes/glyph/licenses/token consistency đạt. So sánh business/state/handler prefix của8 module với HEAD không đổi; không sửa backend/API/AuthContext/status mappings/calendar loader/aggregation/routes/dependencies. `git diff --check` hoàn thành; không tests/build/browser/Database theo yêu cầu, không xác nhận runtime/visual/accessibility PASS.
+- Không blocker source; WOFF2, build/assets deployment base, font swap/overflow/responsive/keyboard/contrast/Network và runtime còn BI Final. Giữ T01–T08/Q13/Q14 và mọi Final/migration gate cũ. Không commit/push/merge/deploy; dừng trước BI Final.
+
+## Checkpoint — Complete Brand Identity Kit (2026-12-20)
+
+**HACKATHONHUB COMPLETE BRAND IDENTITY KIT — COMPLETED — PRODUCT INTEGRATION PENDING.** BI1–BI Final được người dùng yêu cầu thực hiện liên tục; branch `feature/brand-identity` từ `main`, giữ toàn bộ local frontend changes có sẵn.
+
+- Tạo `branding/`: MODULAR HUB, H mark hai module/path master, logo variants, app/favicon 16–512px, KV light/dark 16:9/4:5/1:1/abstract, reusable motifs, iconography reuse, scoped CSS/JSON/Tailwind 4 reference, website/GitHub/presentation/report/social applications; board SVG/PNG/PDF và guidelines Markdown/PDF 14 trang. Tổng 74 SVG +57 PNG +2 PDF; font originals và OFL đi kèm. File map/cách dùng: [Brand Kit](../branding/README.md).
+- Generator chạy thành công; SVG parse/viewBox/render, PNG decode/alpha logo, PDF 14/1 trang, JSON, glyph tiếng Việt và no-byte-duplicate checks đạt. 13 cặp contrast ≥4.5:1; bằng chứng [quality-review](../branding/quality-review.json), [manifest](../branding/asset-manifest.json). Đã xem artwork/contact sheets, board, đủ14 trang PDF qua contact sheet và trang chọn full-size; kiểm tra favicon native16/32/48. Seam kém chi tiết ở16px, silhouette H còn rõ.
+- Chỉ thêm brand kit và checkpoint; không sửa/import frontend/backend/config/dependencies ứng dụng. Tooling Python cài ngoài repo. Không tests/build/browser/DB của ứng dụng vì không có tích hợp; không suy ra runtime/UI/accessibility hay hoàn thành gate cũ. `git diff --check` và kiểm tra file/link kit thực hiện trước bàn giao.
+- Không blocker tạo assets. Giới hạn: RGB/chưa CMYK hoặc printer proof; SVG/PDF outline chữ, đọc/copy qua Markdown; chưa PPTX/DOCX hoặc trademark clearance. Tích hợp logo/favicon/banner/font/token cần yêu cầu riêng; giữ T01–T08 và các Final pending cũ. Không commit/push/merge/deploy; dừng sau BI Final.
+
 
 ## Checkpoint — Global Pagination Standardization (2026-12-20)
 
