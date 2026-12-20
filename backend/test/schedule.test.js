@@ -50,7 +50,7 @@ test('Schedule returns only the caller registrations as calendar DTO, skips dang
     assert.equal(calls.select, fields);
     assert.ok(calls.sort);
     assert.deepEqual(res.value.data.map(item => [item.registrationId, item.status, item.hackathon._id, item.hackathon.endDate]),
-      [['r2', 'registered', 'h2', '2027-01-06T02:00:00.000Z'], ['r4', 'preparing', 'h3', '2027-01-07T02:00:00.000Z'], ['r1', 'saved', 'h1', null]]);
+      [['r2', 'registered', 'h2', '2027-01-06T02:00:00.000Z'], ['r4', 'saved', 'h3', '2027-01-07T02:00:00.000Z'], ['r1', 'saved', 'h1', null]]);
     for (const item of res.value.data) assert.deepEqual(Object.keys(item), ['registrationId', 'status', 'hackathon']);
     for (const key of ['_id', 'title', 'archived', 'registrationDeadline', 'startDate', 'endDate', 'registrationUrl']) assert.ok(key in res.value.data[0].hackathon);
   } finally { [Registration.find, Hackathon.find] = originals; }

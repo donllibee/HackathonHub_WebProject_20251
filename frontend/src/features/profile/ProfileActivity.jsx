@@ -6,7 +6,8 @@ import ErrorMessage from '../../components/ErrorMessage.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Button from '../../components/Button.jsx';
 import { taskStatuses, taskStatusMeta } from '../tasks/taskStatus.js';
-const statuses = { saved: 'Đã lưu', preparing: 'Đang chuẩn bị', registered: 'Đã đăng ký', ...taskStatuses };
+import { registrationStatuses } from '../registrations/registrationStatus.js';
+const statuses = { ...registrationStatuses, ...taskStatuses };
 const dateLabel = value => value ? new Date(value).toLocaleString('vi-VN') : 'Chưa có dữ liệu';
 export function mergeActivity(previous, incoming) {
   return [...new Map([...previous, ...incoming].map(item => [item._id, item])).values()];
@@ -47,7 +48,7 @@ function ActivityList({ kind }) {
         <h3 className="break-words font-semibold">{item.title}</h3>
         {item.team ? <Link className="break-words text-sm text-indigo-700 underline decoration-indigo-200 underline-offset-4 hover:decoration-indigo-700" to={`/teams/${item.team._id}`}>{item.team.name}</Link> : <p className="text-sm text-slate-600">Không còn dữ liệu đội nhóm</p>}
       </>}
-      {item.status && <span className={`inline-block rounded-full px-3 py-1 text-xs ${taskStatusMeta[item.status]?.badge || 'bg-slate-100 text-slate-700'}`}>{statuses[item.status] || 'Chưa xác định'}</span>}
+      {item.status && <span className={`inline-block rounded-full px-3 py-1 text-xs ${taskStatusMeta[item.status]?.badge || (item.status === 'registered' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700')}`}>{statuses[item.status] || 'Chưa xác định'}</span>}
       <p className="text-xs text-slate-500">Cập nhật bản ghi: {dateLabel(item.updatedAt)}</p>
     </li>)}</ul>
     {state.loading && <Loading>Đang tải hoạt động…</Loading>}

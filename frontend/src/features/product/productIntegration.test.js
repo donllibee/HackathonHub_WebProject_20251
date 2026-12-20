@@ -187,8 +187,8 @@ test('MB-T06 title/status combine and reset; mutation/remove retain shared reloa
   find(r.tree, n => n.props?.placeholder === 'Nhập tên cuộc thi…').props.onChange({ target: { value: ' AI ' } }); r.render();
   find(r.tree, n => n.props?.value === '' && n.props.as === 'select').props.onChange({ target: { value: 'registered' } }); r.render(); assert.match(text(r.tree), /Không có cuộc thi/);
   click(button(r.tree, 'Đặt lại bộ lọc')); r.render(); assert.equal(nodes(r.tree).filter(n => n.type === 'article').length, 2);
-  find(r.tree, n => n.props?.value === 'saved' && n.props['aria-label']).props.onChange({ target: { value: 'preparing' } }); await r.flush();
-  click(button(r.tree, 'Bỏ lưu')); await r.flush(); assert.equal(reloads, 2); assert.deepEqual(mutations, [['r1', 'preparing'], 'r1']); r.dispose();
+  find(r.tree, n => n.props?.value === 'saved' && n.props['aria-label']).props.onChange({ target: { value: 'registered' } }); await r.flush();
+  click(button(r.tree, 'Bỏ lưu')); await r.flush(); assert.equal(reloads, 2); assert.deepEqual(mutations, [['r1', 'registered'], 'r1']); r.dispose();
 });
 test('MB-T03 pagination/select/loading/error keep create selection; total pages rounds up', async () => {
   reset(); const r = new Runner(modules.Teams); r.render(); await r.flush(); assert.match(text(r.tree), /Trang 1\/2/);

@@ -48,11 +48,11 @@ async function run() {
       await request('PATCH', route, { status: 'registered' }, who, 404);
       await request('DELETE', route, undefined, who, 404);
     }
-    for (const body of [{}, { status: 'bad' }, { status: 'saved', userId: String(users[1]) }, { status: null }, { status: ['saved'] }]) await request('PATCH', route, body, 0, 400);
+    for (const body of [{}, { status: 'preparing' }, { status: 'bad' }, { status: 'saved', userId: String(users[1]) }, { status: null }, { status: ['saved'] }]) await request('PATCH', route, body, 0, 400);
     await request('PATCH', '/registrations/bad', { status: 'saved' }, 0, 400);
     await request('DELETE', '/registrations/bad', undefined, 0, 400);
     await request('PATCH', `/registrations/${new mongoose.Types.ObjectId()}`, { status: 'saved' }, 0, 404);
-    for (const status of ['preparing', 'registered', 'saved', 'registered']) assert.equal((await request('PATCH', route, { status }, 0, 200)).status, status);
+    for (const status of ['saved', 'registered', 'saved', 'registered']) assert.equal((await request('PATCH', route, { status }, 0, 200)).status, status);
     assert.equal((await Registration.findById(saved._id)).status, 'registered');
     const race = await Promise.all([0, 1].map(() => fetch(root + '/registrations', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokens[0]}` }, body: JSON.stringify({ hackathonId: String(hacks[1]) }) })));
     assert.deepEqual(race.map(r => r.status).sort(), [201, 409]); passed++;
@@ -63,7 +63,7 @@ async function run() {
     await request('GET', `/hackathons/${hacks[2]}`, undefined, 0, 404);
     const archived = (await request('GET', '/registrations', undefined, 0, 200)).find(r => r.hackathonId === String(hacks[2]));
     assert.equal(archived.hackathon.archived, true);
-    await request('PATCH', `/registrations/${archived._id}`, { status: 'preparing' }, 0, 200);
+    await request('PATCH', `/registrations/${archived._id}`, { status: 'saved' }, 0, 200);
     for (let i = 0; i < 2; i++) {
       const _id = new mongoose.Types.ObjectId(); teams.push(_id);
       await Team.create({ _id, name: `Phase5 team ${i}`, hackathonId: hacks[i], leaderId: users[i], memberIds: [users[i]] });

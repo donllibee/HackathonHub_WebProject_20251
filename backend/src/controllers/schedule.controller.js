@@ -1,3 +1,4 @@
+const normalizeRegistrationStatus = require('../utils/registrationStatus');
 const Registration = require('../models/Registration');
 const Hackathon = require('../models/Hackathon');
 
@@ -20,7 +21,7 @@ exports.get = async (req, res) => {
     .filter(item => byId.has(String(item.hackathonId)))
     .map(item => ({
       registrationId: item._id,
-      status: item.status,
+      status: normalizeRegistrationStatus(item.status),
       hackathon: byId.get(String(item.hackathonId)),
     }))
     .sort((a, b) => new Date(a.hackathon.startDate) - new Date(b.hackathon.startDate)

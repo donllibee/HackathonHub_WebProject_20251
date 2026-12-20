@@ -1,6 +1,12 @@
 # Hợp đồng API
 
-Nguồn: PDF trang 4, 6-10. Health, Auth, Hackathon, Team/Task và Registration/Dashboard đã triển khai/kiểm thử với Atlas thật. Tất cả đường dẫn trong bảng có prefix `/api`. Quyết định Phase 5 bên dưới đóng Q06–Q08 và Q10 cho Registration/Dashboard.
+## REG — Registration Status Simplification (2026-12-20)
+
+**REG — REGISTRATION STATUS SIMPLIFICATION COMPLETED — MIGRATION AND RUNTIME VERIFICATION PENDING.** Branch feature/calendar-enhancement, HEAD85a575c; bảo toàn CAL0–CAL2/local changes.
+
+- Schema/validation chỉ saved/registered; shared read compatibility preparing→saved tại Registration/Schedule/Profile DTO. UI shared mapping hai trạng thái Slate/Emerald; bỏ preparing option/filter/badge/legend. Discovery/Detail shared SaveButton, Statistics counts/Dashboard logic đã tương thích, không đổi Task Workflow/auth/membership/archive.
+- Migration manual idempotent có dry-run/explicit target+confirm/count/report, không startup hook. Quy trình và compatibility tại [DATABASE](DATABASE.md#reg--registration-status-simplification-2026-12-20). Chưa chạy DB/migration/tests/build/browser.
+- Cập nhật test expectations/harness (chưa chạy), static source/consumer review + git diff --check hoàn tất. Chưa biết số legacy records; old writers/concurrent data/runtime/UI còn pending. CAL Final checklist giữ nguyên, dừng trước CAL2-R; không commit/push/merge/deploy.
 
 ## Quy ước chung
 
@@ -52,7 +58,7 @@ Ví dụ response list theo hợp đồng phân trang chi tiết trang 7 (trang 
 
 ## Team - TV3 (trang 8)
 
-Chốt Phase 4 ngày 2026-12-15: name trim 1–100; body/query lạ 400. ID sai 400; không tồn tại/không thuộc đội 404 (Admin cũng vậy); Member thiếu quyền thao tác 403. GET list trả mảng, sort createdAt giảm rồi _id giảm. Team record giữ `_id,name,hackathonId,leaderId,memberIds,createdAt,updatedAt`, thêm `hackathon` summary `{_id,title,archived,registrationDeadline,startDate,registrationUrl}` và `members` `{_id,name,avatarColor?,email?}` (privacy contract PROFILE D bên dưới); không `__v`. Không thêm endpoint detail Hackathon archived; summary đủ cho Team. Q06–Q08 của Registration giữ đến Phase 5.
+Chốt Phase 4 ngày 2026-12-15: name trim 1–100; body/query lạ 400. ID sai 400; không tồn tại/không thuộc đội 404 (Admin cũng vậy); Member thiếu quyền thao tác 403. GET list trả mảng, sort createdAt giảm rồi _id giảm. Team record giữ `_id,name,hackathonId,leaderId,memberIds,createdAt,updatedAt`, thêm `hackathon` summary `{_id,title,archived,registrationDeadline,startDate,endDate?,registrationUrl}` và `members` `{_id,name,avatarColor?,email?}` (privacy contract PROFILE D bên dưới); không `__v`. Không thêm endpoint detail Hackathon archived; summary đủ cho Team. Q06–Q08 của Registration giữ đến Phase 5.
 
 | Method | Path | Quyền | Body | Thành công: data |
 | --- | --- | --- | --- | --- |
@@ -100,6 +106,8 @@ Submit ghi submittedAt mới, giữ reviewedAt/lastReviewDecision/reviewComment 
 Reassign khác người trên done trả409 yêu cầu reopen. General edit/status không thể reopen. POST `/api/teams/:id/tasks/:taskId/reopen` đã được người dùng duyệt trong MT1, body bắt buộc `{}`, chỉ current Leader, chỉ done→in_progress, assignee phải còn current member. Reset cả bốn review metadata trong Team transaction. Guest401, nonmember/scoped missing404, non-Leader403, body sai hoặc assignee không hợp lệ400, trạng thái không phải done409. Response200 `{data:task}`. Request lặp sau thành công trả409, không reset lại công việc đang thực hiện.
 
 Legacy records tiếp tục đọc nguyên trạng, không backfill done hay tạo review giả. Rejected todo cũ vẫn hiển thị feedback, nhận việc rồi gửi duyệt theo workflow. Done cũ có thể sửa nội dung, không chuyển trạng thái/giao khác người qua edit. Existing clients phải bỏ status khỏi general edit. Runtime/DB/concurrency và regression đang pending MT Final.
+
+CAL1 (2026-12-20): Team Hackathon summary bổ sung optional endDate từ existing batch query, gồm archived trong current membership scope. Thiếu/null thì bỏ mốc kết thúc. Không đổi Registration DTO, schema/index, query count, quyền hoặc Hackathon Detail/archive policy.
 
 ## Personal Tasks — MT2 (2026-12-20)
 
@@ -153,7 +161,7 @@ Initial loading/failure/loaded-empty/no-match được phân biệt. Refresh gi�
 | DELETE | /registrations/:id | Chủ sở hữu | Không | 200 null |
 | GET | /dashboard | Login | Không | 200 {savedCount,registeredCount,assignedCount,doneCount,upcomingDeadlines,recentTasks} |
 
-Chỉ lưu Hackathon chưa archived, trùng 409; status saved/preparing/registered. Không nhận userId từ body, không đọc/sửa registration người khác.
+Chỉ lưu Hackathon chưa archived, trùng 409; status saved/registered. Không nhận userId từ body, không đọc/sửa registration người khác.
 
 Dashboard chỉ từ registration của mình và Task được giao thuộc đội hiện tại mà mình là thành viên:
 
@@ -267,7 +275,7 @@ Cursor kind khớp category, updatedAt ISO UTC canonical YYYY-MM-DDTHH:mm:ss.sss
 
 Response200 {data:{items:[],nextCursor:null}}; nextCursor chỉ có khi còn bản ghi, chứa sort key cuối trang hiển thị. DTO:
 
-- Registration: {_id,status,createdAt,updatedAt,hackathon:{_id,title,archived}|null}; userId=owner, status saved/preparing/registered hiện tại.
+- Registration: {_id,status,createdAt,updatedAt,hackathon:{_id,title,archived}|null}; userId=owner, status saved/registered hiện tại.
 - Team: {_id,name,relationship:leader/member,createdAt,updatedAt,hackathon:{_id,title,archived}|null}; memberIds chứa owner. createdAt là ngày tạo đội, không ngày owner tham gia.
 - Task: {_id,title,status,updatedAt,team:{_id,name}|null}; assigneeId=owner và teamId trong đội hiện tại. Không description/deadline/member/email/history/completedAt.
 

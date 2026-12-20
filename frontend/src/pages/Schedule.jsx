@@ -1,115 +1,155 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getSchedule } from '../api/registrations.js';
-import usePersonalData from '../features/registrations/usePersonalData.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import loadCalendar from '../features/schedule/loadCalendar.js';
 import {
   addMonths, buildEvents, buildMonthCells, currentMonth, dateKey, eventsByDay, formatDayHeading,
-  formatTime, monthEvents, statusLabels,
+  formatTime, monthEvents, monthRange,
 } from '../features/schedule/calendar.js';
 import Button from '../components/Button.jsx';
 import Loading from '../components/Loading.jsx';
-import EmptyState from '../components/EmptyState.jsx';
+
 import ErrorMessage from '../components/ErrorMessage.jsx';
 
 const weekdays = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
-const statusStyles = {
-  saved: { chip: 'bg-slate-50 text-slate-800 ring-slate-200', badge: 'bg-slate-100 text-slate-700 ring-slate-200', dot: 'bg-slate-500' },
-  preparing: { chip: 'bg-indigo-50 text-indigo-900 ring-indigo-200', badge: 'bg-indigo-50 text-indigo-700 ring-indigo-200', dot: 'bg-indigo-500' },
-  registered: { chip: 'bg-emerald-50 text-emerald-900 ring-emerald-200', badge: 'bg-emerald-50 text-emerald-700 ring-emerald-200', dot: 'bg-emerald-500' },
+const badgeStyles = {
+  saved: 'bg-[#F1F5F9] text-[#475569]', todo: 'bg-[#F1F5F9] text-[#475569]',
+  in_progress: 'bg-[#DBEAFE] text-[#1D4ED8]', in_review: 'bg-[#EDE9FE] text-[#6D28D9]',
+  registered: 'bg-[#D1FAE5] text-[#047857]', done: 'bg-[#D1FAE5] text-[#047857]',
 };
 const typeStyles = {
-  deadline: { bar: 'border-l-amber-500', dot: 'bg-amber-500' },
-  start: { bar: 'border-l-indigo-500', dot: 'bg-indigo-500' },
-  end: { bar: 'border-l-emerald-500', dot: 'bg-emerald-500' },
+  registration_deadline: { bar: 'border-l-[#4F46E5]', dot: 'bg-[#4F46E5]' },
+  task_deadline: { bar: 'border-l-[#D97706]', dot: 'bg-[#D97706]' },
 };
-
-function EventChip({ event }) {
-  const status = statusStyles[event.status] || statusStyles.saved;
-  const type = typeStyles[event.type] || { bar: 'border-l-slate-400' };
-  const className = `block min-w-0 rounded-md border-l-4 px-2 py-1 ring-1 ${type.bar} ${status.chip}`;
-  const label = `${event.typeLabel}: ${event.title} (${event.statusLabel})${event.archived ? ' - Đã lưu trữ' : ''}`;
-  const content = <>
-    <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-600">{formatTime(event.date)} · {event.typeShort}</span>
-    <span className="block break-words text-xs font-semibold leading-snug">{event.title}</span>
-  </>;
-  if (event.archived) return <div className={className} title={label} aria-label={label}>{content}</div>;
-  return <Link to={`/hackathons/${encodeURIComponent(event.hackathonId)}`} className={`${className} motion-safe:transition-shadow hover:ring-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700`} title={label} aria-label={label}>{content}</Link>;
+function eventSurface(event) {
+  if (isOverdue(event)) return 'bg-[#FEE2E2] text-[#B91C1C]';
+  if (event.category === 'task' || event.status === 'registered') return 'bg-[#DCFCE7] text-[#166534]';
+  return 'bg-[#F1F5F9] text-[#475569]';
 }
-
-function Agenda({ events }) {
-  const groups = [];
-  for (const event of events) {
-    const last = groups[groups.length - 1];
-    if (last?.key === event.dateKey) last.events.push(event);
-    else groups.push({ key: event.dateKey, date: event.date, events: [event] });
-  }
-  if (!groups.length) return <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-600">Không có sự kiện nào trong tháng này. Dùng nút chuyển tháng để xem các tháng khác.</p>;
-  return <ol className="space-y-4">
-    {groups.map(group => <li key={group.key}>
-      <h4 className="text-sm font-bold text-slate-800">{formatDayHeading(group.date)}</h4>
-      <ul className="mt-2 space-y-2">
-        {group.events.map(event => {
-          const status = statusStyles[event.status] || statusStyles.saved;
-          const type = typeStyles[event.type] || { dot: 'bg-slate-400' };
-          return <li key={event.key} className="flex flex-wrap items-start gap-x-3 gap-y-1 rounded-lg border border-slate-200 p-3 text-sm">
-            <span className="inline-flex items-center gap-1.5 tabular-nums text-slate-600"><span className={`h-2 w-2 rounded-full ${type.dot}`} aria-hidden="true" />{formatTime(event.date)}</span>
-            <span className="font-medium text-slate-700">{event.typeLabel}</span>
-            {event.archived
-              ? <span className="min-w-0 break-words font-semibold text-slate-800">{event.title}</span>
-              : <Link to={`/hackathons/${encodeURIComponent(event.hackathonId)}`} className="min-w-0 break-words font-semibold text-indigo-700 underline underline-offset-4">{event.title}</Link>}
-            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${status.badge}`}>{event.statusLabel}</span>
-            {event.archived && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200">Đã lưu trữ</span>}
-          </li>;
-        })}
-      </ul>
+function isOverdue(event) {
+  return event.date.getTime() < Date.now() && (event.category === 'task' ? event.status !== 'done' : event.status === 'saved');
+}
+function StatusBadges({ event }) {
+  return <span className="inline-flex flex-wrap gap-1 text-xs">
+    {event.status && <span className={`rounded-full px-2 py-0.5 ${badgeStyles[event.status] || ''}`}>{event.statusLabel}</span>}
+    {isOverdue(event) && <span className="rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[#B91C1C]">Quá hạn</span>}
+  </span>;
+}
+function EventChip({ event }) {
+  const label = `${event.typeLabel}: ${event.title}, ${formatTime(event.date)}, ${event.statusLabel || ''}${isOverdue(event) ? ', Quá hạn' : ''}`;
+  const content = <><span className="shrink-0 tabular-nums">{formatTime(event.date)}</span><span className="min-w-0 truncate">{event.title}</span></>;
+  const className = `flex h-6 min-w-0 items-center gap-1 overflow-hidden rounded border-l-[3px] px-1 text-xs ${typeStyles[event.type].bar} ${eventSurface(event)} focus-visible:outline-2 focus-visible:outline-indigo-700`;
+  return event.href ? <Link to={event.href} className={className} aria-label={label} title={label}>{content}</Link> : <div className={className} aria-label={label} title={label}>{content}</div>;
+}
+function Agenda({ events, hasEvents }) {
+  if (!events.length) return <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-600">{hasEvents ? 'Không có sự kiện phù hợp bộ lọc.' : 'Không có sự kiện trong ngày này.'}</p>;
+  return <ol className="divide-y divide-slate-100 bg-white">
+    {events.map(event => <li key={event.key} className="grid min-h-[64px] grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 py-3 text-sm sm:grid-cols-[4rem_minmax(0,1fr)_minmax(0,auto)]">
+      <time dateTime={event.date.toISOString()} className="font-medium tabular-nums text-slate-600">{formatTime(event.date)}</time>
+      <div className={`min-w-0 border-l-[3px] pl-3 ${typeStyles[event.type].bar}`}>
+        {event.href ? <Link to={event.href} className="break-words [overflow-wrap:anywhere] font-semibold text-slate-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-indigo-700" aria-label={`${event.typeLabel}: ${event.title}, ${formatTime(event.date)}, ${event.statusLabel || ''}${isOverdue(event) ? ', Quá hạn' : ''}`}>{event.title}</Link> : <span className="break-words [overflow-wrap:anywhere] font-semibold text-slate-800">{event.title}</span>}
+        <p className="mt-1 break-words [overflow-wrap:anywhere] text-xs text-slate-500">{event.category === 'task' ? `Công việc · ${event.teamName}` : 'Hackathon · Hạn đăng ký'}</p>
+      </div>
+      <div className="col-start-2 min-w-0 sm:col-start-3 sm:max-w-56"><StatusBadges event={event} /></div>
     </li>)}
   </ol>;
 }
-
 export default function Schedule() {
-  const [state, reload] = usePersonalData(getSchedule);
-  const [cursor, setCursor] = useState(() => currentMonth());
-  if (state.loading) return <Loading>Đang tải lịch cuộc thi…</Loading>;
-  if (state.error) return <section><ErrorMessage message={state.error} onRetry={reload} /></section>;
-  const items = state.data || [];
-  if (!items.length) return <section className="space-y-5">
-    <div>
-      <h1 className="text-2xl font-bold sm:text-3xl">Lịch cuộc thi</h1>
-      <p className="mt-1 text-slate-600">Các mốc thời gian của những cuộc thi bạn đang theo dõi.</p>
-    </div>
-    <EmptyState title="Chưa theo dõi cuộc thi nào." hint="Lưu cuộc thi từ danh sách để hạn đăng ký và lịch diễn ra xuất hiện trên lịch." to="/" cta="Khám phá Hackathon" />
-  </section>;
+  const { user, sessionId } = useAuth();
+  return <CalendarWorkspace key={`${user?._id}:${sessionId.current}`} />;
+}
 
-  const events = buildEvents(items);
+function CalendarWorkspace() {
+  const { sessionId } = useAuth();
+  const generation = useRef(sessionId.current).current;
+  const token = useRef(sessionStorage.getItem('authToken')).current;
+  const [cursor, setCursor] = useState(() => currentMonth());
+  const [selectedDate, setSelectedDate] = useState(() => dateKey(new Date()));
+  const daySection = useRef(null);
+  const [filter, setFilter] = useState('all');
+  const [revision, setRevision] = useState(0);
+  const [state, setState] = useState({ loading: true });
+  const sequence = useRef(0);
+  const range = monthRange(cursor.year, cursor.month);
+  const requestKey = `${range.dueFrom}:${range.dueTo}:${revision}`;
+  const latestKey = useRef(requestKey);
+  latestKey.current = requestKey;
+  useEffect(() => {
+    const controller = new AbortController();
+    const request = ++sequence.current;
+    const isCurrent = () => !controller.signal.aborted && request === sequence.current
+      && latestKey.current === requestKey && sessionId.current === generation
+      && sessionStorage.getItem('authToken') === token;
+    setState({ loading: true, key: requestKey });
+    loadCalendar(range, controller.signal, isCurrent).then(data => {
+      if (isCurrent()) setState({ data, key: requestKey });
+    }).catch(error => {
+      if (isCurrent()) {
+        controller.abort();
+        setState({ key: requestKey, error: error.response?.data?.message || error.message || 'Không thể kết nối máy chủ.' });
+      }
+    });
+    return () => controller.abort();
+  }, [requestKey, generation, token, sessionId]);
+  const reload = () => setRevision(value => value + 1);
+  if (sessionId.current !== generation || sessionStorage.getItem('authToken') !== token
+    || state.loading || state.key !== requestKey) return <Loading>Đang tải lịch cuộc thi…</Loading>;
+  if (state.error) return <section><ErrorMessage message={state.error} onRetry={reload} /></section>;
+  const { saved: items, teams, tasks } = state.data;
+
+  const events = buildEvents(items, teams, tasks);
   const cells = buildMonthCells(cursor.year, cursor.month);
   const weeks = Array.from({ length: 6 }, (_, index) => cells.slice(index * 7, index * 7 + 7));
-  const byDay = eventsByDay(events);
-  const inMonth = monthEvents(events, cursor.year, cursor.month);
+  const filtered = events.filter(event => filter === 'all' || event.category === filter);
+  const byDay = eventsByDay(filtered);
+  const allInMonth = monthEvents(events, cursor.year, cursor.month);
+  const inMonth = monthEvents(filtered, cursor.year, cursor.month);
   const todayKey = dateKey(new Date());
-  const changeMonth = delta => setCursor(value => addMonths(value, delta));
+  const changeMonth = delta => {
+    const next = addMonths(cursor, delta);
+    setCursor(next);
+    setSelectedDate(dateKey(new Date(next.year, next.month, 1)));
+  };
+  const selectDay = (key, scroll = false) => {
+    setSelectedDate(key);
+    if (scroll) { daySection.current?.scrollIntoView({ block: 'start' }); daySection.current?.focus({ preventScroll: true }); }
+  };
+  const dayEvents = byDay.get(selectedDate) || [];
+  const selectedDay = new Date(...selectedDate.split('-').map((value, index) => Number(value) - (index === 1 ? 1 : 0)));
 
   return <section className="space-y-5">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">Lịch cuộc thi</h1>
-        <p className="mt-1 text-slate-600">Các mốc thời gian của những cuộc thi bạn đang theo dõi.</p>
+        <h1 className="text-2xl font-bold sm:text-3xl">Lịch</h1>
+        <p className="mt-1 text-slate-600">Theo dõi hạn đăng ký Hackathon và hạn công việc.</p>
       </div>
-      <Link to="/my-hackathons" className="inline-flex min-h-11 items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-medium text-indigo-700 no-underline hover:bg-indigo-100">Quản lý đã lưu</Link>
     </div>
 
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
         <div>
           <h2 className="text-lg font-bold" aria-live="polite">Tháng {cursor.month + 1}/{cursor.year}</h2>
-          <p className="text-sm text-slate-600">Đang theo dõi {items.length} cuộc thi · {inMonth.length} sự kiện trong tháng</p>
+          <p className="text-sm text-slate-600">{inMonth.length} / {allInMonth.length} sự kiện trong tháng</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => changeMonth(-1)} aria-label="Tháng trước">‹ Tháng trước</Button>
-          <Button variant="secondary" onClick={() => setCursor(currentMonth())}>Hôm nay</Button>
+          <Button variant="secondary" onClick={() => { setCursor(currentMonth()); setSelectedDate(dateKey(new Date())); }}>Hôm nay</Button>
           <Button variant="secondary" onClick={() => changeMonth(1)} aria-label="Tháng sau">Tháng sau ›</Button>
         </div>
       </div>
 
+      <div className="flex flex-wrap gap-2 p-4" role="group" aria-label="Loại sự kiện">
+        {[['all', 'Tất cả'], ['hackathon', 'Hackathon'], ['task', 'Công việc']].map(([value, label]) => <Button key={value} variant={filter === value ? 'primary' : 'secondary'} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</Button>)}
+      </div>
+      <div className="flex flex-wrap gap-x-6 gap-y-2 px-4 pb-3 text-xs text-slate-600" aria-label="Chú thích sự kiện">
+        <div className="flex flex-wrap items-center gap-3"><span className="font-semibold">Phân loại:</span><span className="inline-flex items-center gap-1"><span className="h-3 w-[3px] bg-[#4F46E5]" aria-hidden="true" />Hackathon</span><span className="inline-flex items-center gap-1"><span className="h-3 w-[3px] bg-[#D97706]" aria-hidden="true" />Công việc</span></div>
+        <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">Tình trạng:</span><span className="rounded bg-[#F1F5F9] px-2 py-1 text-[#475569]">Đang theo dõi</span><span className="rounded bg-[#DCFCE7] px-2 py-1 text-[#166534]">Đã đăng ký / Công việc</span><span className="rounded bg-[#FEE2E2] px-2 py-1 text-[#B91C1C]">Quá hạn</span></div>
+      </div>
+      <div className="px-4 pb-3 md:hidden">
+        <label className="block text-sm font-medium">Chọn ngày
+          <input type="date" value={selectedDate} min={dateKey(new Date(cursor.year, cursor.month, 1))} max={dateKey(new Date(cursor.year, cursor.month + 1, 0))} onChange={event => { if (cells.some(cell => cell.inMonth && cell.key === event.target.value)) selectDay(event.target.value); }} className="mt-1 block min-h-11 w-full rounded border border-slate-300 px-3 focus-visible:outline-2 focus-visible:outline-indigo-700" />
+        </label>
+      </div>
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[720px] table-fixed border-collapse text-left">
           <thead>
@@ -122,15 +162,15 @@ export default function Schedule() {
               {week.map(cell => {
                 const dayEvents = cell.inMonth ? (byDay.get(cell.key) || []) : [];
                 const isToday = cell.key === todayKey;
-                return <td key={cell.key} className={`h-28 border-b border-r border-slate-100 p-1.5 align-top last:border-r-0 ${cell.inMonth ? 'bg-white' : 'bg-slate-50'}`}>
-                  <div className="mb-1 flex items-center">
-                    <span aria-current={isToday ? 'date' : undefined} className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-semibold ${isToday ? 'bg-indigo-700 text-white' : cell.inMonth ? 'text-slate-800' : 'text-slate-400'}`}>
-                      {cell.day}{isToday && <span className="sr-only"> (hôm nay)</span>}
-                    </span>
+                const selected = cell.key === selectedDate;
+                return <td key={cell.key} className={`border-b border-r border-slate-100 p-1 align-top ${selected ? 'bg-[#EEF2FF] ring-1 ring-inset ring-indigo-500' : cell.inMonth ? 'bg-white' : 'bg-slate-50'}`}>
+                  <div className="h-40 overflow-hidden">
+                    <button type="button" disabled={!cell.inMonth} onClick={() => selectDay(cell.key)} aria-pressed={selected} aria-label={`Chọn ${formatDayHeading(cell.date)}`} aria-current={isToday ? 'date' : undefined} className={`mb-1 flex h-7 w-full items-center rounded px-1 text-xs focus-visible:outline-2 focus-visible:outline-indigo-700 ${!cell.inMonth ? 'text-slate-400' : ''}`}>
+                      <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${isToday ? 'bg-indigo-700 text-white' : ''}`}>{cell.day}</span>
+                    </button>
+                    <ul className="space-y-1">{dayEvents.slice(0, 3).map(event => <li key={event.key}><EventChip event={event} /></li>)}</ul>
+                    {dayEvents.length > 3 && <button type="button" onClick={() => selectDay(cell.key, true)} className="mt-1 block h-6 w-full truncate text-left text-xs font-semibold text-indigo-700 focus-visible:outline-2" aria-label={`Xem thêm ${dayEvents.length - 3} sự kiện, ${formatDayHeading(cell.date)}`}>+{dayEvents.length - 3} sự kiện khác</button>}
                   </div>
-                  <ul className="space-y-1">
-                    {dayEvents.map(event => <li key={event.key}><EventChip event={event} /></li>)}
-                  </ul>
                 </td>;
               })}
             </tr>)}
@@ -138,19 +178,12 @@ export default function Schedule() {
         </table>
       </div>
 
-      <div className="border-t border-slate-200 p-4">
-        <h3 className="mb-3 text-lg font-bold">Sự kiện trong tháng</h3>
-        <Agenda events={inMonth} />
+      <div ref={daySection} tabIndex={-1} className="border-t border-slate-200 p-4 focus-visible:outline-2 focus-visible:outline-indigo-700">
+        <h3 className="mb-1 text-lg font-bold">Sự kiện trong ngày</h3><p className="mb-3 text-sm" aria-live="polite">{formatDayHeading(selectedDay)} · {dayEvents.length} sự kiện</p>
+        <Agenda events={dayEvents} hasEvents={events.some(event => event.dateKey === selectedDate)} />
       </div>
     </div>
 
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-600">
-      <span className="font-semibold text-slate-700">Chú thích:</span>
-      {Object.entries(statusLabels).map(([key, label]) => <span key={key} className="inline-flex items-center gap-1.5"><span className={`h-2.5 w-2.5 rounded-full ${statusStyles[key].dot}`} aria-hidden="true" />{label}</span>)}
-      <span className="inline-flex items-center gap-1.5"><span className="h-3 w-1 rounded-sm bg-amber-500" aria-hidden="true" />Hạn ĐK</span>
-      <span className="inline-flex items-center gap-1.5"><span className="h-3 w-1 rounded-sm bg-indigo-500" aria-hidden="true" />Bắt đầu</span>
-      <span className="inline-flex items-center gap-1.5"><span className="h-3 w-1 rounded-sm bg-emerald-500" aria-hidden="true" />Kết thúc</span>
-      <span>Thời gian hiển thị theo giờ địa phương.</span>
-    </div>
+    <p className="text-xs text-slate-600">Thời gian hiển thị theo giờ địa phương.</p>
   </section>;
 }
