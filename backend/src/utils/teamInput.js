@@ -13,7 +13,7 @@ function taskInput(value, patch = false, statusOnly = false) {
   if ('title' in result) result.title = text(result.title, 200);
   if ('description' in result) result.description = text(result.description, 10000, true);
   if ('assigneeId' in result) id(result.assigneeId);
-  if ('status' in result && !['todo', 'in_progress', 'done'].includes(result.status)) fail(400, 'Trạng thái không hợp lệ.');
+  if ('status' in result && !['todo', 'in_progress', 'in_review', 'done'].includes(result.status)) fail(400, 'Trạng thái không hợp lệ.');
   if ('dueDate' in result) {
     const value = result.dueDate;
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value) || !Number.isFinite(Date.parse(value))) fail(400, 'Deadline không hợp lệ.');

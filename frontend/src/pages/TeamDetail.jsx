@@ -9,44 +9,59 @@ import Button from '../components/Button.jsx';
 import Input from '../components/Input.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 
-const statuses = { todo: 'Cần làm', in_progress: 'Đang làm', done: 'Hoàn thành' };
+const statuses = { todo: 'Cần làm', in_progress: 'Đang làm', in_review: 'Chờ duyệt', done: 'Hoàn thành' };
 const statusMeta = {
   todo: {
     dot: 'bg-slate-400',
-    active: 'border-slate-400 bg-slate-200/80 text-slate-900 font-semibold shadow-sm',
-    idle: 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900',
     checked: 'peer-checked:border-slate-400 peer-checked:bg-slate-200/80 peer-checked:text-slate-900 peer-checked:font-semibold',
   },
   in_progress: {
     dot: 'bg-indigo-500',
-    active: 'border-indigo-300 bg-indigo-100 text-indigo-800 font-semibold shadow-sm',
-    idle: 'border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50/70 hover:text-indigo-700',
     checked: 'peer-checked:border-indigo-300 peer-checked:bg-indigo-100 peer-checked:text-indigo-800 peer-checked:font-semibold',
+  },
+  in_review: {
+    dot: 'bg-amber-500',
+    checked: 'peer-checked:border-amber-300 peer-checked:bg-amber-100 peer-checked:text-amber-800 peer-checked:font-semibold',
   },
   done: {
     dot: 'bg-emerald-500',
-    active: 'border-emerald-300 bg-emerald-100 text-emerald-800 font-semibold shadow-sm',
-    idle: 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/70 hover:text-emerald-700',
     checked: 'peer-checked:border-emerald-300 peer-checked:bg-emerald-100 peer-checked:text-emerald-800 peer-checked:font-semibold',
   },
 };
-const navButtonClass = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 motion-safe:transition-colors hover:border-indigo-300 hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+const navButtonClass = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 no-underline motion-safe:transition-colors hover:border-indigo-300 hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
 const navButtonActiveClass = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-100 px-3.5 py-2 text-sm font-semibold text-indigo-800 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+
+function formatCountdown(expiresAt, nowMs) {
+  if (!expiresAt) return '00:00';
+  const remainingSec = Math.max(0, Math.floor((new Date(expiresAt).getTime() - nowMs) / 1000));
+  const min = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+  const sec = String(remainingSec % 60).padStart(2, '0');
+  return `${min}:${sec}`;
+}
 
 export default function TeamDetail({ board = false }) {
   const { id } = useParams(), { user } = useAuth();
   const [data, setData] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [revision, setRevision] = useState(0);
+  const [notice, setNotice] = useState('');
   const [editor, setEditor] = useState(null);
   const [taskQuery, setTaskQuery] = useState(''), [assigneeFilter, setAssigneeFilter] = useState(''), [overdueOnly, setOverdueOnly] = useState(false);
+  const [inviteState, setInviteState] = useState({ hasActiveCode: false, expiresAt: null, code: '' });
+  const [inviteBusy, setInviteBusy] = useState(false), [inviteError, setInviteError] = useState(''), [copied, setCopied] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [reviewComments, setReviewComments] = useState({});
   const editorRef = useRef(null), editorSequence = useRef(0), pending = useRef(null);
   const taskFormRef = useRef(null), taskTitleRef = useRef(null), createButtonRef = useRef(null), editorTrigger = useRef(null);
   const routeRef = useRef({ id });
   if (routeRef.current.id !== id) routeRef.current = { id };
   const editing = editor?.task;
+  const leader = data?.team.leaderId === user?._id;
+
   useEffect(() => {
     setData(null); setEditor(null); editorRef.current = null;
-    pending.current = null; setBusy(false);
+    pending.current = null; setBusy(false); setNotice('');
     setTaskQuery(''); setAssigneeFilter(''); setOverdueOnly(false);
+    setInviteState({ hasActiveCode: false, expiresAt: null, code: '' });
+    setInviteError(''); setCopied(false); setReviewComments({});
   }, [id]);
   useEffect(() => {
     const controller = new AbortController(); setError('');
@@ -54,11 +69,34 @@ export default function TeamDetail({ board = false }) {
     return () => controller.abort();
   }, [id, revision]);
   useEffect(() => {
+    if (!leader || !teamsApi.inviteStatus) return;
+    const controller = new AbortController();
+    teamsApi.inviteStatus(id, controller.signal)
+      .then(result => {
+        if (!controller.signal.aborted && result) {
+          setInviteState(prev => ({
+            hasActiveCode: result.hasActiveCode,
+            expiresAt: result.expiresAt,
+            code: prev.expiresAt === result.expiresAt ? prev.code : '',
+          }));
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [id, leader]);
+  useEffect(() => {
+    if (!inviteState.expiresAt) return;
+    setNowMs(Date.now());
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [inviteState.expiresAt]);
+  useEffect(() => {
     if (!editor) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     taskFormRef.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
     taskTitleRef.current?.focus({ preventScroll: true });
   }, [editor]);
+
   function openEditor(task, trigger) {
     const next = { key: ++editorSequence.current, task };
     editorTrigger.current = trigger; editorRef.current = next; setEditor(next);
@@ -69,27 +107,79 @@ export default function TeamDetail({ board = false }) {
     const trigger = editorTrigger.current;
     (trigger?.isConnected ? trigger : createButtonRef.current)?.focus();
   }
-  async function act(action, onDone) {
+  async function act(action, onDone, successMessage = '') {
     if (pending.current) return;
     const request = routeRef.current; pending.current = request;
-    setBusy(true); setError('');
+    setBusy(true); setError(''); setNotice('');
     try {
       await action();
       if (routeRef.current !== request) return;
+      if (successMessage) setNotice(successMessage);
       onDone?.(); setRevision(v => v + 1);
     }
     catch (e) { if (routeRef.current === request) setError(e.response?.data?.message || 'Không kết nối được máy chủ.'); }
     finally { if (pending.current === request) { pending.current = null; setBusy(false); } }
   }
-  const leader = data?.team.leaderId === user?._id;
+  function submitReview(task, decision) {
+    const comment = (reviewComments[task._id] || '').trim();
+    if (!comment) {
+      setError('Vui lòng nhập nhận xét trước khi chấp nhận hoặc không chấp nhận công việc.');
+      return;
+    }
+    act(
+      () => teamsApi.reviewTask(id, task._id, decision, comment),
+      () => setReviewComments(prev => ({ ...prev, [task._id]: '' })),
+      decision === 'approve'
+        ? `Đã duyệt hoàn thành công việc “${task.title}”.`
+        : `Đã trả công việc “${task.title}” về Cần làm kèm nhận xét.`
+    );
+  }
+  async function generateInvite() {
+    if (inviteBusy) return;
+    setInviteBusy(true); setInviteError(''); setCopied(false);
+    try {
+      const result = await teamsApi.createInvite(id);
+      setInviteState({ hasActiveCode: true, expiresAt: result.expiresAt, code: result.inviteCode });
+      setNowMs(Date.now());
+    } catch (e) {
+      setInviteError(e.response?.data?.message || 'Không thể tạo mã mời.');
+    } finally {
+      setInviteBusy(false);
+    }
+  }
+  async function revokeInvite() {
+    if (inviteBusy) return;
+    setInviteBusy(true); setInviteError(''); setCopied(false);
+    try {
+      await teamsApi.revokeInvite(id);
+      setInviteState({ hasActiveCode: false, expiresAt: null, code: '' });
+    } catch (e) {
+      setInviteError(e.response?.data?.message || 'Không thể hủy mã mời.');
+    } finally {
+      setInviteBusy(false);
+    }
+  }
+  async function copyInvite() {
+    if (!inviteState.code) return;
+    try {
+      await navigator.clipboard.writeText(inviteState.code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setInviteError('Không thể tự động sao chép. Hãy chọn và copy mã thủ công.');
+    }
+  }
+
+  const inviteActive = Boolean(inviteState.hasActiveCode && inviteState.expiresAt && new Date(inviteState.expiresAt).getTime() > nowMs);
   const totalTasks = data?.tasks.length || 0;
   const doneTasks = data?.tasks.filter(task => task.status === 'done').length || 0;
+  const pendingReviewTasks = data?.tasks.filter(task => task.status === 'in_review') || [];
   const progress = totalTasks ? Math.round(doneTasks / totalTasks * 100) : 0;
   const now = new Date();
   const normalizedQuery = taskQuery.trim().toLowerCase();
   const hasFilter = Boolean(normalizedQuery || assigneeFilter || overdueOnly);
   const filteredTasks = (data?.tasks || []).filter(task =>
-    (!normalizedQuery || (task.title || '').toLowerCase().includes(normalizedQuery)) &&
+    (!normalizedQuery || task.title.toLowerCase().includes(normalizedQuery)) &&
     (!assigneeFilter || task.assigneeId === assigneeFilter) &&
     (!overdueOnly || (task.status !== 'done' && new Date(task.dueDate) < now)));
   function resetFilters() { setTaskQuery(''); setAssigneeFilter(''); setOverdueOnly(false); }
@@ -101,6 +191,7 @@ export default function TeamDetail({ board = false }) {
         <Link className={board ? navButtonActiveClass : navButtonClass} aria-current={board ? 'page' : undefined} to={`/teams/${id}/board`}>Bảng công việc</Link>
       </nav>}
     </div>
+    {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 ring-1 ring-emerald-200">{notice}</p>}
     {error && <ErrorMessage message={error} onRetry={() => setRevision(v => v + 1)} />}
     {!data ? !error && <Loading /> : <>
       <div>
@@ -110,7 +201,16 @@ export default function TeamDetail({ board = false }) {
           {data.team.hackathon?.archived && <span className="ml-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Đã lưu trữ</span>}
         </p>
       </div>
-      {!board && <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      {leader && pendingReviewTasks.length > 0 && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 shadow-sm">
+          <div>
+            <p className="font-bold">Có {pendingReviewTasks.length} công việc đang chờ bạn duyệt hoàn thành</p>
+            <p className="mt-0.5 text-xs text-amber-800">Thành viên đã báo xong việc. Hãy xem cột “Chờ duyệt” và để lại nhận xét khi chấp nhận hoặc yêu cầu làm lại.</p>
+          </div>
+          <span className="inline-flex rounded-full bg-amber-200/80 px-3 py-1 text-xs font-bold text-amber-900">{pendingReviewTasks.length} chờ duyệt</span>
+        </div>
+      )}
+      {!board && <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="text-lg font-bold">Thành viên</h2>
         <div className="grid gap-2.5 sm:grid-cols-2">
           {data.team.members.map(member => <div key={member._id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
@@ -122,7 +222,43 @@ export default function TeamDetail({ board = false }) {
             {leader && member._id !== data.team.leaderId && <button type="button" className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50" disabled={busy} onClick={() => { if (window.confirm(`Xóa ${member.name}${member.email ? ` (${member.email})` : ""} khỏi đội? Các Task đang giao cho họ cần được giao lại trước.`)) act(() => teamsApi.remove(id, member._id)); }}>Xóa thành viên</button>}
           </div>)}
         </div>
-        {leader && <form onSubmit={e => { e.preventDefault(); const email = new FormData(e.currentTarget).get('email'); act(() => teamsApi.add(id, email)); }} className="grid min-w-0 grid-cols-1 gap-3 pt-2 sm:grid-cols-[minmax(0,1fr)_auto]"><label className="min-w-0 text-sm font-medium text-slate-700">Email tài khoản có sẵn <input className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-300 p-2.5 font-normal" name="email" type="email" required maxLength={254} placeholder="member@example.com" /></label><button className="self-end rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:border-indigo-300 hover:bg-indigo-100 disabled:opacity-50" disabled={busy}>Thêm thành viên</button></form>}
+        {leader && (
+          <div className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Mã mời vào đội</h3>
+                <p className="mt-0.5 text-xs text-slate-600">Thành viên mới chủ động nhập mã này tại trang Đội thi. Mã có 16 ký tự, hiệu lực 10 phút; tạo mã mới sẽ vô hiệu hóa mã cũ.</p>
+              </div>
+              {inviteActive && (
+                <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-emerald-800">
+                  Còn {formatCountdown(inviteState.expiresAt, nowMs)}
+                </span>
+              )}
+            </div>
+            {inviteActive && inviteState.code && (
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-indigo-200 bg-white px-3.5 py-2.5">
+                <code className="select-all text-base font-bold tracking-widest text-indigo-800">{inviteState.code}</code>
+                <button type="button" onClick={copyInvite} className="ml-auto rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">
+                  {copied ? 'Đã sao chép ✓' : 'Sao chép'}
+                </button>
+              </div>
+            )}
+            {inviteActive && !inviteState.code && (
+              <p className="text-xs text-slate-600">Đội đang có một mã mời còn hiệu lực. Vì lý do bảo mật, mã cũ không hiển thị lại sau khi tải lại trang — bấm “Tạo mã mới” nếu bạn cần cấp mã mới.</p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <Button busy={inviteBusy} onClick={generateInvite} className="bg-indigo-700 px-4 py-2 text-sm text-white hover:bg-indigo-800">
+                {inviteActive ? 'Tạo mã mới' : 'Tạo mã mời'}
+              </Button>
+              {inviteActive && (
+                <button type="button" disabled={inviteBusy} onClick={revokeInvite} className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100 disabled:opacity-50">
+                  Hủy mã mời
+                </button>
+              )}
+            </div>
+            {inviteError && <ErrorMessage message={inviteError} />}
+          </div>
+        )}
       </section>}
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -143,20 +279,24 @@ export default function TeamDetail({ board = false }) {
           <label className="min-w-0 text-sm font-medium text-slate-700">Người được giao <select className="mt-1 w-full max-w-full min-w-0 truncate rounded-lg border border-slate-300 p-2.5 font-normal" name="assigneeId" required defaultValue={editing?.assigneeId || data.team.leaderId}>{data.team.members.map(m => <option key={m._id} value={m._id}>{m.name}{m.email ? ` (${m.email})` : ""}</option>)}</select></label>
           <label className="min-w-0 text-sm font-medium text-slate-700">Hạn hoàn thành <input className="mt-1 w-full min-w-0 rounded-lg border border-slate-300 p-2.5 font-normal" name="dueDate" type="datetime-local" required defaultValue={editing ? new Date(new Date(editing.dueDate).getTime() - new Date(editing.dueDate).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''} /></label>
         </div>
-        <fieldset className="min-w-0">
-          <legend className="mb-1.5 text-sm font-medium text-slate-700">Trạng thái</legend>
-          <div className="flex flex-wrap gap-2">
-            {Object.entries(statuses).map(([key, label]) => (
-              <label key={key} className="cursor-pointer">
-                <input type="radio" name="status" value={key} defaultChecked={(editing?.status || 'todo') === key} className="peer sr-only" />
-                <span className={`inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 motion-safe:transition-colors hover:bg-slate-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-indigo-600 ${statusMeta[key].checked}`}>
-                  <span className={`h-2 w-2 rounded-full ${statusMeta[key].dot}`} aria-hidden="true" />
-                  {label}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {editing ? (
+          <fieldset className="min-w-0">
+            <legend className="mb-1.5 text-sm font-medium text-slate-700">Trạng thái</legend>
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(statuses).map(([key, label]) => (
+                <label key={key} className="cursor-pointer">
+                  <input type="radio" name="status" value={key} defaultChecked={editing.status === key} className="peer sr-only" />
+                  <span className={`inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 motion-safe:transition-colors hover:bg-slate-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-indigo-600 ${statusMeta[key].checked}`}>
+                    <span className={`h-2 w-2 rounded-full ${statusMeta[key].dot}`} aria-hidden="true" />
+                    {label}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : (
+          <input type="hidden" name="status" value="todo" />
+        )}
         <div className="flex flex-wrap gap-3 pt-1"><Button type="submit" busy={busy}>Lưu Task</Button><Button variant="secondary" onClick={() => closeEditor(editor.key)}>Hủy</Button></div>
       </form>}
       {totalTasks > 0 && <div className="grid min-w-0 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
@@ -166,26 +306,111 @@ export default function TeamDetail({ board = false }) {
         <div className="flex items-end">{hasFilter && <Button variant="secondary" onClick={resetFilters}>Đặt lại</Button>}</div>
       </div>}
       {!totalTasks ? <EmptyState title="Đội chưa có Task." hint={leader ? 'Bấm “+ Tạo Task” để giao việc đầu tiên.' : 'Trưởng nhóm chưa tạo công việc nào.'} /> : !filteredTasks.length ? <div><EmptyState title="Không có Task nào khớp bộ lọc." /><Button variant="text" onClick={resetFilters}>Đặt lại bộ lọc</Button></div> : <>
-      <p className="text-sm text-slate-600">Số lượng mỗi cột theo bộ lọc · Tiến độ tính trên toàn bộ Task.</p>
-      <div className="grid gap-4 md:grid-cols-3">{Object.entries(statuses).map(([status, label]) => <section className="min-w-0 space-y-3 rounded-xl bg-slate-100/90 p-3.5" key={status}><h2 className="flex items-center justify-between gap-2 text-sm font-bold text-slate-800"><span className="inline-flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${statusMeta[status].dot}`} aria-hidden="true" />{label}</span><span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-700 shadow-sm">{filteredTasks.filter(task => task.status === status).length}</span></h2>{filteredTasks.filter(t => t.status === status).map(task => <article key={task._id} className="space-y-3 break-words rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><h3 className="font-bold text-slate-900">{task.title}</h3>{task.description && <p className="whitespace-pre-wrap text-sm text-slate-600">{task.description}</p>}<div className="space-y-1 text-sm"><p><ProfileLink member={data.team.members.find(m => m._id === task.assigneeId)} /></p><div className="flex flex-wrap items-center gap-2 text-xs text-slate-500"><span>{new Date(task.dueDate).toLocaleString('vi-VN')}</span>{task.status !== 'done' && new Date(task.dueDate) < now && <span className="inline-flex rounded-full bg-red-50 px-2 py-0.5 font-semibold text-red-700 ring-1 ring-red-200">Quá hạn</span>}</div></div>
-        {(leader || task.assigneeId === user?._id) && <div role="group" aria-label={`Trạng thái ${task.title}`} className="flex flex-wrap gap-1.5 border-t border-slate-100 pt-2.5">
-          {Object.entries(statuses).map(([key, text]) => {
-            const active = task.status === key;
-            return <button
-              key={key}
-              type="button"
-              disabled={busy}
-              aria-pressed={active}
-              onClick={() => { if (!active) act(() => teamsApi.status(id, task._id, key)); }}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs motion-safe:transition-colors disabled:opacity-50 ${active ? statusMeta[key].active : statusMeta[key].idle}`}
-            >
-              <span className={`h-1.5 w-1.5 rounded-full ${statusMeta[key].dot}`} aria-hidden="true" />
-              {text}
-            </button>;
-          })}
-        </div>}
-        {leader && <div className="flex flex-wrap gap-3 border-t border-slate-100 pt-2"><Button variant="text" onClick={event => openEditor(task, event.currentTarget)}>Sửa</Button><Button variant="text" className="text-red-700 hover:text-red-800" disabled={busy} onClick={() => { if (window.confirm(`Xóa Task “${task.title}”? Thao tác không thể hoàn tác.`)) act(() => teamsApi.deleteTask(id, task._id)); }}>Xóa Task</Button></div>}
-      </article>)}</section>)}</div></>}
+      <p className="text-sm text-slate-600">Luồng: Cần làm → Nhận việc (Đang làm) → Gửi duyệt (Chờ duyệt) → Trưởng nhóm duyệt kèm nhận xét. Tiến độ tính trên toàn bộ Task.</p>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{Object.entries(statuses).map(([status, label]) => <section className="min-w-0 space-y-3 rounded-xl bg-slate-100/90 p-3.5" key={status}><h2 className="flex items-center justify-between gap-2 text-sm font-bold text-slate-800"><span className="inline-flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${statusMeta[status].dot}`} aria-hidden="true" />{label}</span><span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-700 shadow-sm">{filteredTasks.filter(task => task.status === status).length}</span></h2>{filteredTasks.filter(t => t.status === status).map(task => {
+        const isAssignee = task.assigneeId === user?._id;
+        return <article key={task._id} className="space-y-3 break-words rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h3 className="font-bold text-slate-900">{task.title}</h3>
+          {task.description && <p className="whitespace-pre-wrap text-sm text-slate-600">{task.description}</p>}
+          {task.status === 'todo' && task.lastReviewDecision === 'rejected' && task.reviewComment && (
+            <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-800">
+              <p className="font-semibold">Nhận xét từ Trưởng nhóm (cần làm lại):</p>
+              <p className="mt-0.5 whitespace-pre-wrap">{task.reviewComment}</p>
+            </div>
+          )}
+          {task.status === 'done' && task.reviewComment && (
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-800">
+              <p className="font-semibold">Nhận xét duyệt:</p>
+              <p className="mt-0.5 whitespace-pre-wrap">{task.reviewComment}</p>
+            </div>
+          )}
+          <div className="space-y-1 text-sm">
+            <p><ProfileLink member={data.team.members.find(m => m._id === task.assigneeId)} /></p>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span>{new Date(task.dueDate).toLocaleString('vi-VN')}</span>
+              {task.status !== 'done' && new Date(task.dueDate) < now && <span className="inline-flex rounded-full bg-red-50 px-2 py-0.5 font-semibold text-red-700 ring-1 ring-red-200">Quá hạn</span>}
+            </div>
+          </div>
+
+          {task.status === 'todo' && (
+            <div className="border-t border-slate-100 pt-2.5">
+              {isAssignee ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => act(() => teamsApi.status(id, task._id, 'in_progress'), null, `Đã nhận việc “${task.title}”.`)}
+                  className="w-full rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+                >
+                  Nhận việc
+                </button>
+              ) : (
+                <p className="text-xs text-slate-500">Chờ người được giao nhận việc</p>
+              )}
+            </div>
+          )}
+
+          {task.status === 'in_progress' && (
+            <div className="border-t border-slate-100 pt-2.5">
+              {isAssignee ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => act(() => teamsApi.status(id, task._id, 'in_review'), null, `Đã gửi nhắc duyệt hoàn thành cho “${task.title}”.`)}
+                  className="w-full rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                >
+                  Gửi duyệt hoàn thành
+                </button>
+              ) : (
+                <p className="text-xs text-slate-500">Đang được người nhận thực hiện</p>
+              )}
+            </div>
+          )}
+
+          {task.status === 'in_review' && (
+            <div className="space-y-2 border-t border-slate-100 pt-2.5">
+              {leader ? (
+                <>
+                  <label className="block text-xs font-medium text-slate-700">
+                    Nhận xét duyệt (bắt buộc)
+                    <textarea
+                      rows={2}
+                      maxLength={2000}
+                      value={reviewComments[task._id] || ''}
+                      onChange={e => setReviewComments(prev => ({ ...prev, [task._id]: e.target.value }))}
+                      placeholder="Nhập nhận xét khi chấp nhận hoặc yêu cầu làm lại…"
+                      className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-xs font-normal"
+                    />
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => submitReview(task, 'approve')}
+                      className="flex-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+                    >
+                      Chấp nhận
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => submitReview(task, 'reject')}
+                      className="flex-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                    >
+                      Không chấp nhận
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <p className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
+                  Đang chờ Trưởng nhóm duyệt hoàn thành
+                </p>
+              )}
+            </div>
+          )}
+
+          {leader && <div className="flex flex-wrap gap-3 border-t border-slate-100 pt-2"><Button variant="text" onClick={event => openEditor(task, event.currentTarget)}>Sửa</Button><Button variant="text" className="text-red-700 hover:text-red-800" disabled={busy} onClick={() => { if (window.confirm(`Xóa Task “${task.title}”? Thao tác không thể hoàn tác.`)) act(() => teamsApi.deleteTask(id, task._id)); }}>Xóa Task</Button></div>}
+        </article>;
+      })}</section>)}</div></>}
     </>}
   </section>;
 }
