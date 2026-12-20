@@ -26,7 +26,7 @@ test('G-T02/G-T03 minimal required fields, optional social/availability, data-de
   value.profile.headline = ''; assert.ok(stepErrors(value, 1).headline); assert.equal(resumeStep(value), 1);
   value.profile.headline = 'H'; value.profile.skills = []; assert.ok(stepErrors(value, 2).skills); assert.equal(resumeStep(value), 2);
   value.profile.bio = ' '; assert.ok(stepErrors(value, 2).bio);
-  for (const target of ['https://evil.test', '//evil.test', '/onboarding', '/onboarding?x', '/login', '/profile']) assert.equal(onboardingDestination(target), '/dashboard');
+  for (const target of ['https://evil.test', '//evil.test', '/onboarding', '/onboarding?x', '/login', '/profile']) assert.equal(onboardingDestination(target), '/');
   assert.equal(onboardingDestination('/teams/123/board'), '/teams/123/board');
 });
 test('G-T02 SSR shared Profile fields render correct wizard groups and required semantics, no duplicated owner-only controls', () => {

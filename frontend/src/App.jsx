@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import MainLayout from './layouts/MainLayout.jsx';
 import Hackathons from './pages/Hackathons.jsx';
 import HackathonDetail from './pages/HackathonDetail.jsx';
@@ -22,7 +22,6 @@ import TeamDetail from './pages/TeamDetail.jsx';
 import MyHackathons from './pages/MyHackathons.jsx';
 import Schedule from './pages/Schedule.jsx';
 import MyTasks from './pages/MyTasks.jsx';
-import Dashboard from './pages/Dashboard.jsx';
 
 export default function App() {
   return (
@@ -51,7 +50,7 @@ export default function App() {
         <Route path="my-hackathons" element={<MyHackathons />} />
         <Route path="schedule" element={<Schedule />} />
         <Route path="my-tasks" element={<MyTasks />} />
-        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="dashboard" element={<Navigate to="/" replace />} />
         </Route></Route>
         <Route path="*" element={<Placeholder title="Không tìm thấy trang" notFound />} />
       </Route>

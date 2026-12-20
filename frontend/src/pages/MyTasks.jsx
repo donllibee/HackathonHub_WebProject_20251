@@ -164,7 +164,7 @@ export default function MyTasks() {
         <p className="mt-1 text-sm text-slate-600">{currentView.subtitle}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Link to="/dashboard" className={navButtonClass}>← Tổng quan</Link>
+        <Link to="/" className={navButtonClass}>← Khám phá</Link>
         <Link to="/teams" className={navButtonClass}>Đội thi →</Link>
       </div>
     </div>

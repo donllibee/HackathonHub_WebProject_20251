@@ -103,7 +103,7 @@ export default function MyHackathons() {
         <p className="mt-1 text-sm text-slate-600">{currentView.subtitle}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Link to="/dashboard" className={navButtonClass}>← Tổng quan</Link>
+        <Link to="/" className={navButtonClass}>← Khám phá</Link>
         <Link to="/schedule" className={navButtonClass}>Xem lịch →</Link>
         <Link to="/" className={navButtonClass}>Khám phá Hackathon →</Link>
       </div>
