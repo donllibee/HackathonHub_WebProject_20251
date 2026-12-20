@@ -1,0 +1,8 @@
+/* Keep text-entry focus on the existing main border within MyTasks. */
+.mytasks :is(input, select) { min-height: 44px; }
+.mytasks :is(input, select):disabled { cursor: not-allowed; opacity: 0.6; background-color: var(--color-slate-100); }
+.mytasks :is(input, select)[aria-invalid="true"]:focus { border-style: dashed !important; }
+@media (forced-colors: active) {
+  .mytasks :is(input, select):focus { border-color: Highlight !important; }
+  .mytasks [role="tab"][aria-selected="true"] { border-bottom-color: Highlight; }
+}

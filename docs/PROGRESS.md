@@ -1,5 +1,110 @@
 # Tiến độ dự án
 
+## Checkpoint hiện tại — Minimum Merge Gate Closure (2026-12-20)
+
+- MINIMUM MERGE GATE — MANUAL VERIFICATION REQUIRED. Branch feature/mytasks-enhancement HEAD0255ac9, tracked/untracked intended changes vẫn còn. Previous81 PASS và MG01/02/05/09/10 PASS giữ evidence cũ, không rerun.
+- Một lần recheck browser host vẫn unavailable/browsers=[], chưa Console/Network/control delayed-response instrumentation. Theo request không thử nhiều alternatives. MG03/MG07 BLOCKED, MG04/MG06/MG08 NOT RUN đầy đủ, subset trước giữ nguyên, chưa race PASS.
+- MYTASKS_FINAL_VERIFICATION thêm bảng cumulative10 gates + manual steps/expected cho Console/Network, delayed read/mutation A→B, history/error/retry, filtered return/archived workspace, Board CRUD/reassign/reject/reopen. Chưa application defect/fix/source change.
+- Fresh read-only DB readback xác nhận hackathonhub_mytasks_test users/teams/hackathons/tasks0. Không fixtures/writes/server setup mới, chỉ report/checkpoint thay đổi. git diff --check hoàn tất, không build/test rerun hoặc commit/push/merge/deploy. Dừng chờ manual evidence hoặc browser instrumentation khả dụng.
+
+
+## Checkpoint hiện tại — Minimum Merge Gate (2026-12-20)
+
+- MINIMUM MERGE GATE — PARTIAL — NOT YET MERGE READY. feature/mytasks-enhancement HEAD0255ac9; fetch origin completed, origin/main sameHEAD, ahead/behind0/0, merge-tree clean. Local MT0–MT7/Final evidence preserved.
+- MG01 startup real test DB/health200/missing mandatory env rejection PASS, MG02 production build PASS with JS520.64kB chunk warning. MG05 UI todo→in_progress→in_review→approve done + MyTasks1/23 progress4% PASS. MG09 compatibility/MG10 hygiene PASS.
+- Native Edge UI login/summary/detail/tabs/search/reset/page/filter/sort/basic nav and A→B empty state observed. MG03/MG07 BLOCKED remaining Console/Network/delayed session evidence because browser access host unavailable; MG04/MG06/MG08 NOT RUN as full gates, partial subcase evidence + manual checklist at MYTASKS_FINAL_VERIFICATION.
+- Dedicated hackathonhub_mytasks_test confirmed before writes, unique run fixtures cleaned by IDs, readback4 collections0; test tab/5017+5177 processes closed, existing5173 server preserved. No app defect confirmed/source fix or suite rerun. git diff --check clean, no secrets/artifacts identified by targeted hygiene scan.
+- Only report/checkpoint changed. render.yaml main autoDeployTrigger off, actual backend/frontend hosting auto-deploy UNKNOWN. Remaining gates require completion before merge-ready conclusion, no commit/push/merge/deploy.
+
+
+## Checkpoint hiện tại — MT Final.A.1 (2026-12-20)
+
+- MT FINAL.A.1 — REMAINING BACKEND VERIFICATION PASSED — READY FOR FINAL.B. feature/mytasks-enhancement HEAD0255ac9, giữ local changes.
+- 35 unique HTTP+realDB PASS mới (A12/B4/C19),0 final FAIL/BLOCKED/NOT RUN trong scope A.1. Previous46 PASS không rerun, cumulative81 PASS (80 HTTP+DB,1 validator). First attempt34/35 rồi targeted B04 PASS, harness optional reviewedAt null/omitted assertion corrected, no application defect/source changes.
+- Shared check-mytasks runner thêm stage/single-case modes, supplemental verify-mytasks-remaining.js, evidence A1_RESULTS/A1_RERUN_RESULTS. Original Final.A evidence giữ nguyên. Dedicated hackathonhub_mytasks_test asserted before writes, owned-ID cleanup4 models và independent readback users/teams/hackathons/tasks đều0, không persistent env/email/secrets/production writes.
+- Report MYTASKS_FINAL_VERIFICATION và plan ghi expected/actual/evidence/cleanup/deferrals. G03 full authorization/cross-user/cross-team/session/security matrix pending Final.C, G05 startup/config/build/release pending Final.D, đều NOT RUN. Git diff --check hoàn tất. Dừng trước Final.B, chưa overall VERIFIED/commit/push/merge/deploy.
+
+
+## Checkpoint hiện tại — MT Final.A (2026-12-20)
+
+- MT FINAL.A — PARTIAL VERIFICATION — REMAINING GATES DOCUMENTED. feature/mytasks-enhancement HEAD0255ac9, giữ local MT0–MT7.
+- 45 real HTTP+DB cases PASS,1 existing validator unit PASS,0 FAIL/BLOCKED,5 mandatory NOT RUN gate groups G01–G05. Evidence/expected/actual/status tại MYTASKS_FINAL_VERIFICATION.md và MYTASKS_FINAL_A_RESULTS.json, runner backend/scripts/check-mytasks.js.
+- Dedicated database hackathonhub_mytasks_test xác nhận trước writes, initial0 collections. Owned-ID cleanup sau mỗi lượt, independent readback users/teams/hackathons/tasks đều0. Không persistent env/email/production data/deploy. No app defect confirmed,3 initial harness failures corrected; rerun43/43 rồi expanded assertions45/45 PASS.
+- Remaining Final.A gates gồm review limits/full legacy/full authorization matrix/extra Calendar validation/bootstrap readiness. Final.B–D chưa chạy, chưa overall VERIFIED. Git diff --check hoàn tất, không commit/push/merge/deploy.
+
+
+## Checkpoint hiện tại — MT7 UI/UX Polish (2026-12-20)
+
+- MT7 — UI/UX POLISH, RESPONSIVE & ACCESSIBILITY IMPLEMENTED — FINAL VERIFICATION PENDING. Branch feature/mytasks-enhancement, HEAD0255ac9, giữ local MT0–MT6.
+- MyTasks max-width1440/min-w-0, scoped myTasks.css cho44px text controls/disabled/main-border invalid-focus dashed/forced-colors; không global focus reset. PersonalTaskItem/detail wrap-anywhere, Board link wrap, dialog flex header/footer + independently scrolling body/title, close không co, bỏ duplicate footer Close. Result count giảm stale/loading live announcements.
+- Files lượt MT7 chỉ MyTasks.jsx/PersonalTaskItem.jsx/myTasks.css mới/plan/checkpoint. Giữ lifecycle/URL/debounce/guards/mutations/summary/navigation MT1–MT6, không Backend/API/DB/dependency changes.
+- AC01–20 static assessment và consolidated MT1–MT7 checklist7 nhóm tại MYTASKS_ENHANCEMENT_PLAN. Static source/diff/git diff --check hoàn tất. Không tests/build/browser/DB, runtime/responsive/a11y/contrast/WCAG chưa PASS. Chưa blocker đã biết.
+- Dừng trước MT Final. Execution cần yêu cầu riêng, các gate/pending cũ tiếp tục theo checkpoint tương ứng. Không commit/push/merge/deploy.
+
+
+## Checkpoint hiện tại — MT6 Cross-module Integration (2026-12-20)
+
+- MT6 — CROSS-MODULE INTEGRATION IMPLEMENTED — FINAL VERIFICATION PENDING. Branch feature/mytasks-enhancement, HEAD `0255ac9`, bảo toàn local MT0–MT5.
+- MyTasks committed status/q/teamId/deadline/sort/page từ URL canonical, safe enums/ID/page/duplicates/defaults, raw input draft debounce300ms replace, filters/page history push, POP restore, reset giữ status. Helper myTasksNavigation dùng chung parse/build và validated return target exact /my-tasks.
+- Card/dialog context liên kết Team Detail/Board và Hackathon khi archived=false, archived/missing chỉ text. Team/Hackathon destination back Công việc theo validated location state, Team view switches giữ context, direct entry giữ fallback cũ. MyTasks remount/explicit fetch phản ánh supported changes/items+summary+teams+asOf/page correction, giữ session/request/mutation/dialog protections.
+- Profile Dashboard counts/completion và Activity task scope/mappings đã consistent theo static source, không thay API/privacy. Calendar range/paging reuse được ghi tại plan, không sửa Schedule. Không Backend/API/DB/schema/index changes.
+- Files MT6 chỉ MyTasks/PersonalTaskItem/TeamDetail/HackathonDetail, helper mới myTasksNavigation, plan/checkpoint. AC01–19/Final cases/limitations tại plan MT6. Static source/diff/contract + git diff --check hoàn tất, không test/build/browser/DB/runtime PASS.
+- Limitations snapshot/offset pagination/concurrent resource availability còn pending Final. Chưa blocker đã biết, dừng trước MT7. Không commit/push/merge/deploy, các gate/pending cũ tiếp tục theo checkpoint tương ứng.
+
+
+## Checkpoint hiện tại — MT5 Search, Filter & Sorting (2026-12-20)
+
+- MT5 — SEARCH, FILTER & SORTING IMPLEMENTED — FINAL VERIFICATION PENDING. Branch feature/mytasks-enhancement, HEAD `0255ac9`, giữ local MT0–MT4.
+- Giữ literal3-field search/exact status+team/backend membership/summary/pagination. MyTasks thêm effective-query debounce300ms, cancel timer khi reset/unmount, reset page cùng effective query. Toolbar Deadline All/overdue/due_soon/none và Sort priority/due_asc/due_desc/updated_desc, reset giữ status tab và xóa filters phụ về defaults.
+- PersonalTasks query/controller mở rộng deadline enum + priority default, giữ overdue legacy/range. Conflicting deadline+overdue hoặc none+range400, còn lại intersect. Due Soon inclusive [asOf,asOf+72h], overdue <asOf, done loại cả hai. Sort computed keys trước pagination/projection, missing-last cho date sorts, missing/done updatedAt giảm trong priority, _id tie-break. Không schema/index/DTO changes.
+- PersonalTaskItem/dialog dùng chung deadlineKind theo response asOf, Red/Amber/neutral text, không giả dueDate, không polling. Limitation snapshot đến lần refresh, malformed legacy date cần Final real DB cases. Giữ mutations/guards/dialog lifecycle MT1–MT4.
+- Chỉ sửa2 backend personal-read files, MyTasks/PersonalTaskItem, API_SPEC/plan/checkpoint. AC01–22 và Final cases tại plan mục MT5. Static source/diff/contract + git diff --check hoàn tất, chưa test/build/browser/DB/runtime PASS/performance measurement.
+- Chưa blocker đã biết, dừng trước MT6. Không commit/push/merge/deploy, các gate/pending cũ tiếp tục theo checkpoint tương ứng.
+
+
+## Checkpoint hiện tại — MT4 Task List & Contextual Actions (2026-12-20)
+
+- MT4 — TASK LIST & CONTEXTUAL ACTIONS IMPLEMENTED — FINAL VERIFICATION PENDING. Branch feature/mytasks-enhancement, HEAD `0255ac9`, bảo toàn local MT0–MT3.
+- MyTasks dùng PersonalTaskItem mới, horizontal cards desktop/stack mobile, Task Status shared, Team/Hackathon/archived context, description/feedback preview2 dòng, valid deadline local/overdue text, assignee actions và Board links. Giữ updateStatus/session/request/refetch/pagination/MT3 IA.
+- Read-only PersonalTaskDetail dùng DTO hiện có, full content/valid review metadata, native dialog theo existing HackathonEditor pattern, focus/Escape/restore/scroll lock/background inert. Chỉ lưu detailId, derive current result, đóng/clear khi refresh/query/mutation/task scope/session đổi, Board link chỉ DTO teamId hợp lệ và current data.
+- Files MT4 chỉ MyTasks.jsx, features/tasks/PersonalTaskItem.jsx mới, MYTASKS_ENHANCEMENT_PLAN và checkpoint. Static source/diff/contract review và git diff --check hoàn tất. Không test/build/browser/DB, runtime/responsive/a11y chưa PASS, không sửa Backend/API/Database.
+- AC01–17/Final cases tại plan mục MT4, pending dialog keyboard/focus/StrictMode/long content/mobile, stale/session removal và MT1–MT3 regression. Chưa blocker/DTO limitation đã biết, dừng trước MT5. Không commit/push/merge/deploy, các gate/pending cũ tiếp tục theo checkpoint tương ứng.
+
+
+## Checkpoint hiện tại — MT3 Information Architecture (2026-12-20)
+
+- MT3 — INFORMATION ARCHITECTURE & UI LAYOUT IMPLEMENTED — FINAL VERIFICATION PENDING. Branch feature/mytasks-enhancement, HEAD `0255ac9`, giữ toàn bộ local MT0–MT2.
+- MyTasks.jsx tổ chức Header Công việc → 5 server-summary cards → accessible Personal Progress → status tabs → existing toolbar → filtered result count → existing Task List → shared pagination. White cards grid2/md3/xl5, colors/labels từ shared taskStatus, invalid/missing summary có retry thay zero giả. Status URL đơn nguồn, active Indigo, roving tabs với Arrow/Home/End/native keys. Reset chỉ xóa filters phụ và page, giữ tab.
+- Task Item và request/mutation lifecycle MT2 được so sánh giữ nguyên block source khi chỉnh layout. Giữ actions/review feedback/Board links/session guards/cancel/refetch/page correction. Backend/API/DB và global styles không có sửa đổi lượt MT3.
+- Chỉ sửa frontend/src/pages/MyTasks.jsx, MYTASKS_ENHANCEMENT_PLAN và checkpoint này. Static source/diff review, git diff --check hoàn tất. Test/build/browser/DB chưa chạy, runtime/responsive/accessibility thực tế pending Final.
+- Final cases/AC01–15 tại MYTASKS_ENHANCEMENT_PLAN mục MT3. Chưa blocker đã biết, dừng trước MT4. Không commit/push/merge/deploy, các gate/pending cũ tiếp tục theo checkpoint tương ứng.
+
+
+## Checkpoint hiện tại — MT2 Personal Tasks API (2026-12-20)
+
+- MT2 — PERSONAL TASKS API & DATA FETCHING IMPLEMENTED — FINAL VERIFICATION PENDING. Branch mới feature/mytasks-enhancement từ main HEAD `0255ac9`, giữ toàn bộ local MT0/MT1. Không commit/push/merge/deploy.
+- Thêm personalTasks router/controller + personalTaskQuery, mount app.js, GET /api/my-tasks auth/onboarding/no-store/current-assignee+membership, allowlist query/DTO. Batch Team/Hackathon context, Task aggregation summary/count/items, filters/sort trước pagination20/max50, range dueFrom inclusive/dueTo exclusive. Archived workspace giữ context. Không schema/index changes.
+- MyTasks dùng api/myTasks.js thay fan-out, server summary/progress/counts và shared pagination, giữ layout/mutations/Board links MT1. Session remount/token+sessionId/abort/request sequence/latest key guards, duplicate mutation ref, success refetch items/summary/page và clamp page. Initial error không hiện empty, refresh stale/error có nhãn và khóa actions. teamsApi.status thêm optional signal tương thích callers cũ.
+- API_SPEC/DATABASE/MYTASKS_ENHANCEMENT_PLAN ghi actual contract/index candidates/AC01–16/Final cases. Static source/diff/contract và git diff --check hoàn tất, execution test/build/browser/DB chưa chạy theo scope. Chưa measured performance, actual indexes/explain chưa kiểm.
+- Dừng trước MT3. Final pending session deferred responses, scope/DTO/query/range/paging/summary, mutation page invalidation/empty/error states, archived/missing refs, real DB và MT1 regression, build/startup/request count/payload. Các gate/pending trước đó giữ theo checkpoint tương ứng.
+
+
+## Checkpoint hiện tại — MT1 Task Workflow (2026-12-20)
+
+- MT1 — TASK WORKFLOW CORRECTNESS IMPLEMENTED — FINAL VERIFICATION PENDING. Actual branch main, HEAD `0255ac9`, giữ branch và hai docs changes MT0 đã có. Chưa commit/push/merge/deploy.
+- Backend task controller/validator + taskWorkflow helper chặn create/edit/status bypass, chỉ assignee nhận việc/gửi duyệt, Leader approve/reject (reject→in_progress), reassign khác người reset todo/metadata, done cần reopen trước. Giữ transaction touch/retry và current membership. MT1-B01 RESOLVED, user duyệt POST /api/teams/:id/tasks/:taskId/reopen body {}, Leader-only done→in_progress/reset metadata, đã triển khai router/controller/client/Board action.
+- MyTasks/TeamDetail/Board/ProfileActivity/PublicProfile dùng taskStatus shared labels/colors; feedback reject/resubmit ghi rõ lần duyệt trước, editor bỏ status, reassign có xác nhận reset, MyTasks dùng ref khóa duplicate và response Task authoritative. Schema/index/migration/legacy records giữ nguyên, đọc legacy done/rejected todo, không backfill.
+- API_SPEC/DATABASE/MYTASKS_ENHANCEMENT_PLAN ghi transitions/permissions/metadata/errors/compatibility/AC01–12 và Final cases. Static source/diff/contract review và git diff --check hoàn tất. Runtime/test/build/browser/DB chưa chạy theo scope MT1, mọi runtime acceptance pending.
+- Dừng trước MT2, không còn blocker MT1 đã biết. Final cần permissions/cross-team/transition matrix, comment boundaries, legacy/reassign/reopen/concurrency rollback/metadata và UI regressions. Các gate/pending acceptance trước đó tiếp tục theo checkpoint cũ.
+
+
+## Checkpoint hiện tại — MT0 MyTasks Review (2026-12-20)
+
+- MT0 — MYTASKS REVIEW & ENHANCEMENT PLAN COMPLETED — AWAITING IMPLEMENTATION APPROVAL. Local main, HEAD `0255ac9`, working tree sạch đầu lượt.
+- Tạo [MYTASKS_ENHANCEMENT_PLAN](MYTASKS_ENHANCEMENT_PLAN.md) đủ 13 sections, assessment source, mapping chín findings R0/R1/R2, checklist MT0–MT7/Final, workflow/API/UI proposals và sáu MT decisions chờ duyệt. Giữ features đã có, gate T01–T08/Q13/Q14 và các pending acceptance cũ.
+- MT0-01 reject hiện về todo khác target in_progress; MT0-02 mutation thiếu session-generation guard/ref lock; MT0-03 sort/search gaps; MT0-04 list/detail/filter additions. R0-01 còn create/edit/status bypass review. API mới, metadata reset/reopen/reassign và boundary Due Soon cần duyệt trước code.
+- Kiểm tra source/contract/diff/relative evidence links, chỉ docs. Runtime chưa kiểm chứng, không test/build/browser/DB. Dừng trước MT1, bước tiếp theo là chọn MT-D01–06 và yêu cầu phase cụ thể theo plan.
+
 ## Checkpoint hiện tại — Phase R3 Refinement Roadmap (2026-12-20)
 
 - PHASE R3 — CONSOLIDATED PRODUCT REFINEMENT ROADMAP COMPLETED — AWAITING PRODUCT DECISIONS AND IMPLEMENTATION APPROVAL. Local `main`, HEAD `1647431`; giữ local review/checkpoint R0–R2.

@@ -1,4 +1,5 @@
 const Task = require('../models/Task');
+const { resetReview, transition } = require('../utils/taskWorkflow');
 const mutate = require('../utils/teamMutation');
 const { taskInput, body, text, id, fail } = require('../utils/teamInput');
 
@@ -6,6 +7,7 @@ exports.list = async (req, res) => res.json({ data: await Task.find({ teamId: re
 
 exports.create = async (req, res) => {
   const input = taskInput(req.body);
+  if (input.status && input.status !== 'todo') fail(400, 'Task mới phải ở trạng thái Cần làm.');
   const task = await mutate(req, true, async (team, session) => {
     if (!team.memberIds.some(member => member.equals(input.assigneeId))) fail(400, 'Người được giao phải thuộc đội.');
     return (await Task.create([{ ...input, status: input.status || 'todo', teamId: team._id }], { session }))[0];
@@ -19,27 +21,20 @@ exports.update = statusOnly => async (req, res) => {
   const task = await mutate(req, !statusOnly, async (team, session) => {
     const task = await Task.findOne({ _id: req.params.taskId, teamId: team._id }).session(session);
     if (!task) fail(404, 'Không tìm thấy Task.');
-    const isLeader = team.leaderId.equals(req.user._id);
-    const isAssignee = task.assigneeId.equals(req.user._id);
-
+    const assigneeId = input.assigneeId || String(task.assigneeId);
+    if ((task.status !== 'done' || input.assigneeId) && !team.memberIds.some(member => member.equals(assigneeId))) fail(400, 'Người được giao phải thuộc đội.');
     if (statusOnly) {
-      if (!isAssignee && !isLeader) fail(403, 'Bạn không được giao Task này.');
-      if (input.status === 'in_progress' && !isAssignee) fail(403, 'Chỉ người được giao mới có thể nhận việc này.');
-      if (input.status === 'in_review' && !isAssignee) fail(403, 'Chỉ người được giao mới có thể gửi duyệt hoàn thành.');
-      if (!isLeader) {
-        const next = input.status;
-        if (next === 'done') fail(403, 'Bạn cần gửi duyệt để Trưởng nhóm xác nhận hoàn thành.');
-        if (task.status === 'todo' && next !== 'in_progress') fail(409, 'Hãy nhận việc để chuyển sang Đang làm trước.');
-        if (task.status === 'in_progress' && next !== 'in_review') fail(409, 'Khi xong việc, hãy gửi duyệt cho Trưởng nhóm.');
-        if (task.status === 'in_review') fail(409, 'Công việc đang chờ Trưởng nhóm duyệt.');
-        if (task.status === 'done') fail(409, 'Công việc đã hoàn thành.');
+      if (!task.assigneeId.equals(req.user._id)) fail(403, 'Chỉ người được giao được nhận việc hoặc gửi duyệt.');
+      transition(task, 'status', input.status);
+    } else {
+      const reassigning = !task.assigneeId.equals(assigneeId);
+      if (reassigning && task.status === 'done') fail(409, 'Hãy mở lại Task trước khi giao cho người khác.');
+      if (reassigning) {
+        task.status = 'todo';
+        resetReview(task);
       }
-      if (input.status === 'in_review') task.submittedAt = new Date();
-      if (input.status === 'todo' && task.status !== 'todo') task.submittedAt = null;
+      Object.assign(task, input);
     }
-
-    if (input.assigneeId && !team.memberIds.some(member => member.equals(input.assigneeId))) fail(400, 'Người được giao phải thuộc đội.');
-    Object.assign(task, input);
     await task.save({ session });
     return task;
   });
@@ -55,17 +50,23 @@ exports.review = async (req, res) => {
   const task = await mutate(req, true, async (team, session) => {
     const task = await Task.findOne({ _id: req.params.taskId, teamId: team._id }).session(session);
     if (!task) fail(404, 'Không tìm thấy Task.');
-    if (task.status !== 'in_review') fail(409, 'Chỉ duyệt được công việc đang ở trạng thái Chờ duyệt.');
+    if (!team.memberIds.some(member => member.equals(task.assigneeId))) fail(400, 'Người được giao phải thuộc đội.');
+    transition(task, decision);
     task.reviewComment = comment;
-    task.reviewedAt = new Date();
-    if (decision === 'approve') {
-      task.status = 'done';
-      task.lastReviewDecision = 'approved';
-    } else {
-      task.status = 'todo';
-      task.lastReviewDecision = 'rejected';
-      task.submittedAt = null;
-    }
+    await task.save({ session });
+    return task;
+  });
+  res.json({ data: task });
+};
+
+exports.reopen = async (req, res) => {
+  id(req.params.taskId);
+  body(req.body, []);
+  const task = await mutate(req, true, async (team, session) => {
+    const task = await Task.findOne({ _id: req.params.taskId, teamId: team._id }).session(session);
+    if (!task) fail(404, 'Không tìm thấy Task.');
+    if (!team.memberIds.some(member => member.equals(task.assigneeId))) fail(400, 'Người được giao phải thuộc đội.');
+    transition(task, 'reopen');
     await task.save({ session });
     return task;
   });

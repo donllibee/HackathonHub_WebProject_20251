@@ -1,0 +1,321 @@
+{
+  "database": "hackathonhub_mytasks_test",
+  "cleanup": "PASS: run-owned IDs removed",
+  "cases": [
+    {
+      "id": "A01",
+      "expected": "Create todo with empty review metadata",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "A02",
+      "expected": "409, persisted Task unchanged",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "A03",
+      "expected": "400, persisted Task unchanged",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "A04",
+      "expected": "403, persisted Task unchanged",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "A05",
+      "expected": "403, persisted Task unchanged",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "A06",
+      "expected": "in_progress persisted",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "A07",
+      "expected": "in_review persisted",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "A08",
+      "expected": "400, persisted Task unchanged",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "A09",
+      "expected": "Reject persists feedback and resubmit preserves previous review",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "A10",
+      "expected": "Approve, same-assignee and general edit preserve metadata",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "A11",
+      "expected": "409, persisted Task unchanged",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "A12",
+      "expected": "Reopen clears metadata and reassign resets todo; leader self-review",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "B01",
+      "expected": "Guest401/onboarding403/no-store",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "B02",
+      "expected": "65 assigned, excludes other assignee/nonmember; admin no bypass",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "B-query-userId=x",
+      "expected": "Invalid query400",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "B-query-assigneeId=x",
+      "expected": "Invalid query400",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "B-query-status=bad",
+      "expected": "Invalid query400",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "B-query-page=0",
+      "expected": "Invalid query400",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "B-query-limit=51",
+      "expected": "Invalid query400",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "B-query-q=xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expected": "Invalid query400",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "B-query-q=a&q=b",
+      "expected": "Invalid query400",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "B-query-deadline=none&dueFrom=2030-01-",
+      "expected": "Invalid query400",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "B-query-deadline=due_soon&overdue=fals",
+      "expected": "Invalid query400",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "B-query-dueFrom=2030-02-30T00:00:00Z",
+      "expected": "Invalid query400",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "C-q=task",
+      "expected": "Filtered results, summary invariant",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "C-q=%20TASK%20",
+      "expected": "Filtered results, summary invariant",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "C-q=team%200",
+      "expected": "Filtered results, summary invariant",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "C-q=event%201",
+      "expected": "Filtered results, summary invariant",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "C-q=%5Bliteral%5D",
+      "expected": "Filtered results, summary invariant",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "C-q=",
+      "expected": "Filtered results, summary invariant",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "C-status=in_review",
+      "expected": "Filtered results, summary invariant",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "C-teamId=6b279fd4e7ed01965b18c5a2",
+      "expected": "Filtered results, summary invariant",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "C-overdue=true",
+      "expected": "Filtered results, summary invariant",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "C-deadline=none",
+      "expected": "Filtered results, summary invariant",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "C-deadline=due_soon",
+      "expected": "Filtered results, summary invariant",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "C-deadline=due_soon&status=done",
+      "expected": "Filtered results, summary invariant",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "D-priority",
+      "expected": "All pages unique/complete, stable tie ordering",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "D-due_asc",
+      "expected": "All pages unique/complete, stable tie ordering",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "D-due_desc",
+      "expected": "All pages unique/complete, stable tie ordering",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "D-updated_desc",
+      "expected": "All pages unique/complete, stable tie ordering",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "D-range",
+      "expected": "Calendar inclusive/exclusive UTC bounds and full pages",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "B-DTO-summary",
+      "expected": "Exact allowlist, summary counts/rate, max50 and no-match vs empty",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "C-order",
+      "expected": "Exact four sort order against persisted independent comparator",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "C-boundaries",
+      "expected": "Exact now and +72h included, +72h+1ms excluded",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    },
+    {
+      "id": "E-concurrency",
+      "expected": "Conflicting accept/review/reassign preserve persisted invariant",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    }
+  ]
+}

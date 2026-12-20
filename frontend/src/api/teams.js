@@ -10,7 +10,8 @@ export const teamsApi = {
   revokeInvite: id => client.delete(`/teams/${id}/invite-code`),
   remove: (id, userId) => client.delete(`/teams/${id}/members/${userId}`),
   saveTask: (id, taskId, input) => taskId ? client.patch(`/teams/${id}/tasks/${taskId}`, input) : client.post(`/teams/${id}/tasks`, input),
-  status: (id, taskId, status) => client.patch(`/teams/${id}/tasks/${taskId}/status`, { status }),
+  status: (id, taskId, status, signal) => client.patch(`/teams/${id}/tasks/${taskId}/status`, { status }, { signal }),
   reviewTask: (id, taskId, decision, comment) => client.post(`/teams/${id}/tasks/${taskId}/review`, { decision, comment }),
+  reopenTask: (id, taskId) => client.post(`/teams/${id}/tasks/${taskId}/reopen`, {}),
   deleteTask: (id, taskId) => client.delete(`/teams/${id}/tasks/${taskId}`),
 };

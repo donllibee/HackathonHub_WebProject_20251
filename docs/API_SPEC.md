@@ -72,11 +72,76 @@ Chốt Phase 4: title trim 1–200; description tùy chọn mặc định rỗng
 | --- | --- | --- | --- | --- |
 | GET | /teams/:id/tasks | Member/Leader | Không | 200 danh sách Task đội |
 | POST | /teams/:id/tasks | Leader | {title,description,assigneeId,dueDate,status} | 201 task |
-| PATCH | /teams/:id/tasks/:taskId | Leader | Trường Task được phép | 200 task |
-| PATCH | /teams/:id/tasks/:taskId/status | Leader hoặc người được giao | {status} | 200 task |
+| PATCH | /teams/:id/tasks/:taskId | Leader | title/description/assigneeId/dueDate | 200 task |
+| PATCH | /teams/:id/tasks/:taskId/status | Assignee hiện tại | {status} | 200 task |
+| POST | /teams/:id/tasks/:taskId/review | Leader hiện tại | {decision,comment} | 200 task |
+| POST | /teams/:id/tasks/:taskId/reopen | Leader hiện tại | {} | 200 task |
 | DELETE | /teams/:id/tasks/:taskId | Leader | Không | 200 null |
 
-teamId từ URL; mọi thao tác taskId tìm theo cả `_id` và `teamId`. assigneeId phải thuộc đội, status todo/in_progress/done. Endpoint status chỉ nhận status; Member không đổi title/assignee. Deadline và required/default theo quyết định Phase 4 ở trên. Không thêm endpoint Task toàn cục.
+### MT1 Task workflow (2026-12-20)
+
+teamId lấy từ URL, mọi taskId lọc đồng thời teamId và membership hiện tại. Admin không bypass. Mutations giữ Team transaction touch/retry và kiểm quyền trong transaction. Task schema không đổi, status todo/in_progress/in_review/done, active assignee phải thuộc đội.
+
+| Hành động | Transition / quyền |
+| --- | --- |
+| Create | Leader, thiếu status hoặc todo, status khác400 |
+| General edit | Leader, chỉ title/description/assigneeId/dueDate, status trong body400 |
+| Status | Chỉ assignee, todo→in_progress hoặc in_progress→in_review, transition khác409 |
+| Approve | Leader, chỉ in_review→done |
+| Reject | Leader, chỉ in_review→in_progress, giữ assignee/nội dung/deadline |
+| Reassign khác người | Leader qua general edit, task chưa done, về todo và xóa toàn bộ review metadata |
+| Reassign cùng người | Giữ workflow/metadata |
+| Reopen | Leader, done→in_progress, assignee hợp lệ, reset review metadata |
+
+Leader self-assigned thực hiện cả assignee actions và self-review, vẫn submit/comment đầy đủ. Review chỉ nhận decision approve/reject và comment trim1–2000. Review sai trạng thái409, sai quyền403, invalid input400, scoped missing404. Mọi lỗi trong transaction rollback cả Task lẫn Team touch.
+
+Submit ghi submittedAt mới, giữ reviewedAt/lastReviewDecision/reviewComment của lần trước, UI phải ghi rõ lần duyệt trước. Approve ghi done/approved/reviewedAt/comment và giữ submittedAt. Reject ghi in_progress/rejected/reviewedAt/comment, submittedAt=null. Create dùng defaults null/null/null/chuỗi rỗng. Reassign khác người xóa bốn metadata fields, status=todo. Edit nội dung/deadline hoặc cùng assignee giữ metadata.
+
+Reassign khác người trên done trả409 yêu cầu reopen. General edit/status không thể reopen. POST `/api/teams/:id/tasks/:taskId/reopen` đã được người dùng duyệt trong MT1, body bắt buộc `{}`, chỉ current Leader, chỉ done→in_progress, assignee phải còn current member. Reset cả bốn review metadata trong Team transaction. Guest401, nonmember/scoped missing404, non-Leader403, body sai hoặc assignee không hợp lệ400, trạng thái không phải done409. Response200 `{data:task}`. Request lặp sau thành công trả409, không reset lại công việc đang thực hiện.
+
+Legacy records tiếp tục đọc nguyên trạng, không backfill done hay tạo review giả. Rejected todo cũ vẫn hiển thị feedback, nhận việc rồi gửi duyệt theo workflow. Done cũ có thể sửa nội dung, không chuyển trạng thái/giao khác người qua edit. Existing clients phải bỏ status khỏi general edit. Runtime/DB/concurrency và regression đang pending MT Final.
+
+## Personal Tasks — MT2 (2026-12-20)
+
+`GET /api/my-tasks` dùng authenticate rồi onboarding, Cache-Control no-store trước guards. Current User lấy từ req.user, scope luôn assigneeId=currentUser AND teamId thuộc current memberships. Admin cùng rule. Không nhận userId/assigneeId, query lạ/duplicate/array/object trả400. Team filter ngoài membership trả empty200, không tiết lộ đội có tồn tại. Archived Hackathon tiếp tục có context trong workspace, missing Hackathon trả null.
+
+| Query | Contract thực thi |
+| --- | --- |
+| q | Optional string, raw tối đa200 ký tự, trim, empty bỏ lọc. Literal case-insensitive substring task title/team name/hackathon title, escaped regex, không fuzzy/accent folding |
+| status | Optional todo/in_progress/in_review/done |
+| teamId | Optional ObjectId string, chuẩn hóa lowercase, giao với membership scope |
+| overdue | Legacy optional true/false, true là alias overdue, false bỏ lọc. Không kết hợp với deadline |
+| deadline | Optional overdue/due_soon/none. Omit là tất cả thời hạn |
+| dueFrom | Optional ISO timestamp có timezone, inclusive dueDate>=dueFrom |
+| dueTo | Optional ISO timestamp có timezone, exclusive dueDate<dueTo |
+| sort | priority mặc định (MT5), due_asc, due_desc, updated_desc. _id tăng tie-break mọi sort |
+| page | Positive safe integer, mặc định1, offset (page−1)×limit phải safe integer |
+| limit | Integer1–50, mặc định20 |
+
+Date bounds có thể truyền riêng hoặc cả hai, khi có cả hai bắt buộc dueFrom<dueTo sau normalize instant UTC. Validate lịch/date parse như validator hiện hữu. Không áp range span cap. Calendar range tiếp tục `[dueFrom,dueTo)` với valid Date, không đổi stored dates. Khi kết hợp deadline overdue/due_soon với range, áp giao cả hai điều kiện, không âm thầm bỏ filter. `deadline` cùng `overdue` kể cả false trả400, `deadline=none` cùng bất kỳ date bound trả400. Status done kết hợp overdue/due_soon trả empty200 theo giao filters.
+
+MT5 dùng một reference timestamp `asOf` trong mỗi request. Overdue là status!=done và dueDate<asOf. Due Soon là status!=done và asOf<=dueDate<=asOf+72 giờ thực tế, inclusive cả hai biên. In_review còn active. Done không bao giờ thuộc hai nhóm này. No deadline là dueDate null hoặc missing, giữ cả done thiếu deadline khi filter none. Schema vẫn required dueDate, filter none phục vụ legacy, không nới schema hoặc thêm migration. Malformed non-null legacy date không gọi là no deadline, bị loại khỏi date-range/overdue/due-soon, cần kiểm dữ liệu thật ở Final.
+
+Sort priority xếp active overdue date tăng, active có deadline chưa qua date tăng, active không có valid deadline, rồi done. Hai nhóm sau dùng updatedAt giảm. due_asc/due_desc xếp valid deadlines tăng/giảm, null/missing/malformed date cuối. updated_desc xếp updatedAt giảm. Mọi mode có _id tăng tie-break, filter/sort trước skip/limit. Computed aggregation sort keys bị loại bởi projection, không thành fields trong DTO/schema. Legacy malformed date dùng nhóm sau valid date khi sort, không suy ra một dueDate giả.
+
+Response200 `{data:{items,total,page,limit,summary,teams,asOf}}`.
+
+- items mỗi Task có allowlist `_id,teamId,assigneeId,title,description,status,dueDate,submittedAt,reviewedAt,lastReviewDecision,reviewComment,createdAt,updatedAt` nếu tồn tại, thêm `team:{_id,name,hackathon:{_id,title,archived}|null}`. IDs JSON string, dates ISO UTC, nullable metadata giữ dữ liệu gốc, thiếu field legacy được omit, không dựng review giả. Không trả members/email/profile/security/invite/__v.
+- total đếm filtered results trước pagination. page/limit echo query, page quá cuối trả items=[] với total đúng, frontend tự chuyển về last page hợp lệ khi refresh/mutation làm giảm total.
+- summary `{total,todo,in_progress,in_review,done,completionRate}` trên toàn scope assigned/current memberships trước mọi filter/range/page. completionRate Math.round(done/total×100), total0→0. Unknown legacy status vẫn góp total, không tạo count trạng thái giả.
+- teams là toàn bộ current-team options `{_id,name}`, sort name rồi _id tăng, độc lập page/filter. asOf là một instant UTC cho response và overdue evaluation.
+
+Query strategy là một current Team read với projection nhỏ, một batch Hackathon read theo IDs nếu có đội, một Task aggregation scoped với ba facet summary/filtered total/paginated items. Không Team Task fan-out hoặc N+1 context reads, không tải toàn tập tasks về frontend. Các reads dùng current data tại từng query, không hứa snapshot transaction xuyên Team/Hackathon/Task hay xuyên nhiều trang.
+
+Errors dùng `{message}`. Guest401, incomplete onboarding403 với existing ONBOARDING_REQUIRED code, invalid query400, unexpected server error500 được sanitize. No-store cho cả response guards/query errors. Route độc lập /api/my-tasks, không nhận query Team router hoặc thay mutation contract MT1.
+
+Calendar consumer tương lai truyền dueFrom/dueTo cho `[from,to)`, sort cố định và lấy đủ tất cả pages theo total/limit, xử lý retry/error và rescan khi dataset đổi. Một trang20/50 records chưa đại diện đủ range. Không silently truncate, không tạo Calendar collection/deadline copy. Stable tie-break bảo đảm deterministic ở dataset không đổi, chưa là snapshot hay cursor consistency khi dữ liệu đồng thời đổi.
+
+Frontend MyTasks giữ Task actions/Board links/shared pagination20/server summary. MT5 toolbar dùng q/status/teamId/deadline/sort, default priority, không gửi overdue song song deadline. Search raw input riêng effective trimmed query debounce300ms, chỉ effective-query đổi mới reset page1. Clear/reset hủy pending timer và clear effective query ngay, không để keyword cũ trở lại. Status/team/deadline/sort changes reset page1 và giữ các filters khác. Reset giữ status, clear search/team/deadline và sort về priority. Card/dialog phân loại dùng response asOf, không dựa local clock, không polling. Indicators là snapshot ở lần fetch, có thể cũ theo thời gian tới refresh, chưa realtime deadline sync. Status thay đổi qua URL vẫn reset page scope. Page entry/session/filter/page/retry/refresh và mutation success phát sinh fetch. Mutation dùng endpoint MT1, optional AbortSignal additive tại teamsApi.status giữ existing callers. Không thêm read hook song song không có consumer.
+
+Private workspace remount theo user+session generation. Reads kiểm AbortController + token + AuthContext sessionId + request sequence/latest query key. Mutations kiểm session/token trong success/catch/finally, ref khóa duplicate và abort khi unmount. Mutation success invalidate in-flight reads rồi fetch authoritative items/summary/pagination một lượt, chỉ thêm request khi cần chuyển page hết hiệu lực. Giữ Axios stale401 protection hiện hữu.
+
+Initial loading/failure/loaded-empty/no-match được phân biệt. Refresh giữ dữ liệu lần trước với loading/stale/error rõ, khóa actions trên dữ liệu cũ đến khi fetch thành công. Lỗi mutation riêng khỏi lỗi fetch. Session mới reset mọi private state. Query/API validation, DB integration/concurrency/session deferred responses/UI/build/startup/request count/payload và regressions MT1 đều PENDING MT Final.
 
 ## Registration và Dashboard - TV4 (trang 10)
 

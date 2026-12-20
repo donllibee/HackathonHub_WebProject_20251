@@ -1,0 +1,13 @@
+{
+  "database": "hackathonhub_mytasks_test",
+  "cleanup": "PASS: run-owned IDs removed",
+  "cases": [
+    {
+      "id": "A1-B04-done-edit",
+      "expected": "Legacy done ordinary edit preserves status without manufacturing approved result",
+      "actual": "Matched assertions",
+      "status": "PASS",
+      "evidence": "REAL HTTP + DATABASE"
+    }
+  ]
+}
