@@ -11,7 +11,6 @@ import ErrorMessage from '../components/ErrorMessage.jsx';
 import ProfileFields from '../features/profile/ProfileFields.jsx';
 import { errorsFor } from '../features/profile/profileForm.js';
 import ProfileStatistics from '../features/profile/ProfileStatistics.jsx';
-import ProfileActivity from '../features/profile/ProfileActivity.jsx';
 import { validatePatch } from '../features/profile/profileValidation.js';
 
 
@@ -20,7 +19,8 @@ const clone = value => structuredClone(value);
 export default function Profile() {
   const { user, profile, profileLoading, profileError, loadProfile, acceptProfile, sessionId } = useAuth();
   const isAdmin = user.role === 'admin';
-  const [tab, setTab] = useState('overview'); const [draft, setDraft] = useState(null);
+  const [selectedTab, setTab] = useState('overview'); const [draft, setDraft] = useState(null);
+  const tab = ['overview', 'edit', 'privacy'].includes(selectedTab) ? selectedTab : 'overview';
   const [errors, setErrors] = useState({}); const [error, setError] = useState(''); const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false); const [conflict, setConflict] = useState(false);
   const [skill, setSkill] = useState(''); const [skillError, setSkillError] = useState('');
@@ -68,9 +68,8 @@ export default function Profile() {
   const data = profile.profile;
   return <section className="profile-page space-y-6">
     {isAdmin ? <header className="space-y-2"><p className="text-sm font-semibold text-indigo-700">Tài khoản quản trị viên</p><h1 className="text-3xl font-bold tracking-tight">Hồ sơ cá nhân</h1></header> : <ProfileHeader name={profile.name} profile={data} owner admin={user.role === 'admin'} personalOnly={user.role === 'admin'} actions={<><Link className={buttonClassName('secondary')} to="/profile/preview">Xem trước hồ sơ</Link><Button onClick={edit} disabled={busy}>Chỉnh sửa hồ sơ</Button></>} />}
-    {!isAdmin && <nav aria-label="Các mục hồ sơ" className="profile-tabs">{[['overview', 'Tổng quan'], ['edit', 'Thông tin cá nhân'], ...(user.role === 'user' ? [['activity', 'Hoạt động'], ['privacy', 'Quyền riêng tư']] : [])].map(([key, title]) => <button key={key} type="button" aria-current={tab === key ? 'page' : undefined} onClick={() => setTab(key)}>{title}</button>)}</nav>}
+    {!isAdmin && <nav aria-label="Các mục hồ sơ" className="profile-tabs">{[['overview', 'Tổng quan'], ['edit', 'Thông tin cá nhân'], ...(user.role === 'user' ? [['privacy', 'Quyền riêng tư']] : [])].map(([key, title]) => <button key={key} type="button" aria-current={tab === key ? 'page' : undefined} onClick={() => setTab(key)}>{title}</button>)}</nav>}
     {success && <p role="status" className="rounded-lg bg-emerald-50 p-4 text-emerald-800">{success}</p>}
-    {tab === 'activity' && user.role === 'user' && <ProfileActivity key={`${user._id}:${sessionId.current}`} />}
     {!isAdmin && <div hidden={tab !== 'privacy'}><PrivacyForm onReload={value => setDraft(clone(value))} key={`${user._id}:${sessionId.current}`} onSaved={value => setDraft(old => ({ ...old, revision: value.revision, privacy: value.privacy }))} /></div>}
     {!isAdmin && tab === 'overview' ? <div className="space-y-5"><ProfilePortfolio profile={data} email={profile.email} owner /><ProfileStatistics key={`${user._id}:${sessionId.current}`} /></div> : isAdmin || tab === 'edit' ? <form noValidate onSubmit={save} className={isAdmin ? "space-y-6" : "profile-editor space-y-6"} aria-busy={busy}>
       <ErrorMessage message={error} />

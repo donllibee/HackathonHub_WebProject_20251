@@ -42,6 +42,7 @@ export default function App() {
           <Route path="admin/hackathons" element={<AdminHackathons />} />
         </Route>
         <Route path="profile" element={<Profile />} />
+        <Route path="profile/activity" element={<Navigate to="/profile" replace />} />
         <Route path="profile/preview" element={<PublicProfile preview />} />
         <Route path="users/:userId" element={<PublicProfile />} />
         <Route path="teams" element={<Teams />} />
