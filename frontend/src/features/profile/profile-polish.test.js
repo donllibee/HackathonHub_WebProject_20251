@@ -12,7 +12,7 @@ before(async () => {
   ui = await server.ssrLoadModule('/src/features/profile/ProfileUI.jsx');
   Button = (await server.ssrLoadModule('/src/components/Button.jsx')).default;
   Fields = (await server.ssrLoadModule('/src/features/profile/ProfileFields.jsx')).default;
-  for (const path of ['/src/pages/Profile.jsx', '/src/pages/PublicProfile.jsx', '/src/features/profile/ProfileActivity.jsx', '/src/features/profile/ProfileStatistics.jsx']) await server.ssrLoadModule(path);
+  for (const path of ['/src/pages/Profile.jsx', '/src/pages/PublicProfile.jsx', '/src/features/profile/ProfileStatistics.jsx']) await server.ssrLoadModule(path);
 });
 after(async () => { await server?.close(); });
 const render = (component, props) => renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(component, props)));

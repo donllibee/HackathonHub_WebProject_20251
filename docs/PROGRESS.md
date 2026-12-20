@@ -1,5 +1,13 @@
 # Tiến độ dự án
 
+## Checkpoint — Personal Profile: bỏ tab Hoạt động (2026-12-20)
+
+- Hoàn thành refinement theo yêu cầu, không mở Phase mới. `Profile.jsx` bỏ navigation/nội dung Activity; xóa `ProfileActivity.jsx` cùng state, pagination/fetching riêng và helper `getProfileActivity` không còn consumer. Không còn tham chiếu `/profile/me/activity` trong frontend source.
+- `App.jsx` chuyển `/profile/activity` về `/profile` bằng replace; query/hash/location state cũ không được dùng chọn tab nên mở Tổng quan khi truy cập. Tab state ngoài overview/edit/privacy fallback Tổng quan. `profile.css` cân đều ba tab trên desktop, mỗi tab một hàng trên mobile.
+- Giữ Tổng quan, editor, Statistics, Privacy/Public Profile (gồm showActivity), Security và Onboarding; không đổi backend Activity API/data, DB schema, API contract hoặc business logic. Test loader bỏ module đã xóa.
+- Static review consumer/import/dead code và `git diff --check` đạt; `node --test src/features/profile/profile-polish.test.js` 5/5 PASS; frontend `npm.cmd run build` PASS (cảnh báo bundle >500 kB). Chưa chạy browser/Network hoặc DB; không suy ra nghiệm thu runtime từ static review. Không có blocker trong phạm vi source; gate PROFILE Final/CAL Final và các gate cũ giữ nguyên.
+- Dừng sau refinement; không thêm dependency, commit/push/merge/deploy. Chờ yêu cầu mới.
+
 ## Checkpoint — Bỏ icon tick và cảnh báo trong Lịch (2026-12-20)
 
 - Schedule.jsx bỏ tick/! khỏi compact events theo yêu cầu; giữ màu nền, accessible labels, status/overdue badges trong sự kiện ngày và các chức năng khác. Static review + git diff --check hoàn tất; không tests/build/browser/DB hoặc commit/push/merge/deploy. Dừng trước CAL Final.
