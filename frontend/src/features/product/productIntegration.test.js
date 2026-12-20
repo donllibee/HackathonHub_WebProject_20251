@@ -100,7 +100,7 @@ function reset() {
     { _id: 'b', title: 'Beta', status: 'done', assigneeId: 'member', dueDate: '2020-01-01' },
     { _id: 'c', title: 'Alpha future', status: 'in_progress', assigneeId: 'member', dueDate: '2099-01-01' },
   ];
-  fixture.teamsApi = { detail: async () => fixture.team, tasks: async () => fixture.tasks, status: async () => {}, reviewTask: async () => {}, saveTask: async () => {}, list: async () => [], create: async () => {}, join: async () => fixture.team, inviteStatus: async () => ({ hasActiveCode: false, expiresAt: null }), createInvite: async () => ({ inviteCode: 'A1B2C3D4E5F67890', expiresAt: new Date(Date.now() + 600000).toISOString() }), revokeInvite: async () => {} };
+  fixture.teamsApi = { detail: async () => fixture.team, tasks: async () => fixture.tasks, status: async () => {}, reviewTask: async () => {}, saveTask: async () => {}, list: async () => [], create: async () => {}, publicByHackathon: async () => [], updateVisibility: async () => fixture.team, requestJoin: async () => {}, joinRequests: async () => [], reviewJoinRequest: async () => {}, join: async () => fixture.team, inviteStatus: async () => ({ hasActiveCode: false, expiresAt: null }), createInvite: async () => ({ inviteCode: 'A1B2C3D4E5F67890', expiresAt: new Date(Date.now() + 600000).toISOString() }), revokeInvite: async () => {} };
   fixture.registrations = { items: [], loading: false, error: '', reload() {} };
   fixture.registrationsApi = { status: async () => {}, remove: async () => {} };
   fixture.item = { _id: 'h', title: 'AI', registrationDeadline: '2099-01-01', startDate: '2099-02-01', registrationUrl: 'https://example.com' };
@@ -127,7 +127,7 @@ test('MB-T04 status refresh and filters preserve mounted editor; counts filtered
   find(r.tree, n => n.props?.placeholder === 'Theo tiêu đề…').props.onChange({ target: { value: 'alpha' } }); r.render();
   find(r.tree, n => n.props?.type === 'checkbox').props.onChange({ target: { checked: true } }); r.render();
   assert.equal(form(r.tree).key, key); assert.equal(nodes(r.tree).filter(n => n.type === 'article').length, 1); assert.match(text(r.tree), /1\/3 hoàn thành \(33%\)/);
-  assert.deepEqual(nodes(r.tree).filter(n => n.type === 'h2' && n.props.className.includes('justify-between')).map(n => text(n)), ['Cần làm1', 'Đang làm0', 'Chờ duyệt0', 'Hoàn thành0']);
+  assert.deepEqual(nodes(r.tree).filter(n => n.type === 'h2' && n.props.className.includes('justify-between')).map(n => text(n)), ['Cần làm1', 'Đang thực hiện0', 'Chờ duyệt0', 'Hoàn thành0']);
   click(button(r.tree, 'Đặt lại')); r.render(); assert.equal(nodes(r.tree).filter(n => n.type === 'article').length, 3);
   click(button(r.tree, 'Hủy')); r.render(); assert.equal(form(r.tree), undefined); r.dispose();
 });
@@ -167,7 +167,7 @@ test('MB-T05 member/assignee ProfileLink and optional email survive; member UI l
   const r = await teamRunner(); assert.equal(nodes(r.tree).filter(n => n.type?.name === 'ProfileLink').length, 5);
   assert.ok(!text(r.tree).includes('undefined')); assert.ok(nodes(r.tree).some(n => n.props?.member?.avatarColor === 'emerald'));
   fixture.auth.user = { _id: 'member' }; r.render(); assert.equal(button(r.tree, '+ Tạo Task'), undefined); assert.equal(button(r.tree, 'Sửa'), undefined);
-  assert.equal(nodes(r.tree).filter(n => n.type === 'button' && text(n) === 'Gửi duyệt hoàn thành').length, 1); r.dispose();
+  assert.equal(nodes(r.tree).filter(n => n.type === 'button' && text(n) === 'Gửi duyệt').length, 1); r.dispose();
 });
 test('MB-T01/F03 card supplies full query/page to both links; detail accepts safe context and error-back', async () => {
   reset(); const card = new Runner(modules.HackathonCard, { item: fixture.item }); card.render();
