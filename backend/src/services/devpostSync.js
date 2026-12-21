@@ -92,16 +92,10 @@ function mapDevpostHackathon(item) {
   const location = cleanText(item.displayed_location?.location, 200) || 'Online';
   const organizer = cleanText(item.organization_name, 200) || 'Devpost';
   const format = devpostFormat(item, location);
-  const periodText = cleanText(item.submission_period_dates, 100);
   const prize = cleanText(item.prize_amount, 200);
-  const description = [
-    `${title} được tổ chức bởi ${organizer} trên Devpost.`,
-    themes.length ? `Chủ đề: ${themes.join(', ')}.` : '',
-    `Thời gian nhận bài trên Devpost: ${periodText}.`,
-    `Địa điểm: ${location}.`,
-    prize ? `Giải thưởng: ${prize}.` : '',
-    `Trang cuộc thi: ${url}`,
-  ].filter(Boolean).join(' ').slice(0, 10000);
+  // Organizer, topic, format, location, dates and source URL are already shown
+  // in the Hackathon metadata grid, so description only adds extra Devpost data.
+  const description = prize ? `Giải thưởng: ${prize}.` : 'Cuộc thi được đồng bộ tự động từ Devpost.';
   // The Devpost API only gives a submission range, while Hackathon requires
   // registrationDeadline <= startDate <= endDate. The submission end is the
   // relevant deadline, so all three date fields map to that end-of-day UTC.
