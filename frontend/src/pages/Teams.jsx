@@ -15,6 +15,7 @@ export default function Teams() {
   const [options, setOptions] = useState([]), [optionsError, setOptionsError] = useState(''), [optionsBusy, setOptionsBusy] = useState(false);
   const [page, setPage] = useState(1), [total, setTotal] = useState(0);
   const [formError, setFormError] = useState('');
+  const [visibility, setVisibility] = useState('private');
   const [inviteCode, setInviteCode] = useState(''), [joinBusy, setJoinBusy] = useState(false), [joinError, setJoinError] = useState(''), [joinedTeam, setJoinedTeam] = useState(null);
 
   useEffect(() => {
@@ -30,7 +31,8 @@ export default function Teams() {
 
   async function create(event) {
     event.preventDefault(); setBusy(true); setFormError(''); const form = event.currentTarget;
-    try { await teamsApi.create(Object.fromEntries(new FormData(form))); form.reset(); setRevision(v => v + 1); }
+    const payload = { ...Object.fromEntries(new FormData(form)), visibility };
+    try { await teamsApi.create(payload); form.reset(); setVisibility('private'); setRevision(v => v + 1); }
     catch (e) { setFormError(e.response?.data?.message || 'Không tạo được đội.'); }
     finally { setBusy(false); }
   }
@@ -38,8 +40,8 @@ export default function Teams() {
   async function join(event) {
     event.preventDefault();
     const cleaned = inviteCode.trim().toUpperCase();
-    if (!/^[0-9A-F]{16}$/.test(cleaned)) {
-      setJoinError('Mã mời phải gồm đúng 16 ký tự (0-9, A-F).');
+    if (!/^[0-9A-F]{6}$/.test(cleaned)) {
+      setJoinError('Mã mời phải gồm đúng 6 ký tự (0-9, A-F).');
       return;
     }
     setJoinBusy(true); setJoinError(''); setJoinedTeam(null);
@@ -56,10 +58,7 @@ export default function Teams() {
   }
 
   return <section className="space-y-6">
-    <div>
-      <h1 className="text-2xl font-bold sm:text-3xl">Đội thi của tôi</h1>
-      <p className="mt-1 text-sm text-slate-600">Tạo đội mới hoặc nhập mã mời 16 ký tự từ trưởng nhóm để tham gia đội.</p>
-    </div>
+    <h1 className="text-2xl font-bold sm:text-3xl">Đội thi của tôi</h1>
     {error && <ErrorMessage message={error} onRetry={() => setRevision(v => v + 1)} />}
 
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
@@ -71,6 +70,33 @@ export default function Teams() {
             <label className="block min-w-0 text-sm font-medium text-slate-700">Cuộc thi <Input as="select" className="mt-1.5 w-full max-w-full min-w-0 truncate rounded-lg border border-slate-300 p-2.5 font-normal" name="hackathonId" required defaultValue=""><option value="" disabled>{optionsBusy ? 'Đang tải cuộc thi…' : 'Chọn cuộc thi'}</option>{options.map(h => <option key={h._id} value={h._id}>{h.title}</option>)}</Input></label>
           </div>
         </div>
+        <fieldset className="space-y-1.5">
+          <legend className="text-sm font-medium text-slate-700">Loại đội</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {[
+              ['private', 'Riêng tư (Private)'],
+              ['public', 'Công khai (Public)'],
+            ].map(([value, label]) => {
+              const active = visibility === value;
+              return (
+                <label
+                  key={value}
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium motion-safe:transition-colors ${active ? 'border-indigo-300 bg-indigo-50/70 text-indigo-900' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}
+                >
+                  <input
+                    type="radio"
+                    name="visibility"
+                    value={value}
+                    checked={active}
+                    onChange={() => setVisibility(value)}
+                    className="accent-indigo-700"
+                  />
+                  {label}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
             <Button variant="secondary" disabled={page === 1 || optionsBusy} onClick={() => setPage(p => p - 1)} className="min-h-8 rounded-lg border border-slate-300 px-2.5 py-1 disabled:opacity-40">Trước</Button>
@@ -85,27 +111,23 @@ export default function Teams() {
 
       <form onSubmit={join} className="flex flex-col justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/40 p-5 shadow-sm">
         <div className="space-y-3">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">Tham gia đội bằng mã mời</h2>
-            <p className="mt-0.5 text-xs text-slate-600">Mã mời gồm 16 ký tự và chỉ có hiệu lực trong 10 phút kể từ lúc trưởng nhóm tạo.</p>
-          </div>
+          <h2 className="text-base font-bold text-slate-900">Tham gia đội bằng mã</h2>
           <label className="block min-w-0 text-sm font-medium text-slate-700">Mã mời
             <Input
               className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-300 bg-white p-2.5 font-mono uppercase tracking-wider font-normal"
               name="inviteCode"
               value={inviteCode}
-              onChange={e => setInviteCode(e.target.value.toUpperCase().replace(/[^0-9A-F]/g, '').slice(0, 16))}
-              maxLength={16}
+              onChange={e => setInviteCode(e.target.value.toUpperCase().replace(/[^0-9A-F]/g, '').slice(0, 6))}
+              maxLength={6}
               required
-              placeholder="VD: A1B2C3D4E5F67890"
+              placeholder="VD: A1B2C3"
               autoComplete="off"
               spellCheck={false}
             />
           </label>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs text-slate-500">{inviteCode.length}/16 ký tự</span>
-          <Button type="submit" busy={joinBusy} disabled={inviteCode.trim().length !== 16}>Tham gia đội</Button>
+        <div className="flex justify-end">
+          <Button type="submit" busy={joinBusy} disabled={inviteCode.trim().length !== 6}>Tham gia đội</Button>
         </div>
         {joinError && <ErrorMessage message={joinError} />}
         {joinedTeam && (
@@ -117,18 +139,26 @@ export default function Teams() {
       </form>
     </div>
 
-    {data ? (!data.length ? <EmptyState artwork title="Bạn chưa có đội thi." hint="Tạo đội mới hoặc nhập mã mời từ trưởng nhóm ở phía trên." /> : <div className="grid gap-4 md:grid-cols-2">{data.map(team => <article className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm motion-safe:transition-shadow hover:shadow-md" key={team._id}>
-      <div className="min-w-0">
-        <h2 className="break-words text-lg font-bold text-slate-900">{team.name}</h2>
-        <p className="mt-1 break-words text-sm text-slate-600">
-          {team.hackathon?.title}
-          {team.hackathon?.archived && <span className="ml-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Đã lưu trữ</span>}
-        </p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Link className={navButtonClass} to={`/teams/${team._id}`}>Chi tiết đội</Link>
-        <Link className={navButtonClass} to={`/teams/${team._id}/board`}>Bảng công việc</Link>
-      </div>
-    </article>)}</div>) : !error && <Loading>Đang tải đội…</Loading>}
+    {data ? (!data.length ? <EmptyState artwork title="Bạn chưa có đội thi." /> : <div className="grid gap-4 md:grid-cols-2">{data.map(team => {
+      const isPublic = team.visibility === 'public';
+      return <article className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm motion-safe:transition-shadow hover:shadow-md" key={team._id}>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="break-words text-lg font-bold text-slate-900">{team.name}</h2>
+            <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${isPublic ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-slate-100 text-slate-700 ring-slate-200'}`}>
+              {isPublic ? 'Công khai' : 'Riêng tư'}
+            </span>
+          </div>
+          <p className="mt-1 break-words text-sm text-slate-600">
+            {team.hackathon?.title}
+            {team.hackathon?.archived && <span className="ml-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Đã lưu trữ</span>}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link className={navButtonClass} to={`/teams/${team._id}`}>Chi tiết đội</Link>
+          <Link className={navButtonClass} to={`/teams/${team._id}/board`}>Bảng công việc</Link>
+        </div>
+      </article>;
+    })}</div>) : !error && <Loading>Đang tải đội…</Loading>}
   </section>;
 }

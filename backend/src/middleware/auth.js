@@ -18,9 +18,25 @@ async function authenticate(req, res, next) {
     next();
   } catch (error) { next(error); }
 }
+async function optionalAuthenticate(req, res, next) {
+  const match = /^Bearer (\S+)$/.exec(req.get('Authorization') || '');
+  if (!match) return next();
+  try {
+    const payload = jwt.verify(match[1], secret(), { algorithms: ['HS256'] });
+    if (!payload || !mongoose.isObjectIdOrHexString(payload.userId)) return next();
+    const user = await User.findById(payload.userId);
+    if (!user) return next();
+    const version = payload.authVersion === undefined ? 0 : payload.authVersion;
+    if (!Number.isInteger(version) || version < 0 || version !== (user.authVersion || 0)) return next();
+    req.user = user;
+  } catch {
+    // Public endpoints fall back to guest view on invalid/expired token.
+  }
+  next();
+}
 function requireAdmin(req, res, next) {
   if (!req.user) return res.status(401).json({ message: 'Vui lòng đăng nhập.' });
   if (req.user.role !== 'admin') return res.status(403).json({ message: 'Bạn không có quyền thực hiện thao tác này.' });
   next();
 }
-module.exports = { authenticate, requireAdmin };
+module.exports = { authenticate, optionalAuthenticate, requireAdmin };

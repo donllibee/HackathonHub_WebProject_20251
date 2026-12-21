@@ -33,6 +33,8 @@ export default function TeamDetail({ board = false }) {
   const [taskQuery, setTaskQuery] = useState(''), [assigneeFilter, setAssigneeFilter] = useState(''), [overdueOnly, setOverdueOnly] = useState(false);
   const [inviteState, setInviteState] = useState({ hasActiveCode: false, expiresAt: null, code: '' });
   const [inviteBusy, setInviteBusy] = useState(false), [inviteError, setInviteError] = useState(''), [copied, setCopied] = useState(false);
+  const [joinRequests, setJoinRequests] = useState([]), [joinReqError, setJoinReqError] = useState(''), [joinReqBusy, setJoinReqBusy] = useState(false);
+  const [visibilityBusy, setVisibilityBusy] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [reviewComments, setReviewComments] = useState({});
   const editorRef = useRef(null), editorSequence = useRef(0), pending = useRef(null);
@@ -41,6 +43,7 @@ export default function TeamDetail({ board = false }) {
   if (routeRef.current.id !== id) routeRef.current = { id };
   const editing = editor?.task;
   const leader = data?.team.leaderId === user?._id;
+  const isPublic = data?.team.visibility === 'public';
 
   useEffect(() => {
     setData(null); setEditor(null); editorRef.current = null;
@@ -48,6 +51,7 @@ export default function TeamDetail({ board = false }) {
     setTaskQuery(''); setAssigneeFilter(''); setOverdueOnly(false);
     setInviteState({ hasActiveCode: false, expiresAt: null, code: '' });
     setInviteError(''); setCopied(false); setReviewComments({});
+    setJoinRequests([]); setJoinReqError('');
   }, [id]);
   useEffect(() => {
     const controller = new AbortController(); setError('');
@@ -55,7 +59,7 @@ export default function TeamDetail({ board = false }) {
     return () => controller.abort();
   }, [id, revision]);
   useEffect(() => {
-    if (!leader || !teamsApi.inviteStatus) return;
+    if (!leader || isPublic || !teamsApi.inviteStatus) return;
     const controller = new AbortController();
     teamsApi.inviteStatus(id, controller.signal)
       .then(result => {
@@ -69,7 +73,16 @@ export default function TeamDetail({ board = false }) {
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [id, leader]);
+  }, [id, leader, isPublic]);
+  useEffect(() => {
+    if (!leader || !isPublic || !teamsApi.joinRequests) return;
+    const controller = new AbortController();
+    setJoinReqError('');
+    teamsApi.joinRequests(id, controller.signal)
+      .then(list => { if (!controller.signal.aborted && Array.isArray(list)) setJoinRequests(list); })
+      .catch(e => { if (!controller.signal.aborted) setJoinReqError(e.response?.data?.message || 'Không tải được yêu cầu tham gia.'); });
+    return () => controller.abort();
+  }, [id, leader, isPublic, revision]);
   useEffect(() => {
     if (!inviteState.expiresAt) return;
     setNowMs(Date.now());
@@ -156,7 +169,38 @@ export default function TeamDetail({ board = false }) {
     }
   }
 
+  async function toggleVisibility(nextVisibility) {
+    if (visibilityBusy || nextVisibility === data?.team.visibility) return;
+    setVisibilityBusy(true); setError(''); setNotice('');
+    try {
+      await teamsApi.updateVisibility(id, nextVisibility);
+      if (nextVisibility === 'public') setInviteState({ hasActiveCode: false, expiresAt: null, code: '' });
+      setNotice(nextVisibility === 'public' ? 'Đã chuyển đội sang Công khai.' : 'Đã chuyển đội sang Riêng tư.');
+      setRevision(v => v + 1);
+    } catch (e) {
+      setError(e.response?.data?.message || 'Không thể đổi loại đội.');
+    } finally {
+      setVisibilityBusy(false);
+    }
+  }
+  async function handleJoinRequest(request, decision) {
+    if (joinReqBusy) return;
+    setJoinReqBusy(true); setJoinReqError(''); setNotice('');
+    try {
+      await teamsApi.reviewJoinRequest(id, request._id, decision);
+      setNotice(decision === 'approve'
+        ? `Đã chấp nhận ${request.user?.name || 'thành viên'} vào đội.`
+        : `Đã từ chối yêu cầu của ${request.user?.name || 'người dùng'}.`);
+      setRevision(v => v + 1);
+    } catch (e) {
+      setJoinReqError(e.response?.data?.message || 'Không thể xử lý yêu cầu tham gia.');
+    } finally {
+      setJoinReqBusy(false);
+    }
+  }
+
   const inviteActive = Boolean(inviteState.hasActiveCode && inviteState.expiresAt && new Date(inviteState.expiresAt).getTime() > nowMs);
+  const pendingJoinRequests = joinRequests.filter(item => item.status === 'pending');
   const totalTasks = data?.tasks.length || 0;
   const doneTasks = data?.tasks.filter(task => task.status === 'done').length || 0;
   const pendingReviewTasks = data?.tasks.filter(task => task.status === 'in_review') || [];
@@ -180,12 +224,41 @@ export default function TeamDetail({ board = false }) {
     {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 ring-1 ring-emerald-200">{notice}</p>}
     {error && <ErrorMessage message={error} onRetry={() => setRevision(v => v + 1)} />}
     {!data ? !error && <Loading /> : <>
-      <div>
-        <h1 className="break-words text-2xl font-bold sm:text-3xl">{data.team.name}</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          {data.team.hackathon?.title}
-          {data.team.hackathon?.archived && <span className="ml-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Đã lưu trữ</span>}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="break-words text-2xl font-bold sm:text-3xl">{data.team.name}</h1>
+            <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${isPublic ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-slate-100 text-slate-700 ring-slate-200'}`}>
+              {isPublic ? 'Công khai' : 'Riêng tư'}
+            </span>
+          </div>
+          <p className="mt-1 text-sm text-slate-600">
+            {data.team.hackathon?.title}
+            {data.team.hackathon?.archived && <span className="ml-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Đã lưu trữ</span>}
+          </p>
+        </div>
+        {leader && (
+          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="group" aria-label="Chế độ đội">
+            <button
+              type="button"
+              disabled={visibilityBusy}
+              aria-pressed={!isPublic}
+              onClick={() => toggleVisibility('private')}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors disabled:opacity-50 ${!isPublic ? 'bg-slate-800 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+            >
+              Riêng tư
+            </button>
+            <button
+              type="button"
+              disabled={visibilityBusy}
+              aria-pressed={isPublic}
+              onClick={() => toggleVisibility('public')}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors disabled:opacity-50 ${isPublic ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+            >
+              Công khai
+            </button>
+          </div>
+        )}
       </div>
       {leader && pendingReviewTasks.length > 0 && (
         <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 shadow-sm">
@@ -208,13 +281,10 @@ export default function TeamDetail({ board = false }) {
             {leader && member._id !== data.team.leaderId && <button type="button" className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50" disabled={busy} onClick={() => { if (window.confirm(`Xóa ${member.name}${member.email ? ` (${member.email})` : ""} khỏi đội? Các Task đang giao cho họ cần được giao lại trước.`)) act(() => teamsApi.remove(id, member._id)); }}>Xóa thành viên</button>}
           </div>)}
         </div>
-        {leader && (
+        {leader && !isPublic && (
           <div className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">Mã mời vào đội</h3>
-                <p className="mt-0.5 text-xs text-slate-600">Thành viên mới chủ động nhập mã này tại trang Đội thi. Mã có 16 ký tự, hiệu lực 10 phút; tạo mã mới sẽ vô hiệu hóa mã cũ.</p>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-slate-900">Mã mời vào đội</h3>
               {inviteActive && (
                 <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-emerald-800">
                   Còn {formatCountdown(inviteState.expiresAt, nowMs)}
@@ -229,9 +299,6 @@ export default function TeamDetail({ board = false }) {
                 </button>
               </div>
             )}
-            {inviteActive && !inviteState.code && (
-              <p className="text-xs text-slate-600">Đội đang có một mã mời còn hiệu lực. Vì lý do bảo mật, mã cũ không hiển thị lại sau khi tải lại trang — bấm “Tạo mã mới” nếu bạn cần cấp mã mới.</p>
-            )}
             <div className="flex flex-wrap gap-2">
               <Button busy={inviteBusy} onClick={generateInvite} className="px-4 py-2 text-sm">
                 {inviteActive ? 'Tạo mã mới' : 'Tạo mã mời'}
@@ -243,6 +310,57 @@ export default function TeamDetail({ board = false }) {
               )}
             </div>
             {inviteError && <ErrorMessage message={inviteError} />}
+          </div>
+        )}
+        {leader && isPublic && (
+          <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-slate-900">Yêu cầu tham gia đội</h3>
+              <span className="inline-flex shrink-0 items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                {pendingJoinRequests.length} chờ duyệt
+              </span>
+            </div>
+            {joinReqError && <ErrorMessage message={joinReqError} />}
+            {!joinRequests.length ? (
+              <p className="rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-600">Chưa có yêu cầu tham gia nào.</p>
+            ) : (
+              <ul className="space-y-2">
+                {joinRequests.map(reqItem => (
+                  <li key={reqItem._id} className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2 text-sm">
+                        {reqItem.user ? <ProfileLink member={reqItem.user} /> : <span className="font-semibold">Người dùng</span>}
+                        <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${reqItem.status === 'pending' ? 'bg-amber-50 text-amber-800 ring-amber-200' : reqItem.status === 'approved' ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-red-50 text-red-700 ring-red-200'}`}>
+                          {reqItem.status === 'pending' ? 'Chờ duyệt' : reqItem.status === 'approved' ? 'Đã chấp nhận' : 'Đã từ chối'}
+                        </span>
+                      </div>
+                      {reqItem.message && <p className="whitespace-pre-wrap break-words text-xs text-slate-600">“{reqItem.message}”</p>}
+                      <p className="text-[11px] text-slate-400">{new Date(reqItem.createdAt).toLocaleString('vi-VN')}</p>
+                    </div>
+                    {reqItem.status === 'pending' && (
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={joinReqBusy}
+                          onClick={() => handleJoinRequest(reqItem, 'approve')}
+                          className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+                        >
+                          Chấp nhận
+                        </button>
+                        <button
+                          type="button"
+                          disabled={joinReqBusy}
+                          onClick={() => handleJoinRequest(reqItem, 'reject')}
+                          className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                        >
+                          Từ chối
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </section>}
@@ -275,7 +393,6 @@ export default function TeamDetail({ board = false }) {
         <div className="flex items-end">{hasFilter && <Button variant="secondary" onClick={resetFilters}>Đặt lại</Button>}</div>
       </div>}
       {!totalTasks ? <EmptyState title="Đội chưa có Task." hint={leader ? 'Bấm “+ Tạo Task” để giao việc đầu tiên.' : 'Trưởng nhóm chưa tạo công việc nào.'} /> : !filteredTasks.length ? <div><EmptyState title="Không có Task nào khớp bộ lọc." /><Button variant="text" onClick={resetFilters}>Đặt lại bộ lọc</Button></div> : <>
-      <p className="text-sm text-slate-600">Luồng: Cần làm → Nhận việc (Đang thực hiện) → Gửi duyệt (Chờ duyệt) → Trưởng nhóm duyệt kèm nhận xét. Tiến độ tính trên toàn bộ Task.</p>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{Object.entries(statuses).map(([status, label]) => <section className="min-w-0 space-y-3 rounded-xl bg-slate-100/90 p-3.5" key={status}><h2 className="flex items-center justify-between gap-2 text-sm font-bold text-slate-800"><span className="inline-flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${statusMeta[status].dot}`} aria-hidden="true" />{label}</span><span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-700 shadow-sm">{filteredTasks.filter(task => task.status === status).length}</span></h2>{filteredTasks.filter(t => t.status === status).map(task => {
         const isAssignee = task.assigneeId === user?._id;
         return <article key={task._id} className="space-y-3 break-words rounded-xl border border-slate-200 bg-white p-4 shadow-sm">

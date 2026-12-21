@@ -1,9 +1,9 @@
 const crypto = require('node:crypto');
 const { fail } = require('./teamInput');
 
-const INVITE_CODE_LENGTH = 16;
+const INVITE_CODE_LENGTH = 6;
 const INVITE_CODE_TTL_MS = 10 * 60 * 1000;
-const INVITE_CODE_PATTERN = /^[0-9A-F]{16}$/;
+const INVITE_CODE_PATTERN = /^[0-9A-F]{6}$/;
 
 function generateInviteCode(teamName) {
   const seed = `${Date.now()}:${teamName || ''}:${crypto.randomBytes(16).toString('hex')}`;
@@ -17,7 +17,7 @@ function hashInviteCode(code) {
 function normalizeInviteCode(raw) {
   if (typeof raw !== 'string') fail(400, 'Mã mời không hợp lệ.');
   const normalized = raw.trim().toUpperCase();
-  if (!INVITE_CODE_PATTERN.test(normalized)) fail(400, 'Mã mời phải gồm đúng 16 ký tự (0-9, A-F).');
+  if (!INVITE_CODE_PATTERN.test(normalized)) fail(400, 'Mã mời phải gồm đúng 6 ký tự (0-9, A-F).');
   return normalized;
 }
 
