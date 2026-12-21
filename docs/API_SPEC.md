@@ -48,6 +48,17 @@ POST yêu cầu title/organizer/topic/location/description/format/registrationDe
 
 q tìm theo tên, escape regex; topic/format lọc; openOnly là hạn đăng ký còn hiệu lực. List công khai ẩn archived. Quy tắc phân trang/boolean/sort đã chốt ở đầu mục. Trường Hackathon ở DATABASE; PATCH validate cả quan hệ ngày sau cập nhật, không nhận trường tùy ý. Không có endpoint phục hồi archived hoặc chi tiết admin riêng; màn hình Admin sửa từ record trong admin list.
 
+### DEVPOST — Tự động đồng bộ Hackathon (2026-12-21)
+
+Người dùng chọn nguồn Devpost và cơ chế tự động 12 giờ (không cần Admin bấm; Devpost không cung cấp webhook công khai cho danh sách Hackathon). Backend chạy scheduler trong tiến trình server: đồng bộ một lần ngay sau khi listen (auto populate) và lặp lại mỗi 12 giờ; dừng timer khi shutdown. Không thêm endpoint HTTP, không thay đổi API/permission hiện có.
+
+- Nguồn: `GET https://devpost.com/api/hackathons?status[]=open&status[]=upcoming&per_page=40&page=N`, tối đa 5 trang (~200 record), timeout 15 giây mỗi request, User-Agent riêng, chỉ nhận JSON hợp lệ. Lỗi mạng/HTTP/JSON dừng cả lượt trước khi ghi DB và giữ nguyên dữ liệu cũ.
+- Bản ghi `invite_only`, thiếu id/title/URL/ngày hợp lệ hoặc trùng `sourceId` trong cùng lượt bị bỏ qua (`skipped`). Record đã map vẫn chạy qua `validateInput` + `validateDates`; lỗi validate/ghi DB tăng `failed` và không làm hỏng các record khác.
+- Trường map: `title`←title (strip HTML, tối đa 200), `organizer`←organization_name (mặc định Devpost, 200), `topic`←theme đầu tiên (100, mặc định Khác), `location`←displayed_location.location (200, mặc định Online), `description`←mô tả tiếng Việt tổng hợp từ organizer/theme/khoảng thời gian/địa điểm/giải thưởng/URL (strip HTML, tối đa 10000), `format`←online/offline/hybrid suy ra từ location (Online; địa điểm + Online; còn lại offline), `registrationUrl`=`sourceUrl`=Devpost challenge URL (http/https, tối đa 2048).
+- Ngày: Devpost chỉ trả chuỗi khoảng thời gian (`Oct 27 - Dec 22, 2026`, `Nov 11, 2026 - Jan 11, 2027`, `Dec 01 - 31, 2026`, `Dec 22, 2026`). Hạn cuối kỳ được map thành `registrationDeadline`, `startDate`, `endDate` cùng ngày 23:59:59 UTC để thỏa ràng buộc `registrationDeadline <= startDate <= endDate` và giữ `openOnly`/lịch đúng; khoảng gốc được ghi trong `description`.
+- Định danh: `source='devpost'`, `sourceId`=Devpost id (chuỗi). Unique sparse index `(source, sourceId)`; tìm record hiện có theo `(source, sourceId)` hoặc `sourceUrl` để tránh trùng, cập nhật bằng `$set` và giữ nguyên `archived`/ID/timestamps; race `11000` được retry thành update. Record tạo mới có `archived=false`. Scheduler có guard chống chạy chồng; kết quả log chỉ gồm số fetched/created/updated/skipped/failed, lỗi log cố định không stack/secret.
+- Response Hackathon (public/admin) có thể kèm `source`, `sourceId` optional đối với record đồng bộ; POST/PATCH không nhận hai field này (400 unknown field) và PATCH giữ nguyên giá trị hiện có. Form Admin vẫn sửa được các field nghiệp vụ; lần sync sau sẽ cập nhật lại field nguồn.
+
 Ví dụ response list theo hợp đồng phân trang chi tiết trang 7 (trang 4 chỉ minh họa envelope):
 
 ```json

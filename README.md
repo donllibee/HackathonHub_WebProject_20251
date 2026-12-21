@@ -19,6 +19,8 @@ URL do người dùng cung cấp, không kiểm thử online lại trong Phase 6
 
 MVP hiện có Auth/Profile, Discovery/Admin, Team/Task Kanban, Registration thủ công, Dashboard và lịch cuộc thi đã theo dõi. Public: `/`, `/hackathons/:id`, `/register`, `/login`. Sau đăng nhập: `/profile`, `/teams`, `/teams/:id`, `/teams/:id/board`, `/my-hackathons`, `/schedule`, `/dashboard`. Admin: `/admin/hackathons`. Backend kiểm tra quyền; Admin không mặc nhiên có quyền đội.
 
+Backend tự động đồng bộ Hackathon công khai từ Devpost khi khởi động và mỗi 12 giờ (open + upcoming, tối đa 5 trang, bỏ record `invite_only`; chống trùng theo `(source, sourceId)`/`sourceUrl`, lỗi giữ nguyên dữ liệu cũ). Record đồng bộ dùng `sourceUrl` Devpost và xuất hiện ở danh sách/chi tiết/lịch hiện có; API create/PATCH không nhận `source`/`sourceId`.
+
 JWT HS256 hết hạn sau 2 giờ, lưu sessionStorage của tab; reload khôi phục qua `/api/auth/me`; logout xóa token phía client, không thu hồi token đã cấp phía server. Đăng ký cuộc thi là theo dõi thủ công, người dùng đăng ký thật tại website ban tổ chức.
 
 Nguồn yêu cầu: [PDF v1.0, 13 trang](HackathonHub_Phan_cong_va_huong_dan_trien_khai.pdf), baseline thiết kế theo yêu cầu người dùng, chưa phải rubric giảng viên. Hai tài liệu PDF dẫn chiếu chưa được cung cấp. Hậu tố 20251/20261 cần xác nhận; giữ tên repo hiện tại.

@@ -15,7 +15,10 @@ const schema = new mongoose.Schema({
   startDate: { type: Date, required: true },
   endDate: { type: Date, default: null },
   archived: { type: Boolean, default: false, required: true },
+  source: { type: String, trim: true, maxlength: 50 },
+  sourceId: { type: String, trim: true, maxlength: 100 },
 }, { timestamps: true, versionKey: false });
+schema.index({ source: 1, sourceId: 1 }, { unique: true, sparse: true });
 schema.pre('validate', function () {
   if (this.registrationDeadline > this.startDate) this.invalidate('registrationDeadline', 'Deadline must not exceed startDate');
   if (this.endDate && this.endDate < this.startDate) this.invalidate('endDate', 'endDate must not precede startDate');

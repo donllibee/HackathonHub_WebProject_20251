@@ -37,7 +37,7 @@ Guest xem Hackathon công khai và đăng ký/đăng nhập. User quản lý pro
 
 Chỉ cân nhắc tối đa một tính năng sau khi MVP đạt T01-T08 và có yêu cầu mới:
 
-- Đồng bộ một API/RSS công khai được phép, Admin bấm đồng bộ, tránh trùng theo sourceUrl/ID nguồn; lỗi giữ dữ liệu cũ. Nguồn chưa chốt.
+- Đồng bộ API công khai Devpost tự động (2026-12-21): scheduler chạy lúc startup và mỗi 12 giờ, không cần Admin bấm; tránh trùng theo `(source, sourceId)`/`sourceUrl`; lỗi mạng giữ dữ liệu cũ. (Devpost không có webhook công khai cho danh sách Hackathon; thay yêu cầu Admin bấm ban đầu.)
 - Kéo thả giữa 3 cột bằng PATCH status, lỗi trả lại cột cũ.
 - WebSocket chỉ đồng bộ Task trong đội đã xác thực; REST ghi DB, reconnect fetch lại.
 
