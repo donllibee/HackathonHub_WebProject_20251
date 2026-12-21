@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const createApp = require('./app');
 const connectDB = require('./config/db');
 const readConfig = require('./config/env');
-const { startDevpostSyncScheduler } = require('./services/devpostSync');
+const { startHackathonSyncScheduler } = require('./services/hackathonSync');
 
 async function startServer({ env = process.env, connect = connectDB, makeApp = createApp, initUsers = () => Promise.all([require('./models/User').init(), require('./models/Registration').init(), require('./models/Hackathon').init()]) } = {}) {
   const config = readConfig(env);
@@ -25,10 +25,10 @@ async function startServer({ env = process.env, connect = connectDB, makeApp = c
 if (require.main === module) {
   require('dotenv').config({ path: path.resolve(__dirname, '../.env'), quiet: true });
   startServer().then((server) => {
-    const devpostScheduler = startDevpostSyncScheduler();
+    const syncScheduler = startHackathonSyncScheduler();
     console.log(`Backend đang chạy tại http://localhost:${server.address().port}`);
     async function shutdown() {
-      devpostScheduler.stop();
+      syncScheduler.stop();
       server.close(async () => {
         await mongoose.disconnect();
         process.exit(0);

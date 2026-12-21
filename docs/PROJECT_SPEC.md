@@ -37,7 +37,7 @@ Guest xem Hackathon công khai và đăng ký/đăng nhập. User quản lý pro
 
 Chỉ cân nhắc tối đa một tính năng sau khi MVP đạt T01-T08 và có yêu cầu mới:
 
-- Đồng bộ API công khai Devpost tự động (2026-12-21): scheduler chạy lúc startup và mỗi 12 giờ, không cần Admin bấm; tránh trùng theo `(source, sourceId)`/`sourceUrl`; lỗi mạng giữ dữ liệu cũ. (Devpost không có webhook công khai cho danh sách Hackathon; thay yêu cầu Admin bấm ban đầu.)
+- Đồng bộ đa nguồn tự động (2026-12-21): scheduler chạy lúc startup và mỗi 12 giờ, không cần Admin bấm; 13 nguồn công khai có adapter riêng (Devpost, MLH, Devfolio, Hack Club, Unstop, DoraHacks, ETHGlobal, TAIKAI, HackQuest, All Hackathons, Eventbrite, Hack2skill, HackHQ); tránh trùng theo `(source, sourceId)`/`sourceUrl` và trùng chéo theo tiêu đề + ngày; lỗi mạng của một nguồn không ảnh hưởng nguồn khác và giữ dữ liệu cũ. (Các nền tảng không có API/webhook công khai ổn định nên dùng scheduler polling.)
 - Kéo thả giữa 3 cột bằng PATCH status, lỗi trả lại cột cũ.
 - WebSocket chỉ đồng bộ Task trong đội đã xác thực; REST ghi DB, reconnect fetch lại.
 
