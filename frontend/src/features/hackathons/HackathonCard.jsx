@@ -8,9 +8,9 @@ export default function HackathonCard({ item }) {
 
   return (
     <article className="hh-card flex min-w-0 flex-col gap-3 break-words rounded-xl border border-slate-200 bg-white p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium text-hh-deep">{item.topic} · {item.format}</p>
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${isOpen ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700'}`}>
+      <div className="flex items-start justify-between gap-2">
+        <p className="min-w-0 flex-1 break-words text-sm font-medium text-hh-deep">{item.topic} · {item.format}</p>
+        <span className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${isOpen ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700'}`}>
           {isOpen ? 'Đang mở đăng ký' : 'Đã hết hạn đăng ký'}
         </span>
       </div>

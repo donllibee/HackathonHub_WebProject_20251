@@ -59,10 +59,12 @@ test('mapDevpostHackathon produces valid Hackathon fields, strips HTML and deriv
   assert.equal(mapped.fields.endDate, '2026-12-22T23:59:59.000Z');
   assert.equal(mapped.fields.registrationUrl, 'https://codegeist2026.devpost.com/');
   assert.equal(mapped.fields.sourceUrl, 'https://codegeist2026.devpost.com/');
-  assert.ok(mapped.fields.description.includes('Atlassian'));
-  assert.ok(mapped.fields.description.includes('Oct 27 - Dec 22, 2026'));
-  assert.ok(mapped.fields.description.includes('120,000'));
+  assert.equal(mapped.fields.description, 'Giải thưởng: $ 120,000.');
   assert.ok(!mapped.fields.description.includes('<span'));
+  for (const repeated of ['Atlassian', 'Oct 27 - Dec 22, 2026', 'Online', 'Machine Learning/AI', 'https://codegeist2026.devpost.com/']) {
+    assert.ok(!mapped.fields.description.includes(repeated), repeated);
+  }
+  assert.equal(mapDevpostHackathon(rawHackathon({ prize_amount: '' })).fields.description, 'Cuộc thi được đồng bộ tự động từ Devpost.');
   for (const key of ['source', 'sourceId']) assert.equal(key in mapped.fields, false);
   const input = validateInput(mapped.fields);
   assert.doesNotThrow(() => validateDates(input));

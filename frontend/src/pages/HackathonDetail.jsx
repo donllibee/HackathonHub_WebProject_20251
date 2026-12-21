@@ -25,9 +25,9 @@ export default function HackathonDetail() {
   const isOpen = new Date(item.registrationDeadline) >= new Date();
   return <article className="rounded-2xl border border-slate-200 bg-white p-6">
     <Link to={backTo} className="text-indigo-700 underline underline-offset-4">{tasksReturn ? "← Công việc" : "← Danh sách Hackathon"}</Link>
-    <div className="my-4 flex flex-wrap items-center gap-3">
-      <h1 className="break-words text-2xl font-bold sm:text-3xl">{item.title}</h1>
-      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${isOpen ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700'}`}>
+    <div className="my-4 flex items-start justify-between gap-3">
+      <h1 className="min-w-0 flex-1 break-words text-2xl font-bold sm:text-3xl">{item.title}</h1>
+      <span className={`mt-1 shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${isOpen ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700'}`}>
         {isOpen ? 'Đang mở đăng ký' : 'Đã hết hạn đăng ký'}
       </span>
     </div>
