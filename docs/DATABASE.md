@@ -42,7 +42,11 @@ Password API tối thiểu 8 ký tự, không vượt giới hạn bcrypt 72 byt
 | endDate | Date, optional; >= startDate nếu có |
 | registrationUrl | String URL http/https |
 | sourceUrl | String URL http/https, optional |
+| source | String optional, trim, tối đa 50; hệ thống quản lý (hiện `devpost`), không nhận từ API create/PATCH |
+| sourceId | String optional, trim, tối đa 100; ID nguồn hệ thống quản lý, không nhận từ API create/PATCH |
 | archived | Boolean, mặc định false |
+
+Đồng bộ Devpost (2026-12-21): unique sparse index `(source, sourceId)` bảo vệ chống trùng khi scheduler 12 giờ upsert; record thủ công không có hai field này không nằm trong index. Sync tìm record cũ theo `(source, sourceId)` hoặc `sourceUrl`, dùng `$set` không chạm `archived`; record tạo mới `archived=false`. Các field ngày dùng giờ UTC 23:59:59 của ngày kết thúc submission Devpost và khoảng gốc nằm trong description. `source`/`sourceId` không có default và không bị xóa khi Admin PATCH field khác.
 
 DELETE là archived=true, giữ đội/registration cũ. Công khai ẩn archived; dữ liệu vẫn xem qua API riêng. Cách trả full detail archived chưa rõ (Q06). Seed 8-12 cuộc thi minh họa gồm hết hạn.
 

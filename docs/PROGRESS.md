@@ -1,5 +1,12 @@
 # Tiến độ dự án
 
+## Checkpoint hiện tại — Devpost Auto Sync (2026-12-21)
+
+- Sync với `origin/main` `7e28bc5` (đã gồm PR #25 branding; PR #26 `them-frontend` vẫn mở, không gộp) và tạo nhánh `feature/devpost-sync`. Quyết định kiến trúc từ người dùng: Devpost không có webhook công khai nên dùng scheduler tự động 12 giờ (không cần Admin bấm); thêm `source`/`sourceId` + unique sparse index; map ngày kết thúc submission Devpost thành `registrationDeadline`/`startDate`/`endDate`; lấy open+upcoming tối đa 5 trang, bỏ record `invite_only`/không hợp lệ.
+- Backend: `services/devpostSync.js` fetch `https://devpost.com/api/hackathons` (per_page 40, tối đa 5 trang, timeout 15s), parse 4 dạng `submission_period_dates`, strip HTML, suy ra format online/offline/hybrid, validate bằng `validateInput`/`validateDates`, upsert theo `(source, sourceId)` hoặc `sourceUrl`, giữ nguyên `archived`/ID, retry race `11000` thành update, lỗi fetch dừng trước khi ghi DB. `Hackathon` thêm `source`/`sourceId` optional + unique sparse index và được init cùng startup indexes. `server.js` khởi động scheduler sau khi listen: chạy nền lần đầu (auto populate) + lặp mỗi 12 giờ, guard chống overlap, log sanitized, dừng khi shutdown. Không thêm endpoint HTTP/UI/dependency; API create/PATCH vẫn từ chối `source`/`sourceId`.
+- Dữ liệu đồng bộ tự xuất hiện ở Discovery/Admin/Calendar/Detail hiện có; Detail dùng link “Nguồn thông tin” từ `sourceUrl`. Không đổi frontend.
+- Kiểm chứng: `node --test test/devpostSync.test.js test/hackathon.test.js` 11 PASS (parse/map/pagination/upsert/skip/failed/unique index/scheduler concurrency+failure). Gọi live Devpost API không ghi DB: 151 record, 139 map+validate hợp lệ, 12 `invite_only` skipped, 0 failed. Chưa chạy DB/Atlas thật, scheduler trong server thật hoặc browser/UI; chưa commit/push/deploy.
+
 ## Checkpoint — Complete Brand Identity Integration (2026-12-21)
 
 **BI INTEGRATION — COMPLETE BRAND IDENTITY APPLIED — FINAL VERIFICATION PENDING.** Branch `feature/brand-identity`; giữ toàn bộ local changes và master `branding/`. Scope A–K theo yêu cầu trực tiếp; mapping/file list/checklist tại [BRAND_INTEGRATION_PLAN](BRAND_INTEGRATION_PLAN.md).
