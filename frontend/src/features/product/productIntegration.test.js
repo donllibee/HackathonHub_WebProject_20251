@@ -22,6 +22,7 @@ const hooks = globalThis.__productHooks = {
     const slot = active.cursor++;
     return active.slots[slot] ||= { current: initial };
   },
+  useId: () => 'test-id',
   useEffect: (effect, deps) => {
     const runner = active, slot = runner.cursor++, old = runner.slots[slot];
     if (!old || deps.some((value, i) => !Object.is(value, old.deps[i]))) {
@@ -86,6 +87,7 @@ before(async () => {
   for (const name of names) modules[name] = (await server.ssrLoadModule(`/src/${['HackathonCard', 'HackathonForm', 'Filters'].includes(name) ? 'features/hackathons' : 'pages'}/${name}.jsx`)).default;
   globalThis.FormData = class { constructor(values) { this.values = values; } *[Symbol.iterator]() { yield* Object.entries(this.values); } get(key) { return this.values[key]; } };
   globalThis.window = { matchMedia: () => ({ matches: true }), confirm: () => true };
+  globalThis.document = { addEventListener() {}, removeEventListener() {} };
 });
 after(async () => { await server?.close(); globalThis.FormData = realFormData; globalThis.window = realWindow; delete globalThis.__productTest; delete globalThis.__productHooks; });
 function reset() {
@@ -190,10 +192,31 @@ test('MB-T06 title/status combine and reset; mutation/remove retain shared reloa
   find(r.tree, n => n.props?.value === 'saved' && n.props['aria-label']).props.onChange({ target: { value: 'registered' } }); await r.flush();
   click(button(r.tree, 'Bỏ lưu')); await r.flush(); assert.equal(reloads, 2); assert.deepEqual(mutations, [['r1', 'registered'], 'r1']); r.dispose();
 });
-test('MB-T03 pagination/select/loading/error keep create selection; total pages rounds up', async () => {
-  reset(); const r = new Runner(modules.Teams); r.render(); await r.flush(); assert.match(text(r.tree), /Trang 1\/2/);
-  assert.equal(button(r.tree, 'Trước').props.disabled, true); click(button(r.tree, 'Tiếp')); r.render(); await r.flush(); assert.match(text(r.tree), /Trang 2\/2/); assert.equal(button(r.tree, 'Tiếp').props.disabled, true);
-  fixture.listHackathons = async () => { throw new Error('offline'); }; click(button(r.tree, 'Trước')); r.render(); await r.flush(); assert.ok(find(r.tree, n => n.props?.message?.includes('Không tải được danh sách Hackathon'))); r.dispose();
+test('MB-T03 Teams combobox filters saved/registered hackathons, excludes archived, removes pagination', async () => {
+  reset();
+  fixture.registrations = {
+    items: [
+      { _id: 'r1', hackathonId: 'h1', status: 'saved', hackathon: { _id: 'h1', title: 'AI Summit', archived: false } },
+      { _id: 'r2', hackathonId: 'h2', status: 'registered', hackathon: { _id: 'h2', title: 'Web Fest', archived: false } },
+      { _id: 'r3', hackathonId: 'h3', status: 'saved', hackathon: { _id: 'h3', title: 'Old Archived', archived: true } },
+    ],
+    loading: false,
+    error: '',
+    reload() {},
+  };
+  const r = new Runner(modules.Teams); r.render(); await r.flush();
+  assert.ok(!text(r.tree).includes('Trang 1/'));
+  const combo = find(r.tree, n => n.props?.role === 'combobox');
+  combo.props.onFocus(); r.render();
+  assert.equal(nodes(r.tree).filter(n => n.props?.role === 'option').length, 2);
+  assert.ok(!text(r.tree).includes('Old Archived'));
+  combo.props.onChange({ target: { value: 'web' } }); r.render();
+  const options = nodes(r.tree).filter(n => n.props?.role === 'option');
+  assert.equal(options.length, 1);
+  assert.match(text(options[0]), /Web Fest/);
+  options[0].props.onMouseDown({ preventDefault() {} }); r.render();
+  assert.equal(find(r.tree, n => n.props?.name === 'hackathonId').props.value, 'h2');
+  r.dispose();
 });
 test('MB-T01 Filters submit trims values/resets page and summary; reset clears query', () => {
   reset(); const r = new Runner(modules.Filters); r.render(); assert.match(text(r.tree), /Đang lọc: Tên: “AI”/);
