@@ -1,0 +1,14 @@
+flowchart LR
+  Guest[Guest] --> Discovery[Discover / detail / external organizer link]
+  Guest --> Auth[Register / login / recovery]
+  User[Authenticated User] --> Profile[Profile / privacy / security / onboarding]
+  User --> Save[Save / self-report registration]
+  User --> Join[Create / request / join team]
+  User --> Personal[MyTasks / Calendar]
+  Leader[Contextual Leader] --> Manage[Manage members / assign / review / reopen]
+  Assignee[Contextual Assignee] --> Work[Accept / submit]
+  Admin[Administrator] --> Curate[Manage H / users read / counts]
+  Discovery -. journey .-> Save
+  Save -. journey .-> Join
+  Join -. journey .-> Work
+  Work -. journey .-> Personal

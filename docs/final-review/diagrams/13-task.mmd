@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor Assignee
+  actor Leader
+  participant FE as Board/MyTasks
+  participant C as task.controller
+  participant M as teamMutation/transition
+  participant DB as Team/Task MongoDB
+  Assignee->>FE: Accept then submit
+  FE->>C: PATCH nested task status
+  C->>M: Current membership transaction
+  M->>DB: Touch Team, read Task by team/id
+  M->>M: Assignee check, validate edge
+  M->>DB: Save Task with submittedAt
+  C-->>FE: 200 Task or 403/409
+  Leader->>C: POST review decision/comment
+  C->>M: Leader transaction + transition
+  M->>DB: Save done or in_progress and review metadata
+  C-->>FE: 200 Task; UI refresh

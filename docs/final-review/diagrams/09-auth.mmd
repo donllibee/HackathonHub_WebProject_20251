@@ -1,0 +1,20 @@
+sequenceDiagram
+  actor User
+  participant FE as AuthForm/AuthContext
+  participant API as Auth router/controller
+  participant Sec as loginSecurity
+  participant DB as MongoDB via Mongoose
+  User->>FE: Submit credentials
+  FE->>API: POST /api/auth/login
+  API->>DB: Quota bucket
+  API->>Sec: passwordLogin
+  Sec->>DB: User lock/version/password reads and writes
+  alt Invalid or locked
+    API-->>FE: 401 code/message
+  else Valid
+    API-->>FE: 200 user/token
+    FE->>FE: sessionStorage + user state
+    FE->>API: GET /auth/me Bearer
+    API->>DB: User lookup + authVersion check
+    API-->>FE: Public user or 401
+  end

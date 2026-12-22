@@ -1,0 +1,14 @@
+flowchart TD
+  Action[User action] --> Page[Page / API wrapper]
+  Page --> Client[Axios Bearer and timeout]
+  Client --> Ingress[CORS / JSON limit / route]
+  Ingress --> Auth[Authenticate / onboarding where required]
+  Auth --> Access[Resource permission / input validation]
+  Access --> DB[Mongoose read or conditional write]
+  DB --> Response[JSON data]
+  Response --> Guard[Current session / request guard]
+  Guard --> UI[setState / render feedback]
+  Auth -->|401| Expire[Axios token match then expire session]
+  Access -->|400 403 404 409| Error[Router or error handler message]
+  DB -->|error| Error
+  Error --> UI

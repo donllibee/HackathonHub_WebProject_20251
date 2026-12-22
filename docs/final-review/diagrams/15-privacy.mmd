@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor Viewer
+  participant FE as PublicProfile
+  participant C as PublicProfile controller
+  participant DB as User/Team/Task MongoDB
+  Viewer->>FE: Open /users/:userId
+  FE->>C: GET users/:userId/profile Bearer
+  C->>DB: Auth user + target projection
+  C->>DB: Mutual teams for other viewer
+  C->>C: completed + canView + DTO whitelist
+  alt Not visible
+    C-->>FE: 404 generic unavailable
+  else Visible
+    opt showActivity and mutual team
+      C->>DB: Shared-team assigned tasks/counts only
+    end
+    C-->>FE: Privacy-shaped data
+  end

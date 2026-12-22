@@ -1,0 +1,14 @@
+flowchart TD
+  Start[CLI server.js] --> Env[dotenv / config validation / JWT secret]
+  Env --> DB[await MongoDB connect]
+  DB --> Index[await User / Registration / Hackathon / AuthRateLimit init]
+  Index --> Hash[Prepare dummy login hash]
+  Hash --> App[Create Express middleware and routes]
+  App --> Listen[listen]
+  Listen --> Sync[Start background scheduler]
+  Sync --> Ready[Serve requests / health checks]
+  Env -->|failure| Fail[Sanitized error / disconnect / exit1]
+  DB -->|failure| Fail
+  Index -->|failure| Fail
+  Listen -->|failure| Fail
+  Sync -->|source failure| Keep[Log counts / keep existing data / continue API]

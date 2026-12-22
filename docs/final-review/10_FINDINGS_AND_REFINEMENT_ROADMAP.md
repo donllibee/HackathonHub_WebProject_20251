@@ -1,0 +1,44 @@
+# 10 — Findings và refinement roadmap
+
+13 findings loại trùng: **P0=0, P1=4, P2=8, P3=1**. Confidence **CONFIRMED=9, LIKELY=2, NEEDS VERIFICATION=2**. CONFIRMED có nghĩa fact static/payload fixture đã xác nhận, không nhất thiết impact đã tái hiện trên DB. Effort S≈thay đổi hẹp+targeted tests; M≈nhiều module+integration; không là cam kết ngày công. Không có thay đổi nào được tự triển khai.
+
+| ID / module / category | Current → expected / impact | Severity / confidence | Evidence | Recommendation / effort / dependency / verification |
+| --- | --- | --- | --- | --- |
+| AUD-01 Sync / data ownership | update `$set` toàn input ghi đè description/title/dates/link Admin đã sửa → chính sách field ownership rõ; sửa dữ liệu curator có thể mất sau12h/startup | P1 / CONFIRMED | sourceSync:65–79,95–99; fixture payload | Chọn upstream-owned hay manual override; M; PO+schema/API decision; simulated+real DB Admin-edit→sync regression, archived unchanged |
+| AUD-02 Sync / business dates | makeDateFields deadline thiếu→start, start bị dời nếu deadline muộn, end bị nâng lên; MLH/Eventbrite/HackClub lấy start làm deadline → ngày suy ra không phân biệt UI; có thể hiển thị còn đăng ký sai | P1 / CONFIRMED | sources/common:87–98; mlh:12; eventbrite:61; fixture date | Ghi provenance/uncertainty hoặc loại field chưa biết theo contract đã chọn; M; PO dates contract; fixture source/date timezone + UI labels |
+| AUD-03 Hackathon / concurrency | PATCH đọc snapshot validate rồi save modified paths, versionKey:false → concurrent partial edits có thể hợp nhất dates vi phạm invariant | P1 / LIKELY | hackathon.controller:27–36; Hackathon:20–24 | Chọn CAS/conflict policy và phối hợp sync; M; PO conflict + replica test DB; parallel partial PATCH + read final invariant, archive regression |
+| AUD-04 Deploy / config | Render blueprint thiếu AUTH_RATE_KEY_SECRET trong khi readSecurity bắt buộc ≥32bytes → fresh service chỉ theo blueprint dừng trước DB | P1 / CONFIRMED | render.yaml:12–22; authSecurity:6–9; server:12 | Bổ sung provisioning checklist/placeholder khi được duyệt; S; host owner; staging missing/present config startup; không khẳng định prod thiếu env |
+| AUD-05 Team / index readiness | startup await U/R/H/AuthRateLimit, không await Team/TeamJoinRequest → traffic có thể trước unique invariants ready trên DB mới | P2 / CONFIRMED | server:8–17; Team:11–13; TeamJoinRequest:12–15 | Await invariant indexes hoặc migration readiness policy; S–M; test DB/legacy duplicates; actual index inventory và startup create/join race |
+| AUD-06 Team / archive semantics | create Team/save R chặn H archived, join code/public request/review không check H archive → thêm thành viên sau archive qua API trực tiếp | P2 / CONFIRMED | team:49 so với128–147,190–219,286–303 | PO chọn keep working vs freeze acquisition; S–M; archive policy; archive→invite/request/approve integration và UI policy |
+| AUD-07 Registration / performance | record() findById H mỗi R; list Promise.all N query → phí roundtrip/pool theo lượng saved | P2 / CONFIRMED | registration.controller:5–8 | Batch H theo Schedule; S; preserve null/archived/owner DTO; query-count instrumentation+same response; chưa có latency measurement |
+| AUD-08 Calendar / consistency | offset pages validate total/length/duplicate rồi rescan; same-count changes vẫn có thể bỏ/mix records → lịch không là snapshot | P2 / LIKELY | loadCalendar:6–38; personalTasks:56–65 | Trước tiên test same-count mutation; M nếu snapshot/cursor/API decision; test DB; concurrency insert/delete/date shift across pages |
+| AUD-09 Saved / DTO/UI | card đọc topic/format nhưng registration projection không trả hai field → thông tin ngữ cảnh luôn vắng ở API hiện tại | P3 / CONFIRMED | MyHackathons:121; registration.controller:6 | Chọn thêm summary fields hay bỏ conditional expectation; S; API contract decision; DTO+card test, payload nhỏ |
+| AUD-10 Navigation / accessibility | mobile overlay toggle/Escape, không focus transfer/restore/trap/inert trong code → có thể Tab vào nền/khó tiếp cận drawer | P2 / NEEDS VERIFICATION | Navbar:67–73,164–205 | Browser keyboard trước rồi dùng pattern focus phù hợp; S–M; browser; mở/Tab/ShiftTab/Escape/restore+screen reader |
+| AUD-11 Docs / contract drift | old member-email endpoint/quyền Leader đổi mọi status và mô tả Dashboard sống chung addenda; source dùng join requests/codes và assignee review workflow → báo cáo/API client dễ sai | P2 / CONFIRMED | API_SPEC Team/permission table, ARCHITECTURE history; team.routes:10–18; task:26–28; App:45,54 | Canonical current contract, lịch sử tách nhãn; M; approved checkpoints; endpoint/body/role/status crosscheck; REG/Task addenda mới đã sửa một phần |
+| AUD-12 Auth / ingress quota | trustProxy=false, bucket identity socket peer → trên reverse proxy có thể nhiều user chung quota → legitimate429 | P2 / NEEDS VERIFICATION | authSecurity:8–11; recoveryRate:22,35 | Xác minh topology rồi chọn trusted proxy policy; M; owner staging ingress; hai nguồn hợp lệ/direct bypass test có phép, giữ spoof resistance |
+| AUD-13 Sync / operations | auto run startup local/prod, không env off; source freshness không persisted; guard process-only; stop không drain active job → khó kiểm soát dev/khả năng nhận biết stale/multiinstance | P2 / CONFIRMED | server:25–35; sourceSync:129–151; Hackathon schema | Tách control flag + last-success/count evidence khi được chọn; M; ops/PO scope; disabled/startup/overlap/shutdown/error scenarios và staging policy |
+
+Threat detail: AUD-01 asset là curated H content, threat là upstream scheduled write, mitigation hiện có chỉ archive preservation/validation; không cần tác nhân độc hại để mất sửa tay. AUD-03 asset là date invariant, threat là requests hợp lệ đồng thời; pre-validation chưa chống stale snapshot. AUD-04 asset là availability fresh deployment, không bằng chứng prod outage. AUD-05 asset membership uniqueness, mitigation là index declaration+transaction, missing readiness chứ chưa chứng minh duplicate thật. AUD-12 asset login/recovery availability, quota an toàn với spoofed headers nhưng chưa chọn identity chính xác sau host proxy. Không có destructive security test.
+
+Review cũ được đối chiếu: Registrations mutation race R2-01 đã có source guards; R2-04 MyTasks client fan-out được thay bằng aggregate endpoint, N+1 Registration còn; R2-02/03/05/08 tương ứng AUD-03/04/05/12 vẫn cần kiểm chứng. Task in_review và REG enum đã có addenda nên không nhắc lại kết luận toàn bộ docs chỉ ba status. Old Activity và Dashboard screens đã removed/redirect, không đề nghị xây lại.
+
+| Decision | Lựa chọn đề xuất / trade-off | Phụ thuộc |
+| --- | --- | --- |
+| PD01 Field ownership | manual overrides chỉ field đã sửa; thêm metadata/cost so với upstream-only đơn giản nhưng edit mất | AUD-01,03 |
+| PD02 Unknown dates | phân biệt inferred/verified, không mô tả inferred là deadline chính thức; cần chọn data contract | AUD-02 |
+| PD03 Concurrent edits | conflict409+reload dễ giải thích hơn silent merge cho invariant liên trường | AUD-03 |
+| PD04 Archive/team | cho đội cũ làm việc, nhưng chốt có cho nhận thêm người; archive không nhất thiết ended | AUD-06 |
+| PD05 Team lifecycle | DEFER leave/transfer/archive team nếu chưa cần demo; không tự thêm ba tính năng | ngoài MVP |
+| PD06 Onboarding/review friction | cân nhắc giảm required profile fields/approve comment sau user feedback; không làm mất backend validation | UX03 |
+| PD07 Sync controls | opt-in local và freshness visibility trước nguồn14; cần ops decision | AUD-13 |
+| PD08 Contract/report | current contract riêng, lịch sử giữ nguyên; rubric/đóng góp do nhóm bổ sung | AUD-11 |
+
+Roadmap đề xuất, **không mở Phase mới**:
+
+1. Must Fix trước kết luận correctness/readiness: chốt PD01–03, xử lý AUD-01/02/03; kiểm provision AUD-04 và actual invariant indexes AUD-05. Không gọi AUD-03 reproduced cho đến khi DB test.
+2. Should Improve: chính sách archive/joins AUD-06, batch R AUD-07, kiểm Calendar AUD-08 và mobile focus AUD-10, cập nhật contract AUD-11, proxy AUD-12 và controls/freshness AUD-13.
+3. Nice to Have: Saved metadata AUD-09, nhỏ hóa TeamDetail chỉ khi sửa tiếp cần, WOFF2/bundle measurement sau build; không đoán performance benefit.
+4. Future Development: leave/leadership transfer nếu nhu cầu được xác nhận; không thêm chat/AI/OAuth hay nguồn mới để lấp danh sách tính năng.
+5. Do Not Change: role+resource checks backend, transaction scope, profile/security CAS, soft archive/history, sessionStorage baseline, một Express/Mongo, hai Registration status và bốn Task status khi chưa có yêu cầu đổi contract.
+
+Readiness: academic scope NEEDS IMPROVEMENT (đủ nghiệp vụ, thiếu gate/evidence hiện tại); report NEEDS IMPROVEMENT (bộ source-based narrative có sẵn, rubric/test mới còn thiếu); production/demo NOT VERIFIED. Không tính phần trăm hay điểm số. **COMPREHENSIVE PRODUCT & SYSTEM AUDIT — PARTIAL — REMAINING REVIEW REQUIRED.** Review-only handoff; không triển khai roadmap.

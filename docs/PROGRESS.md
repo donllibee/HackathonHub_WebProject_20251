@@ -1,5 +1,17 @@
 # Tiến độ dự án
 
+## Checkpoint hiện tại — Bỏ liên kết Bảng công việc trên thẻ đội (2026-12-22)
+
+- Theo yêu cầu trực tiếp: `frontend/src/pages/Teams.jsx` bỏ lựa chọn “Bảng công việc” và liên kết `/teams/:id/board` trên các thẻ ở tab Đội thi; giữ “Chi tiết đội” để truy cập công việc đã tích hợp. Không đổi route tương thích hay chức năng trong Chi tiết đội.
+- Frontend `npm.cmd run build` PASS (cảnh báo bundle >500 kB); rà soát diff và `git diff --check`. Chưa kiểm tra browser. Giữ thay đổi tài liệu audit có sẵn, mọi gate cũ; không mở Phase mới, commit/push/deploy. Dừng chờ yêu cầu mới.
+
+## Checkpoint hiện tại — Comprehensive Product & System Audit (2026-12-22)
+
+- **COMPREHENSIVE PRODUCT & SYSTEM AUDIT — PARTIAL — REMAINING REVIEW REQUIRED.** Review-only theo yêu cầu trực tiếp R0–R7, baseline `main`/`623a5ffa3543a326ef88970ff7da9be0f83a9a79`, working tree sạch lúc bắt đầu. Tạo [final-review/README](final-review/README.md): 11 phần review, evidence index, navigation và 17 Mermaid source; không sửa application/config/schema/API/UI/dependencies.
+- Inventory source: 54 route-method operations gồm health, 7 models, 13 source adapters; phân biệt implementation/static/runtime/historical/proposed. [Findings](final-review/10_FINDINGS_AND_REFINEMENT_ROADMAP.md): 13 mục loại trùng (P0=0/P1=4/P2=8/P3=1), ưu tiên sync overwrite Admin, ngày suy ra, concurrent dates và provisioning secret. Đây là mã AUD-01–13, không thay ID/gate cũ; Product Decisions chưa được phê duyệt triển khai.
+- Kiểm chứng mới: Node v24.24.0, 4/4 assertion fixture cô lập cho sync payload/archive omission/date fallback/title-date dedupe; không DB/network/scheduler. Link/text checks và `git diff --check` hoàn thành. Không chạy lại toàn suite/build/browser/DB/email, không đọc `.env` thật hoặc truy cập production; không báo PASS runtime hiện tại. Mermaid chưa render.
+- Còn lại: [07 remaining review](final-review/07_TECHNICAL_SECURITY_REVIEW.md) — safe test DB/actual indexes/races, current E2E/mobile/accessibility/email/hosting/proxy, parser biên/live từng nguồn, exhaustive API error branches. Giữ T01–T08/Q13/Q14 và mọi Final/migration gate. Dừng bàn giao tài liệu; không implementation/commit/push/merge/deploy, không tự mở Phase mới.
+
 ## Checkpoint hiện tại — Multi-source Hackathon Sync (2026-12-21)
 
 - Yêu cầu trực tiếp: khảo sát danh sách nguồn hackathon người dùng cung cấp và chỉ tích hợp các nguồn có hackathon thật, dữ liệu công khai ổn định.

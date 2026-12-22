@@ -1,0 +1,19 @@
+sequenceDiagram
+  actor User
+  participant FE as SaveButton/RegistrationsContext
+  participant C as Registration controller
+  participant DB as Registration/Hackathon
+  User->>FE: Save active H
+  FE->>FE: Capture owner/token/generation
+  FE->>C: POST /api/registrations hackathonId
+  C->>DB: H active check + create owner R
+  alt Duplicate
+    C-->>FE: 409 and reload
+  else Created
+    C-->>FE: 201 R + H summary
+    FE->>FE: Apply only current session; reload
+  end
+  User->>FE: Self-report registered
+  FE->>C: PATCH /registrations/:id status
+  C->>DB: Update id + userId owner filter
+  C-->>FE: 200 R or 404

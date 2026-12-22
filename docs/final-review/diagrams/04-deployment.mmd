@@ -1,0 +1,13 @@
+flowchart LR
+  subgraph Local
+    V[Vite dev server] --> LSPA[Browser SPA]
+    LSPA -->|HTTP localhost| LAPI[Node Express]
+    LAPI --> DDB[(Separate development MongoDB)]
+  end
+  subgraph Configured_hosting_not_verified
+    VB[Vercel build dist + SPA rewrite] --> PSPA[Browser SPA]
+    PSPA -->|HTTPS VITE_API_URL| RE[Render Node API]
+    RE --> Atlas[(MongoDB Atlas)]
+    RE --> Email[Brevo if enabled]
+    RE --> Sources[Public sources via scheduler]
+  end

@@ -1,0 +1,26 @@
+sequenceDiagram
+  actor User
+  participant FE as Schedule/loadCalendar
+  participant API as Express module controllers
+  participant DB as MongoDB via Mongoose
+  User->>FE: Open/change month
+  par Registrations source
+    FE->>API: GET schedule
+    API->>DB: Owner R + batch H
+  and Team source
+    FE->>API: GET teams
+    API->>DB: Current membership + batch summaries
+  and Task source
+    loop All pages of 50
+      FE->>API: GET my-tasks dueFrom/dueTo/page
+      API->>DB: Membership-scoped aggregate
+    end
+  end
+  API-->>FE: Saved / teams / tasks
+  FE->>FE: Validate paging, rescan once if inconsistency
+  alt Failure after rescan or source error
+    FE-->>User: Error/retry
+  else Ready
+    FE->>FE: Dedupe, local-day grouping, render
+    User->>FE: Select day/filter, no HTTP
+  end

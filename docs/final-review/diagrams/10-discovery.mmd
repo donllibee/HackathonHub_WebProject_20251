@@ -1,0 +1,19 @@
+sequenceDiagram
+  actor Guest
+  participant FE as Hackathons/useHackathons
+  participant C as hackathon.controller
+  participant DB as Hackathon/MongoDB
+  Guest->>FE: Search/filter/page
+  FE->>C: GET /api/hackathons query
+  C->>C: parseQuery / escape literals
+  C->>DB: find active + count, sort and page
+  DB-->>C: items,total
+  C-->>FE: data items,total,page,limit
+  Guest->>FE: Open detail
+  FE->>C: GET /hackathons/:id
+  C->>DB: findOne id and archived=false
+  alt Missing or archived
+    C-->>FE: 404
+  else Found
+    C-->>FE: H document
+  end

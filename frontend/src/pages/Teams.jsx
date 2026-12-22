@@ -348,7 +348,6 @@ export default function Teams() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link className={navButtonClass} to={`/teams/${team._id}`}>Chi tiết đội</Link>
-          <Link className={navButtonClass} to={`/teams/${team._id}/board`}>Bảng công việc</Link>
         </div>
       </article>;
     })}</div>) : !error && <Loading>Đang tải đội…</Loading>}

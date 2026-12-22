@@ -1,0 +1,17 @@
+sequenceDiagram
+  actor Admin
+  participant FE as AdminHackathons
+  participant API as Router/auth/controller
+  participant DB as Hackathon MongoDB
+  Admin->>FE: Edit H
+  FE->>API: PATCH /api/hackathons/:id
+  API->>API: Authenticate/onboarding/requireAdmin
+  alt Non-admin
+    API-->>FE: 403
+  else Admin
+    API->>DB: Read H snapshot
+    API->>API: Whitelist + merged date validation
+    API->>DB: Save modified paths, no revision CAS
+    API-->>FE: 200 H or validation error
+  end
+  Note over API,DB: Scheduler may later replace mapped fields; archived preserved

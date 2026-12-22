@@ -1,0 +1,57 @@
+erDiagram
+  USER ||--o{ REGISTRATION : owns
+  HACKATHON ||--o{ REGISTRATION : tracked
+  HACKATHON ||--o{ TEAM : context
+  USER ||--o{ TEAM : leads
+  USER }o--o{ TEAM : memberIds
+  TEAM ||--o{ TASK : contains
+  USER ||--o{ TASK : assignee
+  TEAM ||--o{ TEAM_JOIN_REQUEST : receives
+  USER ||--o{ TEAM_JOIN_REQUEST : requests
+  USER {
+    ObjectId _id
+    string email
+    string role
+    object profile
+    object privacy
+    number authVersion
+    number profileRevision
+  }
+  HACKATHON {
+    ObjectId _id
+    string source
+    string sourceId
+    boolean archived
+    date registrationDeadline
+    date startDate
+    date endDate
+  }
+  TEAM {
+    ObjectId _id
+    ObjectId hackathonId
+    ObjectId leaderId
+    ObjectIdArray memberIds
+    string visibility
+  }
+  TASK {
+    ObjectId _id
+    ObjectId teamId
+    ObjectId assigneeId
+    string status
+    date dueDate
+  }
+  REGISTRATION {
+    ObjectId userId
+    ObjectId hackathonId
+    string status
+  }
+  TEAM_JOIN_REQUEST {
+    ObjectId teamId
+    ObjectId userId
+    string status
+  }
+  AUTH_RATE_LIMIT {
+    string _id
+    number count
+    date expiresAt
+  }

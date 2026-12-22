@@ -1,0 +1,24 @@
+sequenceDiagram
+  actor User
+  actor Leader
+  participant FE as Teams/TeamDetail
+  participant C as team.controller
+  participant DB as MongoDB via Mongoose
+  User->>FE: Create team
+  FE->>C: POST teams name,H,visibility
+  C->>DB: Active H check, create caller as Leader/member
+  C-->>FE: 201 team or 409 uniqueness conflict
+  alt Private code
+    Leader->>C: POST team invite-code
+    C->>DB: Leader transaction, save hash/expiry
+    C-->>Leader: Plain code once
+    User->>C: POST teams/join code
+    C->>DB: Transaction private/expiry/member checks and push
+    C-->>User: 200 team or 404/410/409
+  else Public request
+    User->>C: POST join-requests message
+    C->>DB: Create pending request
+    Leader->>C: POST request review approve
+    C->>DB: Leader transaction, add member and update requests
+    C-->>Leader: 200 result or 409 conflict
+  end

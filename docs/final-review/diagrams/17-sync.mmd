@@ -1,0 +1,24 @@
+sequenceDiagram
+  participant Timer as In-process scheduler
+  participant Sync as sourceSync
+  participant Adapter as Source adapter
+  participant Source as Public source
+  participant DB as Hackathon MongoDB
+  Timer->>Sync: startup or 12h, process overlap guard
+  loop 13 adapters sequentially
+    Sync->>Adapter: fetchCandidates
+    Adapter->>Source: Bounded HTTP fetch / parse
+    alt Source failure
+      Sync->>Sync: Record error and continue next source
+    else Candidates
+      Adapter-->>Sync: Mapped fields
+      Sync->>Sync: validateInput/validateDates
+      Sync->>DB: Find same source/id or URL
+      alt Existing
+        Sync->>DB: set all mapped fields, omit archived
+      else New and no title/date similar record
+        Sync->>DB: create, retry duplicate key as update
+      end
+    end
+  end
+  Sync-->>Timer: Counts and sanitized logs

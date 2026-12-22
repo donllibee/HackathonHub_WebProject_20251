@@ -1,0 +1,19 @@
+stateDiagram-v2
+  state Task {
+    [*] --> todo: Leader create
+    todo --> in_progress: assignee accept
+    in_progress --> in_review: assignee submit
+    in_review --> done: Leader approve
+    in_review --> in_progress: Leader reject
+    done --> in_progress: Leader reopen
+    in_progress --> todo: Leader reassign
+    in_review --> todo: Leader reassign
+  }
+  state Registration {
+    [*] --> saved: owner save
+    saved --> registered: owner self-report
+    registered --> saved: owner revert
+    saved --> [*]: owner unsave
+    registered --> [*]: owner unsave
+  }
+  note right of Task: Overdue is derived, not a persisted status
