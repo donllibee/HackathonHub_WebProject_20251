@@ -12,7 +12,6 @@ import EmptyState from '../components/EmptyState.jsx';
 
 import { taskStatuses as statuses, taskStatusMeta as statusMeta } from '../features/tasks/taskStatus.js';
 const navButtonClass = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 no-underline motion-safe:transition-colors hover:border-indigo-300 hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
-const navButtonActiveClass = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-100 px-3.5 py-2 text-sm font-semibold text-indigo-800 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
 
 function formatCountdown(expiresAt, nowMs) {
   if (!expiresAt) return '00:00';
@@ -216,10 +215,6 @@ export default function TeamDetail({ board = false }) {
   return <section className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Link className={navButtonClass} to={returnTo || "/teams"}>{returnTo ? "← Công việc" : "← Đội thi"}</Link>
-      {data && <nav aria-label="Chuyển góc nhìn đội thi" className="flex flex-wrap items-center gap-2">
-        <Link className={!board ? navButtonActiveClass : navButtonClass} aria-current={!board ? 'page' : undefined} to={`/teams/${id}`} state={returnState}>Chi tiết đội</Link>
-        <Link className={board ? navButtonActiveClass : navButtonClass} aria-current={board ? 'page' : undefined} to={`/teams/${id}/board`} state={returnState}>Bảng công việc</Link>
-      </nav>}
     </div>
     {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 ring-1 ring-emerald-200">{notice}</p>}
     {error && <ErrorMessage message={error} onRetry={() => setRevision(v => v + 1)} />}
