@@ -4,6 +4,7 @@ const TeamJoinRequest = require('../models/TeamJoinRequest');
 const Task = require('../models/Task');
 const User = require('../models/User');
 const Hackathon = require('../models/Hackathon');
+const Registration = require('../models/Registration');
 const { body, text, id, fail } = require('../utils/teamInput');
 const mutate = require('../utils/teamMutation');
 const { publicProjection, teamUserSummary } = require('../utils/profilePrivacy');
@@ -47,6 +48,9 @@ exports.create = async (req, res) => {
   id(req.body.hackathonId);
   const visibility = normalizeVisibility(req.body.visibility, 'private');
   if (!await Hackathon.exists({ _id: req.body.hackathonId, archived: false })) fail(404, 'Không tìm thấy Hackathon.');
+  if (!await Registration.exists({ userId: req.user._id, hackathonId: req.body.hackathonId, status: { $in: ['saved', 'registered', 'preparing'] } })) {
+    fail(403, 'Chỉ được tạo đội ở cuộc thi bạn đã lưu hoặc đã đăng ký.');
+  }
   const team = await Team.create({
     name,
     hackathonId: req.body.hackathonId,
