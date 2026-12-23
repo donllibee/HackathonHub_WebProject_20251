@@ -93,6 +93,7 @@ after(async () => { await server?.close(); globalThis.FormData = realFormData; g
 function reset() {
   fixture.auth = { user: { _id: 'leader', name: 'Leader' } };
   fixture.useParams = () => ({ id: 'team' });
+  fixture.useNavigate = () => () => {};
   fixture.useLocation = () => ({ pathname: '/', search: '?q=AI&page=3', state: null });
   fixture.query = new URLSearchParams('q=AI&page=3');
   fixture.useSearchParams = () => [fixture.query, value => { fixture.query = new URLSearchParams(value); }];
@@ -102,7 +103,7 @@ function reset() {
     { _id: 'b', title: 'Beta', status: 'done', assigneeId: 'member', dueDate: '2020-01-01' },
     { _id: 'c', title: 'Alpha future', status: 'in_progress', assigneeId: 'member', dueDate: '2099-01-01' },
   ];
-  fixture.teamsApi = { detail: async () => fixture.team, tasks: async () => fixture.tasks, status: async () => {}, reviewTask: async () => {}, saveTask: async () => {}, list: async () => [], create: async () => {}, publicByHackathon: async () => [], updateVisibility: async () => fixture.team, requestJoin: async () => {}, joinRequests: async () => [], reviewJoinRequest: async () => {}, join: async () => fixture.team, inviteStatus: async () => ({ hasActiveCode: false, expiresAt: null }), createInvite: async () => ({ inviteCode: 'A1B2C3', expiresAt: new Date(Date.now() + 600000).toISOString() }), revokeInvite: async () => {} };
+  fixture.teamsApi = { detail: async () => fixture.team, tasks: async () => fixture.tasks, status: async () => {}, reviewTask: async () => {}, saveTask: async () => {}, list: async () => [], create: async () => {}, publicByHackathon: async () => [], updateVisibility: async () => fixture.team, requestJoin: async () => {}, joinRequests: async () => [], reviewJoinRequest: async () => {}, join: async () => fixture.team, leave: async () => {}, remove: async () => {}, inviteStatus: async () => ({ hasActiveCode: false, expiresAt: null }), createInvite: async () => ({ inviteCode: 'A1B2C3', expiresAt: new Date(Date.now() + 600000).toISOString() }), revokeInvite: async () => {} };
   fixture.registrations = { items: [], loading: false, error: '', reload() {} };
   fixture.registrationsApi = { status: async () => {}, remove: async () => {} };
   fixture.item = { _id: 'h', title: 'AI', registrationDeadline: '2099-01-01', startDate: '2099-02-01', registrationUrl: 'https://example.com' };

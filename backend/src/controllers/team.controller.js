@@ -312,13 +312,68 @@ exports.joinByInviteCode = async (req, res) => {
   res.json({ data: await summary(joinedTeam, req.user._id) });
 };
 
+const FORMER_ASSIGNEE_LABEL = 'someone we used to know';
+
+async function detachMemberAndTasks(team, departedUserId, rawReassignTo, session) {
+  let targetId = team.leaderId;
+  if (rawReassignTo !== undefined && rawReassignTo !== null && rawReassignTo !== '') {
+    id(rawReassignTo);
+    if (String(rawReassignTo) === String(departedUserId)) {
+      fail(400, 'Không thể bàn giao công việc cho người rời nhóm.');
+    }
+    if (!team.memberIds.some(member => member.equals(rawReassignTo))) {
+      fail(400, 'Người nhận bàn giao phải là thành viên hiện tại của đội.');
+    }
+    targetId = rawReassignTo;
+  }
+
+  await Task.updateMany(
+    { teamId: team._id, assigneeId: departedUserId, status: { $ne: 'done' } },
+    {
+      $set: {
+        assigneeId: targetId,
+        formerAssigneeLabel: null,
+        status: 'todo',
+        submittedAt: null,
+        reviewedAt: null,
+        lastReviewDecision: null,
+        reviewComment: '',
+      },
+    },
+    { session }
+  );
+
+  await Task.updateMany(
+    { teamId: team._id, assigneeId: departedUserId, status: 'done' },
+    {
+      $set: {
+        assigneeId: null,
+        formerAssigneeLabel: FORMER_ASSIGNEE_LABEL,
+      },
+    },
+    { session }
+  );
+
+  team.memberIds = team.memberIds.filter(member => !member.equals(departedUserId));
+  await team.save({ session });
+}
+
+exports.leave = async (req, res) => {
+  body(req.body || {}, ['reassignTo']);
+  await mutate(req, false, async (team, session) => {
+    if (team.leaderId.equals(req.user._id)) fail(409, 'Trưởng nhóm không thể rời khỏi đội.');
+    await detachMemberAndTasks(team, req.user._id, req.body?.reassignTo, session);
+  });
+  res.json({ data: null });
+};
+
 exports.remove = async (req, res) => {
   id(req.params.userId);
+  body(req.body || {}, ['reassignTo']);
   await mutate(req, true, async (team, session) => {
     if (team.leaderId.equals(req.params.userId)) fail(409, 'Không thể xóa Leader.');
     if (!team.memberIds.some(member => member.equals(req.params.userId))) fail(404, 'Không tìm thấy thành viên.');
-    if (await Task.exists({ teamId: team._id, assigneeId: req.params.userId }).session(session)) fail(409, 'Hãy giao lại Task trước khi xóa thành viên.');
-    team.memberIds = team.memberIds.filter(member => !member.equals(req.params.userId)); await team.save({ session });
+    await detachMemberAndTasks(team, req.params.userId, req.body?.reassignTo, session);
   });
   res.json({ data: null });
 };

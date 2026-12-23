@@ -21,16 +21,17 @@ exports.update = statusOnly => async (req, res) => {
   const task = await mutate(req, !statusOnly, async (team, session) => {
     const task = await Task.findOne({ _id: req.params.taskId, teamId: team._id }).session(session);
     if (!task) fail(404, 'Không tìm thấy Task.');
-    const assigneeId = input.assigneeId || String(task.assigneeId);
-    if ((task.status !== 'done' || input.assigneeId) && !team.memberIds.some(member => member.equals(assigneeId))) fail(400, 'Người được giao phải thuộc đội.');
+    const assigneeId = input.assigneeId || (task.assigneeId ? String(task.assigneeId) : null);
+    if ((task.status !== 'done' || input.assigneeId) && (!assigneeId || !team.memberIds.some(member => member.equals(assigneeId)))) fail(400, 'Người được giao phải thuộc đội.');
     if (statusOnly) {
-      if (!task.assigneeId.equals(req.user._id)) fail(403, 'Chỉ người được giao được nhận việc hoặc gửi duyệt.');
+      if (!task.assigneeId || !task.assigneeId.equals(req.user._id)) fail(403, 'Chỉ người được giao được nhận việc hoặc gửi duyệt.');
       transition(task, 'status', input.status);
     } else {
-      const reassigning = !task.assigneeId.equals(assigneeId);
+      const reassigning = Boolean(assigneeId && (!task.assigneeId || !task.assigneeId.equals(assigneeId)));
       if (reassigning && task.status === 'done') fail(409, 'Hãy mở lại Task trước khi giao cho người khác.');
       if (reassigning) {
         task.status = 'todo';
+        task.formerAssigneeLabel = null;
         resetReview(task);
       }
       Object.assign(task, input);
@@ -65,7 +66,10 @@ exports.reopen = async (req, res) => {
   const task = await mutate(req, true, async (team, session) => {
     const task = await Task.findOne({ _id: req.params.taskId, teamId: team._id }).session(session);
     if (!task) fail(404, 'Không tìm thấy Task.');
-    if (!team.memberIds.some(member => member.equals(task.assigneeId))) fail(400, 'Người được giao phải thuộc đội.');
+    if (!task.assigneeId || !team.memberIds.some(member => member.equals(task.assigneeId))) {
+      task.assigneeId = team.leaderId;
+      task.formerAssigneeLabel = null;
+    }
     transition(task, 'reopen');
     await task.save({ session });
     return task;
