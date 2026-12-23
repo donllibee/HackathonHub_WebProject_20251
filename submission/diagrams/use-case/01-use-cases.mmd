@@ -1,0 +1,18 @@
+%% Use Case Overview
+%% Purpose: Actor contextual roles, không giả UML syntax
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: TN-01, TN-02, TN-03, TN-04, TN-06; BP-01, BP-04, BP-05, BP-08, BP-09
+%% Source: frontend/src/App.jsx, backend/src/routes/team.routes.js, backend/src/routes/task.routes.js
+flowchart LR
+  G[Guest] --> Discover([Discover and detail])
+  G --> Auth([Login register recovery])
+  U[User] --> Save([Save and tracking])
+  U --> Team([Create or join Team])
+  U --> Profile([Profile and privacy])
+  U --> Cal([MyTasks and Calendar])
+  L[Contextual Leader] --> Manage([Membership and Task management])
+  L --> Review([Review and reopen Task])
+  AS[Contextual Assignee] --> Work([Accept and submit own Task])
+  AD[System Admin] --> Admin([Hackathon catalog and read-only users stats])
+  Timer[Internal scheduler] --> Sync([Public-source sync])
+  Ext[External sources] --> Sync

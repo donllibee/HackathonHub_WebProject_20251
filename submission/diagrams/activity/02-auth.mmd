@@ -1,0 +1,20 @@
+%% Account và Onboarding
+%% Purpose: Luồng và nhánh lỗi trọng tâm
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-02; FR-01, FR-02, FR-07; API-03, API-04, API-45
+%% Source: backend/src/controllers/onboarding.controller.js
+flowchart TD
+  Begin([Submit auth]) --> Valid{Valid input?}
+  Valid -->|No| Error[400 feedback]
+  Valid -->|Yes| Account[Register or login quota and credential check]
+  Account --> Success{Credential accepted?}
+  Success -->|No| Denied[401 or429 or503]
+  Success -->|Yes| Session[Store JWT and auth user]
+  Session --> Complete{onboarding false?}
+  Complete -->|No| Target[Safe return target]
+  Complete -->|Yes| Profile[PATCH profile with revision]
+  Profile --> CAS{Revision current?}
+  CAS -->|No409| Reload[Reload profile]
+  Reload --> Profile
+  CAS -->|Yes| Finish[POST complete validates required fields]
+  Finish --> Target

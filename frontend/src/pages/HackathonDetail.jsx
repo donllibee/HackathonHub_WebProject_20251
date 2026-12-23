@@ -4,10 +4,13 @@ import { getHackathon } from '../api/hackathons.js';
 import { myTasksReturn } from '../features/tasks/myTasksNavigation.js';
 import { teamsApi } from '../api/teams.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import SaveButton from '../features/registrations/SaveButton.jsx';
 import ProfileLink from '../components/ProfileLink.jsx';
 import Button, { buttonClassName } from '../components/Button.jsx';
+import Badge from '../components/Badge.jsx';
+import Input from '../components/Input.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import '../features/hackathons/hackathonDetail.css';
+import { DetailIcon, EventHeader, EventTimeline, EventActionPanel } from '../features/hackathons/DetailSections.jsx';
 
 export default function HackathonDetail() {
   const { id } = useParams();
@@ -75,41 +78,31 @@ export default function HackathonDetail() {
     }
   }
 
-  if (state.loading) return <p role="status">Đang tải chi tiết…</p>;
-  if (state.error) return <section><p role="alert">{state.error}</p><button className="my-4 underline" onClick={() => setRevision(value => value + 1)}>Thử lại</button><p><Link to={backTo}>{tasksReturn ? 'Về Công việc' : 'Về danh sách'}</Link></p></section>;
+  if (state.loading) return <div role="status" aria-label="Đang tải chi tiết Hackathon" className="space-y-5"><p className="text-sm text-slate-600">Đang tải chi tiết…</p><div aria-hidden="true" className="h-36 rounded-xl bg-slate-100 motion-safe:animate-pulse" /><div aria-hidden="true" className="h-64 rounded-xl bg-slate-100 motion-safe:animate-pulse" /></div>;
+  if (state.error) return <section className="hd-page hd-error"><ErrorMessage message={state.error} onRetry={() => setRevision(value => value + 1)} /><Link to={backTo}>{tasksReturn ? 'Về Công việc' : 'Về danh sách'}</Link></section>;
   const item = state.item;
   const isOpen = new Date(item.registrationDeadline) >= new Date();
-  return <article className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6">
-    <div>
-      <Link to={backTo} className="inline-flex items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-700 no-underline hover:bg-indigo-100">{tasksReturn ? '← Công việc' : '← Danh sách Hackathon'}</Link>
-      <div className="my-4 flex items-start justify-between gap-3">
-        <h1 className="min-w-0 flex-1 break-words text-2xl font-bold sm:text-3xl">{item.title}</h1>
-        <span className={`mt-1 shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${isOpen ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700'}`}>
-          {isOpen ? 'Đang mở đăng ký' : 'Đã hết hạn đăng ký'}
-        </span>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <SaveButton key={item._id} hackathonId={item._id} />
-        <a href={item.registrationUrl} target="_blank" rel="noopener noreferrer" className={buttonClassName()}>Trang đăng ký chính thức</a>
-        {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-400 px-4 py-2.5 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-100">Nguồn thông tin</a>}
-        <button
-          type="button"
-          aria-expanded={showPublicTeams}
-          onClick={() => setShowPublicTeams(open => !open)}
-          className="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:border-indigo-300 hover:bg-indigo-100"
-        >
-          {showPublicTeams ? 'Ẩn các đội tuyển thành viên' : 'Các đội tuyển thành viên'}
-        </button>
-      </div>
-    </div>
+  const stage = item.endDate && new Date(item.endDate) < new Date() ? 'Đã kết thúc' : new Date(item.startDate) <= new Date() ? 'Đang diễn ra' : 'Sắp diễn ra';
 
-    {showPublicTeams && (
-      <section aria-label="Các đội tuyển thành viên" className="space-y-4 rounded-xl border border-indigo-200 bg-indigo-50/40 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-slate-900">Các đội tuyển thành viên</h2>
-          <Button variant="ghost" onClick={() => setTeamsRevision(v => v + 1)} className="border border-slate-200 bg-white py-1.5 text-xs hover:bg-slate-50">Làm mới</Button>
+  return <article className="hd-page">
+    <nav className="hd-breadcrumb" aria-label="Điều hướng đường dẫn"><Link to={backTo}><DetailIcon name="arrow" />{tasksReturn ? 'Công việc' : 'Khám phá'}</Link><span aria-hidden="true">/</span><span aria-current="page">Chi tiết cuộc thi</span></nav>
+    <EventHeader item={item} isOpen={isOpen} stage={stage} />
+    <div className="hd-main-grid">
+      <div className="hd-main-content">
+        {item.description?.trim() && <section className="hd-overview" aria-labelledby="hd-overview-title"><h2 id="hd-overview-title">Về cuộc thi</h2><p>{item.description}</p></section>}
+        <EventTimeline item={item} />
+      </div>
+      <EventActionPanel item={item} isOpen={isOpen} />
+    </div>
+      <section aria-label="Các đội tuyển thành viên" className="hd-teams">
+        <div className="hd-teams-header">
+          <div className="hd-teams-title"><DetailIcon name="people" /><div><h2>Cùng đội, cùng thử thách</h2><p>Các đội công khai đang tìm đồng đội cho cuộc thi này.</p></div></div>
+          <button type="button" className="hd-teams-refresh" disabled={teamsLoading} aria-controls="hd-public-teams" aria-expanded={showPublicTeams} onClick={() => { if (showPublicTeams) setTeamsRevision(v => v + 1); else setShowPublicTeams(true); }}><DetailIcon name={showPublicTeams ? 'refresh' : 'people'} />{teamsLoading ? 'Đang tải…' : showPublicTeams ? 'Làm mới' : 'Xem các đội tuyển thành viên'}</button>
         </div>
 
+        {!showPublicTeams && <div className="hd-teams-placeholder"><p>Tìm đội phù hợp và gửi lời nhắn giới thiệu của bạn.</p></div>}
+
+        <div id="hd-public-teams" aria-busy={teamsLoading} className="space-y-4">
         {requestNotice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 ring-1 ring-emerald-200">{requestNotice}</p>}
         {requestError && <ErrorMessage message={requestError} />}
         {teamsError && <ErrorMessage message={teamsError} onRetry={() => setTeamsRevision(v => v + 1)} />}
@@ -117,19 +110,17 @@ export default function HackathonDetail() {
         {teamsLoading && !publicTeams ? (
           <p role="status" className="text-sm text-slate-600">Đang tải danh sách đội…</p>
         ) : publicTeams && !publicTeams.length ? (
-          <p className="rounded-xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-600">
+          <p className="hd-team-empty"><DetailIcon name="people" />
             Chưa có đội công khai nào cho cuộc thi này.
           </p>
         ) : publicTeams && (
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="hd-team-grid">
             {publicTeams.map(team => (
-              <article key={team._id} className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <article key={team._id} className="hd-team-card">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="break-words text-base font-bold text-slate-900">{team.name}</h3>
-                    <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200">
-                      Công khai · {team.memberCount} thành viên
-                    </span>
+                    <Badge className="bg-emerald-50 text-emerald-800 ring-emerald-200">Công khai · {team.memberCount} thành viên</Badge>
                   </div>
                   {team.leader && (
                     <p className="text-xs text-slate-600">
@@ -140,13 +131,13 @@ export default function HackathonDetail() {
 
                 <div className="border-t border-slate-100 pt-3">
                   {!user ? (
-                    <Link to="/login" state={{ from: location.pathname + location.search }} className="inline-flex rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 no-underline hover:bg-indigo-100">
+                    <Link to="/login" state={{ from: location.pathname + location.search }} className={buttonClassName('secondary', 'compact')}>
                       Đăng nhập để gửi yêu cầu
                     </Link>
                   ) : team.isMember ? (
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-medium text-emerald-700">Bạn đang ở trong đội này</span>
-                      <Link to={`/teams/${team._id}`} className="inline-flex rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 no-underline hover:bg-indigo-100">Mở đội →</Link>
+                      <Link to={`/teams/${team._id}`} className={buttonClassName('secondary', 'compact')}>Mở đội →</Link>
                     </div>
                   ) : team.hasTeamInHackathon ? (
                     <p className="text-xs text-slate-500">Bạn đã thuộc một đội khác trong cuộc thi này.</p>
@@ -159,18 +150,20 @@ export default function HackathonDetail() {
                       {team.myRequestStatus === 'rejected' && (
                         <p className="text-xs text-red-700">Yêu cầu trước đó đã bị từ chối.</p>
                       )}
-                      <input
+                      <Input density="compact"
                         type="text"
+                        aria-label={`Lời nhắn cho đội ${team.name}`}
                         maxLength={500}
                         value={messages[team._id] || ''}
                         onChange={e => setMessages(prev => ({ ...prev, [team._id]: e.target.value }))}
                         placeholder="Lời nhắn (tùy chọn)…"
-                        className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                        className="mt-0"
                       />
                       <Button
+                        disabled={Boolean(requestBusyId)}
                         busy={requestBusyId === team._id}
                         onClick={() => submitJoinRequest(team)}
-                        className="min-h-9 px-3 py-1.5 text-xs"
+                        density="compact"
                       >
                         Gửi yêu cầu tham gia
                       </Button>
@@ -181,10 +174,7 @@ export default function HackathonDetail() {
             ))}
           </div>
         )}
+        </div>
       </section>
-    )}
-
-    <dl className="grid gap-3 break-words rounded-xl bg-slate-50 p-4 sm:grid-cols-2">{[['Ban tổ chức', item.organizer], ['Chủ đề', item.topic], ['Hình thức', item.format], ['Địa điểm', item.location], ['Hạn đăng ký', new Date(item.registrationDeadline).toLocaleString('vi-VN')], ['Bắt đầu', new Date(item.startDate).toLocaleString('vi-VN')], ...(item.endDate ? [['Kết thúc', new Date(item.endDate).toLocaleString('vi-VN')]] : [])].map(([label, value]) => <div key={label}><dt className="text-sm text-slate-600">{label}</dt><dd className="font-medium text-slate-900">{value}</dd></div>)}</dl>
-    <p className="whitespace-pre-wrap break-words leading-relaxed text-slate-800">{item.description}</p>
   </article>;
 }

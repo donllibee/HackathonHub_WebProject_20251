@@ -83,7 +83,8 @@ Chốt Phase 4: title trim 1–200; description mặc định rỗng/tối đa 1
 | --- | --- |
 | teamId | ObjectId → teams; lấy từ URL sau kiểm tra quyền |
 | title, description | String; title cần validate; required/độ dài chờ chốt |
-| assigneeId | ObjectId → users, bắt buộc là thành viên đội |
+| assigneeId | ObjectId → users hoặc null/default null theo MAIN tích hợp MR1; API tạo/giao Task vẫn bắt buộc current member |
+| formerAssigneeLabel | String/null, default null, tối đa100; nhãn chung cho Task done của người đã rời đội |
 | dueDate | Date hợp lệ; chưa quy định phải thuộc lịch cuộc thi hoặc được ở quá khứ không |
 | status | String enum todo/in_progress/in_review/done, mặc định todo theo source hiện tại |
 
@@ -92,6 +93,10 @@ Mọi truy vấn taskId đồng thời lọc teamId. MT1 giữ schema/index hi�
 Create chỉ todo. Assignee nhận việc/gửi duyệt, Leader review với comment bắt buộc, reject về in_progress. Submit ghi submittedAt mới, giữ review result gần nhất được UI ghi rõ là lần trước. Approve/reject ghi reviewedAt/decision/comment, reject xóa submittedAt. Reassign khác người reset status todo và cả bốn metadata fields, chỉ khi task chưa done. Cùng assignee hoặc edit title/description/deadline giữ workflow. Reopen explicit đã duyệt trong MT1, chỉ Leader, done→in_progress với assignee còn thuộc đội và reset cả bốn review metadata. General edit/status không thay thế được. Chi tiết quyền/lỗi tại [API_SPEC](API_SPEC.md#mt1-task-workflow-2026-12-20).
 
 Không migration/backfill/đổi legacy done. Rejected todo legacy còn đọc được và nhận việc lại. Current member bắt buộc cho active assignee, mutation dùng Team transaction để serialize/recheck membership. Giữ membership removal policy hiện có. Tiến độ done/tổng, 0% khi rỗng, overdue khi dueDate<now và chưa done. Kiểm chứng DB/runtime pending MT Final.
+
+### MR1 membership và Task (2026-12-23)
+
+MR1 (2026-12-23) thay thế policy removal/reopen cũ phía trên bằng hành vi MAIN: leave/remove trong cùng Team transaction bàn giao Task chưa done cho thành viên còn lại (mặc định Leader), reset todo/review; Task done giữ review, assigneeId=null và formerAssigneeLabel='someone we used to know'. Reopen done của người đã rời đội giao Leader, xóa nhãn cũ và reset review. Xóa đội xóa Task/TeamJoinRequest liên quan trong transaction, không xóa User/Registration/Hackathon. Không migration/backfill dữ liệu production. dueDate vẫn required; legacy thiếu hạn phải bổ sung trước update/status/review/reopen theo FEATURE. MR1 chỉ tích hợp thay đổi schema từ MAIN, không thêm index.
 
 ### MT2 personal read query
 
@@ -169,3 +174,10 @@ Email send-fail rollback is conditional and never decrements security versions o
 User adds `onboardingCompleted:Boolean`, **default undefined**. Registration explicitly writes false; completion endpoint atomically sets true and increments profileRevision. Missing field is normalized true for plain/lean/hydrated legacy users and existing Admin/seed-admin, not default false. No bulk migration/date inference/index/collection/progress field. Only explicit false is incomplete; generic profile/privacy/auth updates cannot mutate flag. Onboarding completed is monotonic in this feature: later profile/security/privacy changes do not reset it.
 
 Persist onboarding fields through existing own Profile/Privacy APIs and shared revision, not a draft collection. Required core fields validated from persisted data before false→true CAS, optional social/availability/location/major may be empty, valid defaults for avatar/privacy accepted. Completion writes only flag+revision and preserves profile/privacy/role/security/relations. Already-completed retry does not revalidate permanent completeness. PRO09 old percentage/formula has no active consumer/storage; three completion UI/helper/test files removed. DB CAS/idempotence/hydrated/transaction persistence on actual MongoDB remains unverified until PROFILE Final; unit/HTTP mocks only this turn.
+
+
+### Feature Refinement FR-02/FR-04 (2026-12-23)
+
+Task.dueDate giữ required Date. Không backfill, không đổi/xóa Task cũ null/missing; API đọc vẫn trả an toàn, form sửa để rỗng và yêu cầu bổ sung trước khi lưu. API từ chối tạo/đặt deadline rỗng, bỏ filter deadline=none.
+
+Privacy chỉ còn visibility trong OwnerDTO/PATCH. Các field showEmail/showSocialLinks/showActivity cũ giữ trong schema/document để bảo toàn dữ liệu nhưng không còn điều khiển chia sẻ; policy mới trong API_SPEC thay thế ghi chú cũ. Liên kết cộng đồng được allowlist, email đăng nhập chỉ owner; shared activity/statistics dựa Team.memberIds thực tế. Availability giữ vì public profile vẫn dùng; bỏ editor section trong hồ sơ cá nhân. Không migration/index/dependency mới. FR-05.3 xóa tài khoản chờ quyết định theo lựa chọn trực tiếp của người dùng.

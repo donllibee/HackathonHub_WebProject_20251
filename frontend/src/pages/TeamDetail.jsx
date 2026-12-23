@@ -7,12 +7,14 @@ import { myTasksReturn } from '../features/tasks/myTasksNavigation.js';
 import ProfileLink from '../components/ProfileLink.jsx';
 import Avatar from '../components/Avatar.jsx';
 import Loading from '../components/Loading.jsx';
-import Button from '../components/Button.jsx';
+import Button, { buttonClassName } from '../components/Button.jsx';
+import Badge from '../components/Badge.jsx';
 import Input from '../components/Input.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import { containDialogFocus } from '../components/dialogFocus.js';
 
-import { taskStatuses as statuses, taskStatusMeta as statusMeta } from '../features/tasks/taskStatus.js';
-const navButtonClass = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 no-underline motion-safe:transition-colors hover:border-indigo-300 hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+import { taskStatuses as statuses, taskStatusMeta as statusMeta, formatTaskDeadline } from '../features/tasks/taskStatus.js';
+const navButtonClass = buttonClassName('secondary', 'compact');
 
 function formatCountdown(expiresAt, nowMs) {
   if (!expiresAt) return '00:00';
@@ -26,7 +28,8 @@ export default function TeamDetail() {
   const location = useLocation();
   const navigate = useNavigate();
   const returnTo = myTasksReturn(location.state?.fromMyTasks);
-  const { id } = useParams(), { user } = useAuth();
+  const { id } = useParams(), { user, sessionId } = useAuth();
+  const generation = sessionId.current;
   const [data, setData] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false), [revision, setRevision] = useState(0);
   const [notice, setNotice] = useState('');
   const [editor, setEditor] = useState(null);
@@ -42,34 +45,51 @@ export default function TeamDetail() {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [reviewComments, setReviewComments] = useState({});
   const editorRef = useRef(null), editorSequence = useRef(0), pending = useRef(null);
+  const memberDialogRef = useRef(null), memberCancelRef = useRef(null), memberTrigger = useRef(null);
   const taskFormRef = useRef(null), taskTitleRef = useRef(null), createButtonRef = useRef(null), editorTrigger = useRef(null), assigneePickerRef = useRef(null);
-  const routeRef = useRef({ id });
-  if (routeRef.current.id !== id) routeRef.current = { id };
+  const routeRef = useRef({ id, userId: user?._id, generation });
+  if (routeRef.current.id !== id || routeRef.current.userId !== user?._id || routeRef.current.generation !== generation) {
+    routeRef.current = { id, userId: user?._id, generation };
+  }
+  const context = routeRef.current;
+  const mounted = useRef(true), operations = useRef({}), inviteVersion = useRef(0), copiedTimer = useRef(null);
+  function isCurrent(request) {
+    return mounted.current && routeRef.current === request && sessionId.current === request.generation;
+  }
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; clearTimeout(copiedTimer.current); };
+  }, []);
   const editing = editor?.task;
-  const leader = data?.team.leaderId === user?._id;
+  const leader = Boolean(user && data?.team.leaderId === user._id);
+  const member = Boolean(user && data?.team.members.some(item => item._id === user._id));
   const isPublic = data?.team.visibility === 'public';
 
   useEffect(() => {
     setData(null); setEditor(null); editorRef.current = null;
+    pending.current = null; operations.current = {}; inviteVersion.current++;
+    clearTimeout(copiedTimer.current);
+    setBusy(false); setInviteBusy(false); setVisibilityBusy(false); setJoinReqBusy(false); setNotice('');
     setEditorAssigneeId(''); setAssigneePickerOpen(false);
     setMemberAction(null); setReassignTo('');
-    pending.current = null; setBusy(false); setNotice('');
     setTaskQuery(''); setAssigneeFilter(''); setOverdueOnly(false);
     setInviteState({ hasActiveCode: false, expiresAt: null, code: '' });
     setInviteError(''); setCopied(false); setReviewComments({});
     setJoinRequests([]); setJoinReqError('');
-  }, [id]);
+  }, [context]);
   useEffect(() => {
+    if (!user) return;
     const controller = new AbortController(); setError('');
-    Promise.all([teamsApi.detail(id, controller.signal), teamsApi.tasks(id, controller.signal)]).then(([team, tasks]) => { if (!controller.signal.aborted) setData({ team, tasks }); }).catch(e => { if (!controller.signal.aborted) setError(e.response?.data?.message || 'Không tải được đội.'); });
+    Promise.all([teamsApi.detail(id, controller.signal), teamsApi.tasks(id, controller.signal)]).then(([team, tasks]) => { if (!controller.signal.aborted && isCurrent(context)) setData({ team, tasks }); }).catch(e => { if (!controller.signal.aborted && isCurrent(context)) setError(e.response?.data?.message || 'Không tải được đội.'); });
     return () => controller.abort();
-  }, [id, revision]);
+  }, [context, revision]);
   useEffect(() => {
     if (!leader || isPublic || !teamsApi.inviteStatus) return;
     const controller = new AbortController();
+    const version = inviteVersion.current;
     teamsApi.inviteStatus(id, controller.signal)
       .then(result => {
-        if (!controller.signal.aborted && result) {
+        if (!controller.signal.aborted && isCurrent(context) && inviteVersion.current === version && result) {
           setInviteState(prev => ({
             hasActiveCode: result.hasActiveCode,
             expiresAt: result.expiresAt,
@@ -77,18 +97,18 @@ export default function TeamDetail() {
           }));
         }
       })
-      .catch(() => {});
+      .catch(e => { if (!controller.signal.aborted && isCurrent(context) && inviteVersion.current === version) setInviteError(e.response?.data?.message || 'Không tải được trạng thái mã mời.'); });
     return () => controller.abort();
-  }, [id, leader, isPublic]);
+  }, [context, leader, isPublic]);
   useEffect(() => {
     if (!leader || !isPublic || !teamsApi.joinRequests) return;
     const controller = new AbortController();
     setJoinReqError('');
     teamsApi.joinRequests(id, controller.signal)
-      .then(list => { if (!controller.signal.aborted && Array.isArray(list)) setJoinRequests(list); })
-      .catch(e => { if (!controller.signal.aborted) setJoinReqError(e.response?.data?.message || 'Không tải được yêu cầu tham gia.'); });
+      .then(list => { if (!controller.signal.aborted && isCurrent(context) && Array.isArray(list)) setJoinRequests(list); })
+      .catch(e => { if (!controller.signal.aborted && isCurrent(context)) setJoinReqError(e.response?.data?.message || 'Không tải được yêu cầu tham gia.'); });
     return () => controller.abort();
-  }, [id, leader, isPublic, revision]);
+  }, [context, leader, isPublic, revision]);
   useEffect(() => {
     if (!inviteState.expiresAt) return;
     setNowMs(Date.now());
@@ -104,11 +124,15 @@ export default function TeamDetail() {
 
   useEffect(() => {
     if (!assigneePickerOpen) return;
+    assigneePickerRef.current?.querySelector?.('[aria-selected="true"]')?.focus();
     const onPointerDown = event => {
       if (assigneePickerRef.current && !assigneePickerRef.current.contains(event.target)) setAssigneePickerOpen(false);
     };
     const onKeyDown = event => {
-      if (event.key === 'Escape') setAssigneePickerOpen(false);
+      if (event.key === 'Escape') {
+        setAssigneePickerOpen(false);
+        assigneePickerRef.current?.querySelector?.('[aria-haspopup="listbox"]')?.focus();
+      }
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -120,40 +144,52 @@ export default function TeamDetail() {
 
   useEffect(() => {
     if (!memberAction) return;
-    const onKeyDown = event => {
-      if (event.key === 'Escape' && !busy) setMemberAction(null);
+    const element = memberDialogRef.current, trigger = memberTrigger.current;
+    const overflow = document.body.style.overflow;
+    element.showModal();
+    memberCancelRef.current?.focus();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      element.close();
+      document.body.style.overflow = overflow;
+      if (isCurrent(memberAction.context) && trigger?.isConnected) trigger.focus();
     };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [memberAction, busy]);
+  }, [memberAction]);
 
-  function openLeaveModal() {
+  function openLeaveModal(event) {
+    if (!isCurrent(context) || pending.current || !member || leader) return;
+    memberTrigger.current = event.currentTarget;
     setReassignTo(data?.team.leaderId || '');
-    setMemberAction({ type: 'leave', member: user });
+    setMemberAction({ type: 'leave', member: user, context });
   }
-  function openRemoveModal(member) {
+  function openRemoveModal(member, event) {
+    if (!isCurrent(context) || pending.current || !leader || member._id === data.team.leaderId) return;
+    memberTrigger.current = event.currentTarget;
     setReassignTo(data?.team.leaderId || '');
-    setMemberAction({ type: 'remove', member });
+    setMemberAction({ type: 'remove', member, context });
   }
-  function openDeleteModal() {
-    setMemberAction({ type: 'delete', member: user });
+  function openDeleteModal(event) {
+    if (!isCurrent(context) || pending.current || !leader) return;
+    memberTrigger.current = event.currentTarget;
+    setMemberAction({ type: 'delete', member: user, context });
   }
   async function confirmMemberAction() {
-    if (!memberAction || pending.current) return;
+    if (!memberAction || pending.current || !isCurrent(context) || memberAction.context !== context) return;
     const { type, member } = memberAction;
+    if (type === 'leave' ? leader || !data.team.members.some(item => item._id === user?._id) : !leader) return;
     if (type === 'leave' || type === 'delete') {
       const request = routeRef.current; pending.current = request;
       setBusy(true); setError(''); setNotice('');
       try {
         if (type === 'delete') await teamsApi.destroy(id);
         else await teamsApi.leave(id, reassignTo || undefined);
-        if (routeRef.current !== request) return;
+        if (!isCurrent(request)) return;
         setMemberAction(null);
         navigate('/teams', { replace: true });
       } catch (e) {
-        if (routeRef.current === request) setError(e.response?.data?.message || (type === 'delete' ? 'Không thể xóa đội.' : 'Không thể rời khỏi nhóm.'));
+        if (isCurrent(request)) setError(e.response?.data?.message || (type === 'delete' ? 'Không thể xóa đội.' : 'Không thể rời khỏi nhóm.'));
       } finally {
-        if (pending.current === request) { pending.current = null; setBusy(false); }
+        if (pending.current === request && isCurrent(request)) { pending.current = null; setBusy(false); }
       }
       return;
     }
@@ -178,17 +214,17 @@ export default function TeamDetail() {
     (trigger?.isConnected ? trigger : createButtonRef.current)?.focus();
   }
   async function act(action, onDone, successMessage = '') {
-    if (pending.current) return;
+    if (pending.current || !isCurrent(context)) return;
     const request = routeRef.current; pending.current = request;
     setBusy(true); setError(''); setNotice('');
     try {
       await action();
-      if (routeRef.current !== request) return;
+      if (!isCurrent(request)) return;
       if (successMessage) setNotice(successMessage);
       onDone?.(); setRevision(v => v + 1);
     }
-    catch (e) { if (routeRef.current === request) setError(e.response?.data?.message || 'Không kết nối được máy chủ.'); }
-    finally { if (pending.current === request) { pending.current = null; setBusy(false); } }
+    catch (e) { if (isCurrent(request)) setError(e.response?.data?.message || 'Không kết nối được máy chủ.'); }
+    finally { if (pending.current === request && isCurrent(request)) { pending.current = null; setBusy(false); } }
   }
   function submitReview(task, decision) {
     const comment = (reviewComments[task._id] || '').trim();
@@ -205,68 +241,83 @@ export default function TeamDetail() {
     );
   }
   async function generateInvite() {
-    if (inviteBusy) return;
+    if (operations.current.invite || !isCurrent(context)) return;
+    const request = context; operations.current.invite = request;
+    const version = ++inviteVersion.current;
+    clearTimeout(copiedTimer.current);
     setInviteBusy(true); setInviteError(''); setCopied(false);
     try {
       const result = await teamsApi.createInvite(id);
+      if (!isCurrent(request) || inviteVersion.current !== version) return;
       setInviteState({ hasActiveCode: true, expiresAt: result.expiresAt, code: result.inviteCode });
       setNowMs(Date.now());
     } catch (e) {
-      setInviteError(e.response?.data?.message || 'Không thể tạo mã mời.');
+      if (isCurrent(request) && inviteVersion.current === version) setInviteError(e.response?.data?.message || 'Không thể tạo mã mời.');
     } finally {
-      setInviteBusy(false);
+      if (isCurrent(request) && operations.current.invite === request) { operations.current.invite = null; setInviteBusy(false); }
     }
   }
   async function revokeInvite() {
-    if (inviteBusy) return;
+    if (operations.current.invite || !isCurrent(context)) return;
+    const request = context; operations.current.invite = request;
+    const version = ++inviteVersion.current;
+    clearTimeout(copiedTimer.current);
     setInviteBusy(true); setInviteError(''); setCopied(false);
     try {
       await teamsApi.revokeInvite(id);
+      if (!isCurrent(request) || inviteVersion.current !== version) return;
       setInviteState({ hasActiveCode: false, expiresAt: null, code: '' });
     } catch (e) {
-      setInviteError(e.response?.data?.message || 'Không thể hủy mã mời.');
+      if (isCurrent(request) && inviteVersion.current === version) setInviteError(e.response?.data?.message || 'Không thể hủy mã mời.');
     } finally {
-      setInviteBusy(false);
+      if (isCurrent(request) && operations.current.invite === request) { operations.current.invite = null; setInviteBusy(false); }
     }
   }
   async function copyInvite() {
-    if (!inviteState.code) return;
+    if (!inviteState.code || !isCurrent(context)) return;
+    const request = context, version = inviteVersion.current;
     try {
       await navigator.clipboard.writeText(inviteState.code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (!isCurrent(request) || inviteVersion.current !== version) return;
+      setCopied(true); clearTimeout(copiedTimer.current);
+      copiedTimer.current = setTimeout(() => { if (isCurrent(request) && inviteVersion.current === version) setCopied(false); }, 2000);
     } catch {
-      setInviteError('Không thể tự động sao chép. Hãy chọn và copy mã thủ công.');
+      if (isCurrent(request) && inviteVersion.current === version) setInviteError('Không thể tự động sao chép. Hãy chọn và copy mã thủ công.');
     }
   }
 
   async function toggleVisibility(nextVisibility) {
-    if (visibilityBusy || nextVisibility === data?.team.visibility) return;
+    if (operations.current.visibility || nextVisibility === data?.team.visibility || !isCurrent(context)) return;
+    const request = context; operations.current.visibility = request;
     setVisibilityBusy(true); setError(''); setNotice('');
     try {
       await teamsApi.updateVisibility(id, nextVisibility);
+      if (!isCurrent(request)) return;
+      inviteVersion.current++;
       if (nextVisibility === 'public') setInviteState({ hasActiveCode: false, expiresAt: null, code: '' });
       setNotice(nextVisibility === 'public' ? 'Đã chuyển đội sang Công khai.' : 'Đã chuyển đội sang Riêng tư.');
       setRevision(v => v + 1);
     } catch (e) {
-      setError(e.response?.data?.message || 'Không thể đổi loại đội.');
+      if (isCurrent(request)) setError(e.response?.data?.message || 'Không thể đổi loại đội.');
     } finally {
-      setVisibilityBusy(false);
+      if (isCurrent(request) && operations.current.visibility === request) { operations.current.visibility = null; setVisibilityBusy(false); }
     }
   }
   async function handleJoinRequest(request, decision) {
-    if (joinReqBusy) return;
+    if (operations.current.join || !isCurrent(context)) return;
+    const requestContext = context; operations.current.join = requestContext;
     setJoinReqBusy(true); setJoinReqError(''); setNotice('');
     try {
       await teamsApi.reviewJoinRequest(id, request._id, decision);
+      if (!isCurrent(requestContext)) return;
       setNotice(decision === 'approve'
         ? `Đã chấp nhận ${request.user?.name || 'thành viên'} vào đội.`
         : `Đã từ chối yêu cầu của ${request.user?.name || 'người dùng'}.`);
       setRevision(v => v + 1);
     } catch (e) {
-      setJoinReqError(e.response?.data?.message || 'Không thể xử lý yêu cầu tham gia.');
+      if (isCurrent(requestContext)) setJoinReqError(e.response?.data?.message || 'Không thể xử lý yêu cầu tham gia.');
     } finally {
-      setJoinReqBusy(false);
+      if (isCurrent(requestContext) && operations.current.join === requestContext) { operations.current.join = null; setJoinReqBusy(false); }
     }
   }
 
@@ -282,48 +333,46 @@ export default function TeamDetail() {
   const filteredTasks = (data?.tasks || []).filter(task =>
     (!normalizedQuery || task.title.toLowerCase().includes(normalizedQuery)) &&
     (!assigneeFilter || task.assigneeId === assigneeFilter) &&
-    (!overdueOnly || (task.status !== 'done' && new Date(task.dueDate) < now)));
+    (!overdueOnly || (task.status !== 'done' && task.dueDate && new Date(task.dueDate) < now)));
   function resetFilters() { setTaskQuery(''); setAssigneeFilter(''); setOverdueOnly(false); }
-  return <section className="space-y-5">
+  return <section className="min-w-0 space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Link className={navButtonClass} to={returnTo || "/teams"}>{returnTo ? "← Công việc" : "← Đội thi"}</Link>
     </div>
-    {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 ring-1 ring-emerald-200">{notice}</p>}
+    {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</p>}
     {error && <ErrorMessage message={error} onRetry={() => setRevision(v => v + 1)} />}
     {!data ? !error && <Loading /> : <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0 flex-1 basis-72">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="break-words text-2xl font-bold sm:text-3xl">{data.team.name}</h1>
-            <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${isPublic ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-slate-100 text-slate-700 ring-slate-200'}`}>
+            <h1 className="hh-page-title">{data.team.name}</h1>
+            <Badge className={`${isPublic ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-slate-100 text-slate-700 ring-slate-200'}`}>
               {isPublic ? 'Công khai' : 'Riêng tư'}
-            </span>
+            </Badge>
           </div>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="hh-page-description [overflow-wrap:anywhere]">
             {data.team.hackathon?.title}
-            {data.team.hackathon?.archived && <span className="ml-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Đã lưu trữ</span>}
+            {data.team.hackathon?.archived && <Badge className="ml-2 bg-slate-100 text-slate-600 ring-slate-200">Đã lưu trữ</Badge>}
           </p>
         </div>
         {leader && (
           <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-sm" role="group" aria-label="Chế độ đội">
-            <button
+            <Button density="compact" variant={!isPublic ? 'primary' : 'ghost'}
               type="button"
               disabled={visibilityBusy}
               aria-pressed={!isPublic}
               onClick={() => toggleVisibility('private')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors disabled:opacity-50 ${!isPublic ? 'bg-slate-800 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
             >
               Riêng tư
-            </button>
-            <button
+            </Button>
+            <Button density="compact" variant={isPublic ? 'primary' : 'ghost'}
               type="button"
               disabled={visibilityBusy}
               aria-pressed={isPublic}
               onClick={() => toggleVisibility('public')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors disabled:opacity-50 ${isPublic ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
             >
               Công khai
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -339,25 +388,23 @@ export default function TeamDetail() {
       <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold">Thành viên</h2>
-          {!leader ? (
-            <button
+          {member && (!leader ? (
+            <Button variant="danger" density="compact"
               type="button"
               disabled={busy}
               onClick={openLeaveModal}
-              className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50"
             >
               Rời khỏi nhóm
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button variant="danger" density="compact"
               type="button"
               disabled={busy}
               onClick={openDeleteModal}
-              className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50"
             >
               Xóa đội
-            </button>
-          )}
+            </Button>
+          ))}
         </div>
         <div className="grid gap-2.5 sm:grid-cols-2">
           {data.team.members.map(member => <div key={member._id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
@@ -366,7 +413,7 @@ export default function TeamDetail() {
               {member.email && <span className="text-slate-600"> · {member.email}</span>}
               {member._id === data.team.leaderId && <span className="ml-1.5 inline-flex rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800">(Trưởng nhóm)</span>}
             </span>
-            {leader && member._id !== data.team.leaderId && <button type="button" className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50" disabled={busy} onClick={() => openRemoveModal(member)}>Xóa thành viên</button>}
+            {leader && member._id !== data.team.leaderId && <Button density="compact" variant="danger" type="button" disabled={busy} onClick={event => openRemoveModal(member, event)}>Xóa thành viên</Button>}
           </div>)}
         </div>
         {leader && !isPublic && (
@@ -382,9 +429,9 @@ export default function TeamDetail() {
             {inviteActive && inviteState.code && (
               <div className="flex flex-wrap items-center gap-2 rounded-lg border border-indigo-200 bg-white px-3.5 py-2.5">
                 <code className="select-all text-base font-bold tracking-widest text-indigo-800">{inviteState.code}</code>
-                <button type="button" onClick={copyInvite} className="ml-auto rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">
+                <Button density="compact" variant="secondary" type="button" onClick={copyInvite} className="ml-auto">
                   {copied ? 'Đã sao chép ✓' : 'Sao chép'}
-                </button>
+                </Button>
               </div>
             )}
             <div className="flex flex-wrap gap-2">
@@ -392,9 +439,9 @@ export default function TeamDetail() {
                 {inviteActive ? 'Tạo mã mới' : 'Tạo mã mời'}
               </Button>
               {inviteActive && (
-                <button type="button" disabled={inviteBusy} onClick={revokeInvite} className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100 disabled:opacity-50">
+                <Button density="compact" variant="danger" type="button" disabled={inviteBusy} onClick={revokeInvite} >
                   Hủy mã mời
-                </button>
+                </Button>
               )}
             </div>
             {inviteError && <ErrorMessage message={inviteError} />}
@@ -427,22 +474,22 @@ export default function TeamDetail() {
                     </div>
                     {reqItem.status === 'pending' && (
                       <div className="flex flex-wrap gap-2">
-                        <button
+                        <Button density="compact" variant="primary"
                           type="button"
                           disabled={joinReqBusy}
                           onClick={() => handleJoinRequest(reqItem, 'approve')}
-                          className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+
                         >
                           Chấp nhận
-                        </button>
-                        <button
+                        </Button>
+                        <Button density="compact" variant="danger"
                           type="button"
                           disabled={joinReqBusy}
                           onClick={() => handleJoinRequest(reqItem, 'reject')}
-                          className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+
                         >
                           Từ chối
-                        </button>
+                        </Button>
                       </div>
                     )}
                   </li>
@@ -465,35 +512,36 @@ export default function TeamDetail() {
           ...data.team.members.filter(m => m._id !== user?._id),
         ];
         const currentAssigneeId = editorAssigneeId || editing?.assigneeId || user?._id || data.team.leaderId;
-        const selectedMember = orderedMembers.find(m => m._id === currentAssigneeId) || orderedMembers[0];
         const assigneeLocked = editing?.status === 'done';
+        const selectedMember = orderedMembers.find(m => m._id === (assigneeLocked ? editing.assigneeId : currentAssigneeId));
         return <form ref={taskFormRef} key={editor.key} className="grid min-w-0 scroll-mt-4 gap-3 rounded-xl border border-indigo-200 bg-white p-5 shadow-sm" onSubmit={e => {
-          e.preventDefault(); if (pending.current) return;
+          e.preventDefault(); if (pending.current || !isCurrent(context)) return;
           const input = Object.fromEntries(new FormData(e.currentTarget));
-          if (!input.assigneeId && currentAssigneeId) input.assigneeId = currentAssigneeId;
+          if (assigneeLocked) delete input.assigneeId;
           input.dueDate = new Date(input.dueDate).toISOString();
           if (editing && input.assigneeId && input.assigneeId !== editing.assigneeId && !window.confirm('Giao cho người khác sẽ đưa Task về Cần làm và xóa nhận xét duyệt cũ. Tiếp tục?')) return;
           const key = editor.key;
           act(() => teamsApi.saveTask(id, editing?._id, input), () => closeEditor(key));
         }}><h2 className="text-lg font-bold">{editing ? 'Sửa Task' : 'Tạo Task'}</h2>
-          <label className="min-w-0 text-sm font-medium text-slate-700">Tiêu đề <Input ref={taskTitleRef} name="title" required maxLength={200} defaultValue={editing?.title || ''} /></label>
-          <label className="min-w-0 text-sm font-medium text-slate-700">Mô tả <textarea className="mt-1 w-full min-w-0 rounded-lg border border-slate-300 p-3 font-normal" name="description" maxLength={10000} rows={3} defaultValue={editing?.description || ''} /></label>
+          <label className="min-w-0 text-sm font-medium text-slate-700">Tiêu đề <Input density="standard" ref={taskTitleRef} name="title" required maxLength={200} defaultValue={editing?.title || ''} /></label>
+          <label className="min-w-0 text-sm font-medium text-slate-700">Mô tả <Input as="textarea" density="standard" className="font-normal" name="description" maxLength={10000} rows={3} defaultValue={editing?.description || ''} /></label>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="relative min-w-0" ref={assigneePickerRef}>
-              <span className="block text-sm font-medium text-slate-700">Người nhận nhiệm vụ</span>
-              <input type="hidden" name="assigneeId" value={selectedMember?._id || ''} />
+              <span id="task-assignee-label" className="block text-sm font-medium text-slate-700">Người nhận nhiệm vụ</span>
+              <input type="hidden" name="assigneeId" disabled={assigneeLocked} value={selectedMember?._id || ''} />
               <button
                 type="button"
                 disabled={assigneeLocked}
                 aria-haspopup="listbox"
+                aria-labelledby="task-assignee-label task-assignee-value"
                 aria-expanded={assigneePickerOpen}
                 onClick={() => setAssigneePickerOpen(open => !open)}
                 className="mt-1 flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-900 hover:border-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   {selectedMember && <Avatar name={selectedMember.name} color={selectedMember.avatarColor} size="sm" />}
-                  <span className="min-w-0 truncate font-medium">
-                    {selectedMember ? selectedMember.name : 'Chọn người nhận'}
+                  <span id="task-assignee-value" className="min-w-0 truncate font-medium">
+                    {selectedMember ? selectedMember.name : assigneeLocked ? editing.formerAssigneeLabel || 'someone we used to know' : 'Chọn người nhận'}
                     {selectedMember?._id === user?._id && <span className="ml-1.5 text-xs font-semibold text-indigo-700">(Bạn)</span>}
                   </span>
                 </span>
@@ -503,6 +551,14 @@ export default function TeamDetail() {
                 <div
                   role="listbox"
                   aria-label="Bảng chọn người nhận nhiệm vụ"
+                  onKeyDown={event => {
+                    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+                    event.preventDefault();
+                    const options = [...event.currentTarget.querySelectorAll('[role="option"]')];
+                    const index = options.indexOf(document.activeElement);
+                    const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+                    options[next]?.focus();
+                  }}
                   className="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg"
                 >
                   <div className="grid gap-1">
@@ -519,6 +575,7 @@ export default function TeamDetail() {
                           onClick={() => {
                             setEditorAssigneeId(member._id);
                             setAssigneePickerOpen(false);
+                            assigneePickerRef.current?.querySelector?.('[aria-haspopup="listbox"]')?.focus();
                           }}
                           className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm motion-safe:transition-colors ${selected ? 'bg-indigo-50 text-indigo-900 ring-1 ring-indigo-200' : 'text-slate-700 hover:bg-slate-50'}`}
                         >
@@ -541,23 +598,24 @@ export default function TeamDetail() {
                 </div>
               )}
             </div>
-            <label className="min-w-0 text-sm font-medium text-slate-700">Hạn hoàn thành <input className="mt-1 w-full min-w-0 rounded-lg border border-slate-300 p-2.5 font-normal" name="dueDate" type="datetime-local" required defaultValue={editing ? new Date(new Date(editing.dueDate).getTime() - new Date(editing.dueDate).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''} /></label>
+            <label className="min-w-0 text-sm font-medium text-slate-700">Hạn hoàn thành <Input density="standard" className="font-normal" name="dueDate" type="datetime-local" required aria-describedby="task-deadline-help" onInvalid={e => e.target.setCustomValidity('Vui lòng chọn hạn hoàn thành hợp lệ.')} onInput={e => e.target.setCustomValidity('')} defaultValue={editing?.dueDate && Number.isFinite(new Date(editing.dueDate).getTime()) ? new Date(new Date(editing.dueDate).getTime() - new Date(editing.dueDate).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''} /></label>
           </div>
+          <p id="task-deadline-help" className="text-sm text-slate-600">Mỗi công việc cần có hạn hoàn thành. Với công việc cũ chưa có thời hạn, hãy bổ sung trước khi lưu.</p>
           <div className="flex flex-wrap gap-3 pt-1"><Button type="submit" busy={busy}>Lưu Task</Button><Button variant="secondary" onClick={() => closeEditor(editor.key)}>Hủy</Button></div>
         </form>;
       })()}
       {totalTasks > 0 && <div className="grid min-w-0 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
-        <label className="min-w-0 text-sm">Tìm Task<Input value={taskQuery} onChange={e => setTaskQuery(e.target.value)} placeholder="Theo tiêu đề…" /></label>
-        <label className="min-w-0 text-sm">Người được giao<Input as="select" value={assigneeFilter} onChange={e => setAssigneeFilter(e.target.value)}><option value="">Tất cả thành viên</option>{data.team.members.some(member => member._id === user?._id) && <option value={user._id}>Việc của tôi ({user.name})</option>}{data.team.members.filter(member => member._id !== user?._id).map(member => <option key={member._id} value={member._id}>{member.name}</option>)}</Input></label>
+        <label className="min-w-0 text-sm">Tìm Task<Input density="compact" value={taskQuery} onChange={e => setTaskQuery(e.target.value)} placeholder="Theo tiêu đề…" /></label>
+        <label className="min-w-0 text-sm">Người được giao<Input density="compact" as="select" value={assigneeFilter} onChange={e => setAssigneeFilter(e.target.value)}><option value="">Tất cả thành viên</option>{data.team.members.some(member => member._id === user?._id) && <option value={user._id}>Việc của tôi ({user.name})</option>}{data.team.members.filter(member => member._id !== user?._id).map(member => <option key={member._id} value={member._id}>{member.name}</option>)}</Input></label>
         <label className="flex items-center gap-2 self-end py-3 text-sm"><input type="checkbox" checked={overdueOnly} onChange={e => setOverdueOnly(e.target.checked)} />Chỉ hiện quá hạn</label>
         <div className="flex items-end">{hasFilter && <Button variant="secondary" onClick={resetFilters}>Đặt lại</Button>}</div>
       </div>}
       {!totalTasks ? <EmptyState title="Đội chưa có Task." hint={leader ? 'Bấm “+ Tạo Task” để giao việc đầu tiên.' : 'Trưởng nhóm chưa tạo công việc nào.'} /> : !filteredTasks.length ? <div><EmptyState title="Không có Task nào khớp bộ lọc." /><Button variant="text" onClick={resetFilters}>Đặt lại bộ lọc</Button></div> : <>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{Object.entries(statuses).map(([status, label]) => <section className="min-w-0 space-y-3 rounded-xl bg-slate-100/90 p-3.5" key={status}><h2 className="flex items-center justify-between gap-2 text-sm font-bold text-slate-800"><span className="inline-flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${statusMeta[status].dot}`} aria-hidden="true" />{label}</span><span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-700 shadow-sm">{filteredTasks.filter(task => task.status === status).length}</span></h2>{filteredTasks.filter(t => t.status === status).map(task => {
         const isAssignee = task.assigneeId === user?._id;
-        return <article key={task._id} className="space-y-3 break-words rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        return <article key={task._id} className="min-w-0 space-y-3 [overflow-wrap:anywhere] rounded-xl border border-slate-200 bg-white p-4 motion-safe:transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-indigo-200">
           <h3 className="font-bold text-slate-900">{task.title}</h3>
-          {task.description && <p className="whitespace-pre-wrap text-sm text-slate-600">{task.description}</p>}
+          {task.description && (task.description.length > 180 ? <details className="text-sm text-slate-600"><summary className="cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-indigo-700"><span className="line-clamp-3 whitespace-pre-wrap">{task.description}</span><span className="mt-1 block font-medium text-indigo-700">Đọc đầy đủ mô tả</span></summary><p className="mt-2 whitespace-pre-wrap">{task.description}</p></details> : <p className="whitespace-pre-wrap text-sm text-slate-600">{task.description}</p>)}
           {task.status !== 'done' && task.lastReviewDecision === 'rejected' && task.reviewComment && (
             <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-800">
               <p className="font-semibold">Nhận xét lần duyệt trước (yêu cầu chỉnh sửa):</p>
@@ -580,22 +638,22 @@ export default function TeamDetail() {
               </p>;
             })()}
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span>{new Date(task.dueDate).toLocaleString('vi-VN')}</span>
-              {task.status !== 'done' && new Date(task.dueDate) < now && <span className="inline-flex rounded-full bg-red-50 px-2 py-0.5 font-semibold text-red-700 ring-1 ring-red-200">Quá hạn</span>}
+              <span>{task.dueDate && Number.isFinite(new Date(task.dueDate).getTime()) ? formatTaskDeadline(new Date(task.dueDate)) : 'Chưa bổ sung thời hạn'}</span>
+              {task.status !== 'done' && task.dueDate && new Date(task.dueDate) < now && <span className="inline-flex rounded-full bg-red-50 px-2 py-0.5 font-semibold text-red-700 ring-1 ring-red-200">Quá hạn</span>}
             </div>
           </div>
 
           {task.status === 'todo' && (
             <div className="border-t border-slate-100 pt-2.5">
               {isAssignee ? (
-                <button
+                <Button density="compact" variant="primary"
                   type="button"
                   disabled={busy}
                   onClick={() => act(() => teamsApi.status(id, task._id, 'in_progress'), null, `Đã nhận việc “${task.title}”.`)}
-                  className="w-full rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+                  className="w-full"
                 >
                   Nhận việc
-                </button>
+                </Button>
               ) : (
                 <p className="text-xs text-slate-500">Chờ người được giao nhận việc</p>
               )}
@@ -605,14 +663,14 @@ export default function TeamDetail() {
           {task.status === 'in_progress' && (
             <div className="border-t border-slate-100 pt-2.5">
               {isAssignee ? (
-                <button
+                <Button density="compact" variant="primary"
                   type="button"
                   disabled={busy}
                   onClick={() => act(() => teamsApi.status(id, task._id, 'in_review'), null, `Đã gửi nhắc duyệt hoàn thành cho “${task.title}”.`)}
-                  className="w-full rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                  className="w-full"
                 >
                   Gửi duyệt
-                </button>
+                </Button>
               ) : (
                 <p className="text-xs text-slate-500">Đang được người nhận thực hiện</p>
               )}
@@ -625,32 +683,32 @@ export default function TeamDetail() {
                 <>
                   <label className="block text-xs font-medium text-slate-700">
                     Nhận xét duyệt (bắt buộc)
-                    <textarea
+                    <Input as="textarea" density="standard"
                       rows={2}
                       maxLength={2000}
                       value={reviewComments[task._id] || ''}
                       onChange={e => setReviewComments(prev => ({ ...prev, [task._id]: e.target.value }))}
                       placeholder="Nhập nhận xét khi chấp nhận hoặc yêu cầu làm lại…"
-                      className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-xs font-normal"
+                      className="font-normal"
                     />
                   </label>
                   <div className="flex flex-wrap gap-1.5">
-                    <button
+                    <Button density="compact" variant="primary"
                       type="button"
                       disabled={busy}
                       onClick={() => submitReview(task, 'approve')}
-                      className="flex-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+                      className="flex-1"
                     >
                       Chấp nhận
-                    </button>
-                    <button
+                    </Button>
+                    <Button density="compact" variant="danger"
                       type="button"
                       disabled={busy}
                       onClick={() => submitReview(task, 'reject')}
-                      className="flex-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                      className="flex-1"
                     >
                       Không chấp nhận
-                    </button>
+                    </Button>
                   </div>
                 </>
               ) : (
@@ -682,29 +740,25 @@ export default function TeamDetail() {
       const incompleteCount = data.tasks.filter(t => t.assigneeId === targetId && t.status !== 'done').length;
       const doneCountForMember = data.tasks.filter(t => t.assigneeId === targetId && t.status === 'done').length;
       return (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]"
-          onMouseDown={e => { if (e.target === e.currentTarget && !busy) setMemberAction(null); }}
-        >
-          <div
-            role="dialog"
+        <dialog ref={memberDialogRef}
             aria-modal="true"
             aria-labelledby="member-action-title"
-            className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
+            onKeyDown={containDialogFocus}
+            onCancel={event => { event.preventDefault(); if (!pending.current) setMemberAction(null); }}
+            className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl backdrop:bg-slate-900/40"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 id="member-action-title" className="text-lg font-bold text-slate-900">
                 {isDelete ? 'Xác nhận xóa đội' : isLeave ? 'Xác nhận rời khỏi nhóm' : 'Xác nhận xóa thành viên'}
               </h2>
-              <button
+              <Button variant="ghost" density="compact"
                 type="button"
                 aria-label="Đóng"
                 disabled={busy}
                 onClick={() => setMemberAction(null)}
-                className="rounded-lg px-2 py-1 text-lg leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
               >
                 ×
-              </button>
+              </Button>
             </div>
             <p className="text-sm text-slate-700">
               {isDelete
@@ -713,21 +767,21 @@ export default function TeamDetail() {
                 ? <>Bạn có chắc chắn muốn rời khỏi đội <strong>{data.team.name}</strong>?</>
                 : <>Bạn có chắc chắn muốn xóa <strong>{memberAction.member?.name}</strong> khỏi đội <strong>{data.team.name}</strong>?</>}
             </p>
+            {error && <ErrorMessage message={error} />}
             {!isDelete && incompleteCount > 0 && remainingMembers.length > 0 && (
               <label className="block text-sm font-medium text-slate-700">
                 Bàn giao {incompleteCount} công việc chưa hoàn thành cho
-                <select
+                <Input as="select" density="standard"
                   value={reassignTo || data.team.leaderId}
                   onChange={e => setReassignTo(e.target.value)}
                   disabled={busy}
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-sm font-normal text-slate-900"
                 >
                   {remainingMembers.map(m => (
                     <option key={m._id} value={m._id}>
                       {m.name}{m._id === data.team.leaderId ? ' (Trưởng nhóm)' : ''}
                     </option>
                   ))}
-                </select>
+                </Input>
               </label>
             )}
             {!isDelete && doneCountForMember > 0 && (
@@ -736,13 +790,12 @@ export default function TeamDetail() {
               </p>
             )}
             <div className="flex justify-end gap-2 pt-1">
-              <Button variant="secondary" disabled={busy} onClick={() => setMemberAction(null)}>Hủy</Button>
+              <Button ref={memberCancelRef} variant="secondary" disabled={busy} onClick={() => setMemberAction(null)}>Hủy</Button>
               <Button variant="danger" busy={busy} onClick={confirmMemberAction}>
                 {isDelete ? 'Xóa đội' : isLeave ? 'Xác nhận rời nhóm' : 'Xóa thành viên'}
               </Button>
             </div>
-          </div>
-        </div>
+        </dialog>
       );
     })()}
   </section>;

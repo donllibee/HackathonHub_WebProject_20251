@@ -14,7 +14,7 @@ async function respond(req, res, preview) {
   const teams = !preview && !owner ? await Team.find({ memberIds: { $all: [req.user._id, target._id] } }).select('_id name').sort({ _id: 1 }).lean() : [];
   if (!canView(target, req.user._id, teams.length > 0)) return res.status(404).json({ message: unavailable });
   const result = publicDto(target, teams, owner);
-  if (privacyOf(target).showActivity && teams.length) {
+  if (teams.length) {
     const filter = { teamId: { $in: teams.map(team => team._id) }, assigneeId: target._id };
     const [assignedCount, doneCount, tasks] = await Promise.all([
       Task.countDocuments(filter), Task.countDocuments({ ...filter, status: 'done' }),

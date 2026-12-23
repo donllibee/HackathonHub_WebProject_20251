@@ -1,0 +1,13 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-timeout=25000",
+    "--test-name-pattern=^(health returns|health never|default health|CORS allows|CORS rejects|unknown endpoints|malformed and oversized|unexpected error)",
+    "test/foundation.test.js"
+  ],
+  "exitCode": 0,
+  "seconds": 2.409,
+  "reason": "Resolve external fixture configuration for eight app tests only; synthetic rate key; no source changes"
+}

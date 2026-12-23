@@ -26,9 +26,9 @@ export default function PrivacyForm({ onSaved, onReload }) {
   }
   return <form onSubmit={save} className="profile-card space-y-5" aria-busy={busy}>
     <h2 className="text-xl font-bold">Quyền riêng tư</h2><ErrorMessage message={error} />
-    {success && <p role="status" className="text-emerald-800">{success}</p>}
+    {success && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{success}</p>}
     {conflict && <div><Button variant="secondary" busy={profileLoading} disabled={profileLoading} onClick={async () => { if (window.confirm('Bỏ bản nháp thông tin cá nhân và quyền riêng tư, tải hồ sơ mới nhất?')) { const value = await loadProfile(); if (value) { setDraft({ ...value.privacy }); onReload(value); setConflict(false); setError(''); } } }}>Tải lại hồ sơ</Button><ErrorMessage message={profileError} /></div>}
-    <p className="text-sm text-slate-600">Chọn ai có thể xem hồ sơ và những thông tin bạn muốn chia sẻ. Dữ liệu đã được người khác nhận không thể thu hồi khỏi thiết bị của họ.</p>
+    <p className="text-sm text-slate-600">Người có quyền xem sẽ thấy thông tin hồ sơ và các liên kết công khai bạn đã khai báo. Email đăng nhập được giữ riêng tư. Hoạt động và thống kê chỉ chia sẻ trong đội chung hiện tại.</p>
     <PrivacyControls value={draft} onChange={change} disabled={busy} />
     <section className="rounded-xl bg-slate-50 p-4"><h3 className="font-semibold">Xem trước hồ sơ</h3><p className="mt-1 text-sm text-slate-600">{dirty ? 'Bạn có thay đổi chưa lưu. Hãy lưu để xem đúng hiệu lực của thiết lập mới.' : 'Bạn luôn có thể xem hồ sơ của mình. Thiết lập riêng tư áp dụng với người dùng khác.'}</p><Link to="/profile/preview" className={`${buttonClassName('secondary')} mt-3`}>Xem trước hồ sơ đã lưu</Link></section>
     {dirty && <p role="status" className="text-sm text-amber-800">Có thay đổi chưa lưu</p>}

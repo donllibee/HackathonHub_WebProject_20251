@@ -1,0 +1,34 @@
+%% Hackathon Auto-sync
+%% Purpose: Call order, authority, DB/external, lỗi và response/state
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-09; FR-26; N/A HTTP API
+%% Source: backend/src/services/sourceSync.js, backend/src/server.js
+sequenceDiagram
+  participant T as Server timer after listen
+  participant S as SourceSync process guard
+  participant A as Current source adapter
+  participant E as Public external source
+  participant DB as MongoDB
+  T->>S: Startup or12h tick
+  alt Run already active or stopped
+    S-->>T: Skip tick
+  else Accepted
+    loop 13 adapters serially
+      S->>A: fetchCandidates
+      A->>E: HTTPS JSON HTML or RSS
+      E-->>A: Public payload or failure
+      alt Source fetch or parser fails
+        A-->>S: Isolated source error keep stored rows
+      else Candidates
+        A-->>S: sourceId and normalized fields
+        S->>S: Validate dates and source-local IDs
+        S->>DB: Find source-id or same-source URL
+        alt Existing
+          S->>DB: Update full fields, archived omitted
+        else New and not heuristic duplicate
+          S->>DB: Create,11000 fallback update
+        end
+      end
+    end
+    S-->>T: Sanitized totals and release guard
+  end

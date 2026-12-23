@@ -1,3 +1,5 @@
+import Badge from '../components/Badge.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import '../features/registrations/savedHackathons.css';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -76,10 +78,7 @@ export default function MyHackathons() {
   }, [filterKey, page, pagination.key, pagination.page]);
 
   return <section className="saved-hackathons space-y-6">
-    <header>
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Hackathon đã lưu</h1>
-      <p className="mt-2 text-sm text-slate-500">Quản lý và theo dõi các Hackathon bạn quan tâm.</p>
-    </header>
+    <PageHeader title="Hackathon đã lưu" description="Quản lý và theo dõi các Hackathon bạn quan tâm." />
     {(feedback.success || feedback.error) && <div className={`sh-feedback ${feedback.error ? 'sh-feedback-error' : ''}`}>
       <p role={feedback.error ? 'alert' : 'status'}>{feedback.success || feedback.error}</p>
       <button type="button" className="sh-icon-button" aria-label="Đóng thông báo" onClick={() => setFeedback({})}><SavedIcon name="close" /></button>
@@ -96,9 +95,9 @@ export default function MyHackathons() {
       onClick={() => { const next = new URLSearchParams(params); if (value) next.set('status', value); else next.delete('status'); setParams(next, { replace: true }); }}
     >{label}<span>{reliable ? value ? counts[value] : total : '—'}</span></button>)}</div>
     <div className="sh-toolbar">
-      <label className="sh-search"><span className="sr-only">Tên Hackathon</span><ManagementIcon name="search" /><Input value={search} onChange={event => setSearch(event.target.value)} placeholder="Tìm kiếm Hackathon..." /></label>
-      <label><span className="sr-only">Lọc hạn đăng ký</span><Input as="select" value={deadline} onChange={event => setDeadline(event.target.value)}><option value="all">Tất cả hạn đăng ký</option><option value="open">Còn hạn</option><option value="overdue">Quá hạn</option></Input></label>
-      <label><span className="sr-only">Sắp xếp</span><Input as="select" value={sort} onChange={event => setSort(event.target.value)}><option value="nearest">Hạn đăng ký gần nhất</option><option value="farthest">Hạn đăng ký xa nhất</option><option value="newest">Mới lưu nhất</option></Input></label>
+      <label className="sh-search"><span className="sr-only">Tên Hackathon</span><ManagementIcon name="search" /><Input density="compact" value={search} onChange={event => setSearch(event.target.value)} placeholder="Tìm kiếm Hackathon..." /></label>
+      <label><span className="sr-only">Lọc hạn đăng ký</span><Input density="compact" as="select" value={deadline} onChange={event => setDeadline(event.target.value)}><option value="all">Tất cả hạn đăng ký</option><option value="open">Còn hạn</option><option value="overdue">Quá hạn</option></Input></label>
+      <label><span className="sr-only">Sắp xếp</span><Input density="compact" as="select" value={sort} onChange={event => setSort(event.target.value)}><option value="nearest">Hạn đăng ký gần nhất</option><option value="farthest">Hạn đăng ký xa nhất</option><option value="newest">Mới lưu nhất</option></Input></label>
       <Button variant="text" className="sh-reset" onClick={reset}><ManagementIcon name="reset" />Đặt lại</Button>
     </div>
     {loading && <div role="status"><Loading />{loaded && <p className="text-sm text-slate-500">Đang làm mới danh sách…</p>}</div>}
@@ -113,7 +112,7 @@ export default function MyHackathons() {
         return <article key={item._id} className="sh-card">
           <div className="sh-card-header">
             <span className="sh-event-icon"><ManagementIcon name="calendar" /></span>
-            <div className="sh-badges"><span className={badge[item.status] || badge.saved}>{statuses[item.status]}</span>{isOverdue && <span className="bg-[#FEE2E2] text-[#B91C1C]">Quá hạn</span>}{hackathon?.archived && <span className="bg-slate-100 text-slate-600">Đã lưu trữ</span>}</div>
+            <div className="sh-badges"><Badge className={`${badge[item.status] || badge.saved} ring-inset ring-black/5`}>{statuses[item.status]}</Badge>{isOverdue && <Badge className="bg-red-100 text-red-700 ring-red-200">Quá hạn</Badge>}{hackathon?.archived && <Badge className="bg-slate-100 text-slate-600 ring-slate-200">Đã lưu trữ</Badge>}</div>
             <button type="button" className="sh-icon-button sh-bookmark" title="Bỏ lưu" aria-label={`Bỏ lưu ${hackathon?.title || 'Hackathon này'}`} disabled={busy} onClick={() => { if (window.confirm(`Bỏ lưu “${hackathon?.title || 'Hackathon này'}”?`)) mutate(() => remove(item._id), 'Đã bỏ lưu Hackathon.'); }}><SavedIcon name="bookmark" /></button>
           </div>
           <div>
@@ -128,8 +127,8 @@ export default function MyHackathons() {
           </div>
           <div className="sh-card-footer">
             <div className="sh-card-actions">
-              {hackathon && !hackathon.archived && <Link className={`${buttonClassName('secondary')} sh-secondary`} to={`/hackathons/${item.hackathonId}`}>Xem chi tiết</Link>}
-              <Button variant={item.status === 'registered' ? 'secondary' : 'primary'} className={item.status === 'registered' ? 'sh-secondary' : 'sh-primary'} disabled={busy} onClick={() => mutate(() => updateStatus(item._id, item.status === 'registered' ? 'saved' : 'registered'), 'Đã cập nhật trạng thái.')}>
+              {hackathon && !hackathon.archived && <Link className={buttonClassName('secondary', 'compact')} to={`/hackathons/${item.hackathonId}`}>Xem chi tiết</Link>}
+              <Button variant={item.status === 'registered' ? 'secondary' : 'primary'} density="compact" disabled={busy} onClick={() => mutate(() => updateStatus(item._id, item.status === 'registered' ? 'saved' : 'registered'), 'Đã cập nhật trạng thái.')}>
                 {item.status === 'registered' ? 'Chuyển về Đã lưu' : 'Đánh dấu đã đăng ký'}
               </Button>
             </div>

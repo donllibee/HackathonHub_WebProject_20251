@@ -2,10 +2,20 @@ const normalizeRegistrationStatus = require('../utils/registrationStatus');
 const Registration = require('../models/Registration');
 const Hackathon = require('../models/Hackathon');
 const { body, id, fail } = require('../utils/teamInput');
-async function record(item) {
-  return { ...item.toJSON(), status: normalizeRegistrationStatus(item.status), hackathon: await Hackathon.findById(item.hackathonId).select('_id title archived registrationDeadline startDate registrationUrl').lean() };
+const hackathonProjection = '_id title archived registrationDeadline startDate registrationUrl';
+function serialize(item, hackathon) {
+  return { ...item.toJSON(), status: normalizeRegistrationStatus(item.status), hackathon };
 }
-exports.list = async (req, res) => res.json({ data: await Promise.all((await Registration.find({ userId: req.user._id }).sort({ createdAt: -1, _id: -1 })).map(record)) });
+async function record(item) {
+  return serialize(item, await Hackathon.findById(item.hackathonId).select(hackathonProjection).lean());
+}
+exports.list = async (req, res) => {
+  const items = await Registration.find({ userId: req.user._id }).sort({ createdAt: -1, _id: -1 });
+  const ids = [...new Set(items.map(item => String(item.hackathonId)))];
+  const hackathons = ids.length ? await Hackathon.find({ _id: { $in: ids } }).select(hackathonProjection).lean() : [];
+  const byId = new Map(hackathons.map(item => [String(item._id), item]));
+  res.json({ data: items.map(item => serialize(item, byId.get(String(item.hackathonId)) || null)) });
+};
 exports.create = async (req, res) => {
   body(req.body, ['hackathonId'], ['hackathonId']); id(req.body.hackathonId);
   if (!await Hackathon.exists({ _id: req.body.hackathonId, archived: false })) fail(404, 'Không tìm thấy Hackathon.');

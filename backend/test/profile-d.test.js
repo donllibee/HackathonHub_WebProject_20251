@@ -5,6 +5,7 @@ const User = require('../src/models/User');
 const Team = require('../src/models/Team');
 const Task = require('../src/models/Task');
 const Hackathon = require('../src/models/Hackathon');
+const Registration = require('../src/models/Registration');
 const policy = require('../src/utils/profilePrivacy');
 const rules = require('../src/utils/profile');
 const controller = require('../src/controllers/publicProfile.controller');
@@ -40,15 +41,15 @@ test('D02 complete visibility matrix including owner/admin/legacy', () => {
     assert.equal(policy.canView({ ...user, role: 'admin' }, viewer, false), visibility === 'members');
   }
   assert.equal(policy.canView(target, viewer, false), false); assert.equal(policy.canView(target, viewer, true), true);
-  assert.deepEqual(policy.privacyOf(target), { visibility: 'team_members', showEmail: false, showSocialLinks: false, showActivity: false });
+  assert.deepEqual(policy.privacyOf(target), { visibility: 'team_members' });
 });
-test('D03 public DTO explicit allowlist and independently optional fields', () => {
+test('D03 public DTO explicit allowlist, unified links and private email', () => {
   const dto = policy.publicDto(target, []);
   assert.deepEqual(Object.keys(dto), ['_id', 'name', 'profile', 'mutualTeams', 'hasMoreMutualTeams']);
-  assert.deepEqual(Object.keys(dto.profile).sort(), [...Object.keys(rules.limits), 'avatarColor', 'preferredRole', 'experienceLevel', 'skills', 'availability'].sort());
+  assert.deepEqual(Object.keys(dto.profile).sort(), [...Object.keys(rules.limits), 'avatarColor', 'preferredRole', 'experienceLevel', 'skills', 'availability', 'socialLinks'].sort());
   for (const flag of ['showEmail', 'showSocialLinks', 'showActivity']) {
     const result = policy.publicDto({ ...target, privacy: { [flag]: true } }, []);
-    assert.equal('email' in result, flag === 'showEmail'); assert.equal('socialLinks' in result.profile, flag === 'showSocialLinks');
+    assert.equal('email' in result, false); assert.equal('socialLinks' in result.profile, true);
     assert.equal('sharedStatistics' in result, false);
   }
   const many = policy.publicDto(target, Array.from({ length: 11 }, (_, index) => ({ _id: id(index + 10), name: 'Team', memberIds: [viewer], secret: true })));
@@ -91,44 +92,50 @@ test('D05 Team summary email/avatars obey privacy and owner exception', () => {
   for (const visibility of ['members', 'team_members', 'private']) for (const showEmail of [false, true]) {
     const user = { ...target, privacy: { visibility, showEmail } };
     const summary = policy.teamUserSummary(user, viewer, true);
-    assert.equal('email' in summary, visibility !== 'private' && showEmail);
+    assert.equal('email' in summary, false);
     assert.equal('avatarColor' in summary, visibility !== 'private');
     assert.equal(summary._id, String(targetId)); assert.equal(summary.privacy, undefined);
     assert.equal(policy.teamUserSummary(user, targetId, true).email, user.email);
   }
 });
-test('D05 Team list/detail/create/add share batch filtering; no per-member queries (mock DB)', async () => {
-  const originals = [Team.find, Team.create, User.find, Hackathon.find, Hackathon.exists]; let reads = 0;
+test('D05 Team list/detail/create share batch privacy filtering and saved prerequisite (model doubles)', async () => {
+  const originals = [Team.find, Team.create, User.find, Hackathon.find, Hackathon.exists, Registration.exists]; let reads = 0, saved = true, creates = 0;
   const team = { _id: shared, name: 'Team', leaderId: viewer, memberIds: [viewer, targetId], hackathonId: id(4), toJSON() { return { _id: this._id, leaderId: this.leaderId, memberIds: this.memberIds }; } };
   try {
-    Team.find = () => ({ sort: async () => [team, team] }); Team.create = async () => team;
+    Team.find = () => ({ sort: async () => [team, team] }); Team.create = async input => {
+      creates++; assert.equal(input.leaderId, viewer); assert.deepEqual(input.memberIds, [viewer]); return team;
+    };
+    Registration.exists = async filter => {
+      assert.deepEqual(filter, { userId: viewer, hackathonId: String(id(4)), status: { $in: ['saved', 'registered', 'preparing'] } }); return saved;
+    };
     User.find = () => { reads++; return query([{ ...target, privacy: { visibility: 'private', showEmail: true } }, { ...target, _id: viewer }]); };
     Hackathon.find = () => query([]); Hackathon.exists = async () => true;
     let res = response(); await teamsController.list({ user: { _id: viewer } }, res); assert.equal(reads, 1);
     assert.equal(res.value.data[0].members[1].email, undefined);
     res = response(); await teamsController.detail({ user: { _id: viewer }, team }, res); assert.equal(res.value.data.members[1].avatarColor, undefined);
     res = response(); await teamsController.create({ user: { _id: viewer }, body: { name: 'Team', hackathonId: String(id(4)) } }, res); assert.equal(res.statusCode, 201); assert.equal(res.value.data.members[1].email, undefined);
-    const source = require('node:fs').readFileSync(require.resolve('../src/controllers/team.controller'), 'utf8');
-    assert.equal((source.match(/summary\(team, req.user._id\)/g) || []).length, 2); // create/add same serializer
-    assert.ok(source.includes('User.findOne({ email }).session(session)'));
-  } finally { [Team.find, Team.create, User.find, Hackathon.find, Hackathon.exists] = originals; }
+    assert.equal(reads, 3); // One User batch for each list/detail/create, including two list rows.
+    saved = false;
+    await assert.rejects(teamsController.create({ user: { _id: viewer }, body: { name: 'Team', hackathonId: String(id(4)) } }, response()), { status: 403 });
+    assert.equal(creates, 1); assert.equal(reads, 3);
+  } finally { [Team.find, Team.create, User.find, Hackathon.find, Hackathon.exists, Registration.exists] = originals; }
 });
-test('D06 privacy strict enum/boolean/shape/owner-only allowlist', () => {
+test('D06 privacy strict visibility/shape/owner-only allowlist', () => {
   for (const value of [null, [], {}, { revision: 0 }, { revision: '0', showEmail: true }, { revision: -1, showEmail: true },
     ...['userId', 'profile', 'role', 'passwordHash', 'authVersion', 'privacy', 'teamId'].map(key => ({ revision: 0, showEmail: true, [key]: {} })),
     ...['true', 1, null, [], {}].map(showEmail => ({ revision: 0, showEmail })), { revision: 0, visibility: 'public' }, { revision: 0, visibility: ['members'] }]) assert.throws(() => policy.validatePrivacy(value), { status: 400 });
-  assert.deepEqual(policy.validatePrivacy({ revision: 3, visibility: 'private', showEmail: false }), { revision: 3, set: { 'privacy.visibility': 'private', 'privacy.showEmail': false } });
+  assert.deepEqual(policy.validatePrivacy({ revision: 3, visibility: 'private' }), { revision: 3, set: { 'privacy.visibility': 'private' } });
 });
 test('D06 privacy atomic dotted CAS increments shared revision and preserves unrelated state (mock)', async () => {
   const original = User.findOneAndUpdate;
   try {
     User.findOneAndUpdate = (filter, update, options) => {
       assert.deepEqual(filter, { _id: viewer, ...rules.revisionFilter(0) });
-      assert.deepEqual(update, { $set: { 'privacy.showEmail': true }, $inc: { profileRevision: 1 } }); assert.equal(options.runValidators, true);
+      assert.deepEqual(update, { $set: { 'privacy.visibility': 'members' }, $inc: { profileRevision: 1 } }); assert.equal(options.runValidators, true);
       return query({ ...target, _id: viewer, profileRevision: 1 });
     };
-    let res = response(); await own.updatePrivacy({ user: { _id: viewer }, query: {}, body: { revision: 0, showEmail: true } }, res); assert.equal(res.value.data.revision, 1);
-    User.findOneAndUpdate = () => query(null); res = response(); await own.updatePrivacy({ user: { _id: viewer }, query: {}, body: { revision: 0, showEmail: true } }, res); assert.equal(res.statusCode, 409);
+    let res = response(); await own.updatePrivacy({ user: { _id: viewer }, query: {}, body: { revision: 0, visibility: 'members' } }, res); assert.equal(res.value.data.revision, 1);
+    User.findOneAndUpdate = () => query(null); res = response(); await own.updatePrivacy({ user: { _id: viewer }, query: {}, body: { revision: 0, visibility: 'members' } }, res); assert.equal(res.statusCode, 409);
   } finally { User.findOneAndUpdate = original; }
 });
 test('D07 availability enum/schema validation, legacy fallback, own/public parity', async () => {
@@ -174,8 +181,8 @@ test('D01/D03/D06 real HTTP routing/authentication/response contract with mocked
       current = { ...target, privacy: { visibility: 'private', showEmail: true } }; const denied = await request(path); assert.equal(denied.status, 404);
       current = null; assert.deepEqual((await request(path)).value, denied.value);
       for (const body of [{ revision: 0, showEmail: 'true' }, { revision: 0, showEmail: true, userId: String(targetId) }]) assert.equal((await request('/api/profile/me/privacy', 'PATCH', body)).status, 400);
-      User.findOneAndUpdate = (filter, update) => { assert.equal(String(filter._id), String(viewer)); assert.deepEqual(update.$set, { 'privacy.showEmail': true }); return query(null); };
-      assert.equal((await request('/api/profile/me/privacy', 'PATCH', { revision: 0, showEmail: true })).status, 409);
+      User.findOneAndUpdate = (filter, update) => { assert.equal(String(filter._id), String(viewer)); assert.deepEqual(update.$set, { 'privacy.visibility': 'members' }); return query(null); };
+      assert.equal((await request('/api/profile/me/privacy', 'PATCH', { revision: 0, visibility: 'members' })).status, 409);
     } finally { Team.find = originalTeams; }
   } finally {
     [User.findById, User.findOneAndUpdate] = original;

@@ -1,3 +1,4 @@
+import PageHeader from '../components/PageHeader.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { updateProfile } from '../api/profile.js';
@@ -64,10 +65,10 @@ export default function Profile() {
       }
     } finally { saving.current = false; if (!controller.signal.aborted) setBusy(false); }
   }
-  if (profile?._id !== user._id || draft?._id !== user._id) return <section className="profile-page profile-card space-y-4"><h1 className="text-3xl font-bold">Hồ sơ</h1>{profileError ? <ErrorMessage message={profileError} onRetry={loadProfile} /> : <Loading>Đang tải hồ sơ…</Loading>}</section>;
+  if (profile?._id !== user._id || draft?._id !== user._id) return <section className="profile-page profile-card space-y-4"><PageHeader title="Hồ sơ" />{profileError ? <ErrorMessage message={profileError} onRetry={loadProfile} /> : <Loading>Đang tải hồ sơ…</Loading>}</section>;
   const data = profile.profile;
   return <section className="profile-page space-y-6">
-    {isAdmin ? <header className="space-y-2"><p className="text-sm font-semibold text-indigo-700">Tài khoản quản trị viên</p><h1 className="text-3xl font-bold tracking-tight">Hồ sơ cá nhân</h1></header> : <ProfileHeader name={profile.name} profile={data} owner admin={user.role === 'admin'} personalOnly={user.role === 'admin'} actions={<><Link className={buttonClassName('secondary')} to="/profile/preview">Xem trước hồ sơ</Link><Button onClick={edit} disabled={busy}>Chỉnh sửa hồ sơ</Button></>} />}
+    {isAdmin ? <PageHeader eyebrow="Tài khoản quản trị viên" title="Hồ sơ cá nhân" /> : <ProfileHeader name={profile.name} profile={data} owner admin={user.role === 'admin'} personalOnly={user.role === 'admin'} actions={<><Link className={buttonClassName('secondary')} to="/profile/preview">Xem trước hồ sơ</Link><Button onClick={edit} disabled={busy}>Chỉnh sửa hồ sơ</Button></>} />}
     {!isAdmin && <nav aria-label="Các mục hồ sơ" className="profile-tabs">{[['overview', 'Tổng quan'], ['edit', 'Thông tin cá nhân'], ...(user.role === 'user' ? [['privacy', 'Quyền riêng tư']] : [])].map(([key, title]) => <button key={key} type="button" aria-current={tab === key ? 'page' : undefined} onClick={() => setTab(key)}>{title}</button>)}</nav>}
     {success && <p role="status" className="rounded-lg bg-emerald-50 p-4 text-emerald-800">{success}</p>}
     {!isAdmin && <div hidden={tab !== 'privacy'}><PrivacyForm onReload={value => setDraft(clone(value))} key={`${user._id}:${sessionId.current}`} onSaved={value => setDraft(old => ({ ...old, revision: value.revision, privacy: value.privacy }))} /></div>}

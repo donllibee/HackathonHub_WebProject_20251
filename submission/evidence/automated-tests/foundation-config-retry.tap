@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: health returns exact contract with simulated connected DB
+ok 1 - health returns exact contract with simulated connected DB
+  ---
+  duration_ms: 451.2213
+  type: 'test'
+  ...
+# Subtest: health never returns ok when DB disconnects
+ok 2 - health never returns ok when DB disconnects
+  ---
+  duration_ms: 50.6629
+  type: 'test'
+  ...
+# Subtest: default health uses real disconnected Mongoose state
+ok 3 - default health uses real disconnected Mongoose state
+  ---
+  duration_ms: 26.9231
+  type: 'test'
+  ...
+# Subtest: CORS allows configured origin and preflight
+ok 4 - CORS allows configured origin and preflight
+  ---
+  duration_ms: 36.4466
+  type: 'test'
+  ...
+# Subtest: CORS rejects another origin without allowing it
+ok 5 - CORS rejects another origin without allowing it
+  ---
+  duration_ms: 23.8337
+  type: 'test'
+  ...
+# Subtest: unknown endpoints remain JSON 404
+ok 6 - unknown endpoints remain JSON 404
+  ---
+  duration_ms: 23.4683
+  type: 'test'
+  ...
+# Subtest: malformed and oversized JSON return safe errors
+ok 7 - malformed and oversized JSON return safe errors
+  ---
+  duration_ms: 67.3042
+  type: 'test'
+  ...
+# Subtest: unexpected error does not expose internal details
+ok 8 - unexpected error does not expose internal details
+  ---
+  duration_ms: 18.5609
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2172.4525

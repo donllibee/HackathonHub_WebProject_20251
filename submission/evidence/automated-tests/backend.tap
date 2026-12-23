@@ -1,0 +1,886 @@
+TAP version 13
+# Subtest: Final HTTP RBAC, user DTO/query validation, archive/edit/restore (mock storage; no DB)
+ok 1 - Final HTTP RBAC, user DTO/query validation, archive/edit/restore (mock storage; no DB)
+  ---
+  duration_ms: 1827.6614
+  type: 'test'
+  ...
+# Subtest: Final literal title/topic contains, empty query, archive scope and pagination validation
+ok 2 - Final literal title/topic contains, empty query, archive scope and pagination validation
+  ---
+  duration_ms: 7.069
+  type: 'test'
+  ...
+# Subtest: Security defaults, invalid config and provider availability
+ok 3 - Security defaults, invalid config and provider availability
+  ---
+  duration_ms: 3.7241
+  type: 'test'
+  ...
+# Subtest: Brevo config, recovery template and payload; provider/network/timeout errors
+ok 4 - Brevo config, recovery template and payload; provider/network/timeout errors
+  ---
+  duration_ms: 8.33
+  type: 'test'
+  ...
+# Subtest: Shared limiter quotas, opaque keys and state shared by calls; HTTP guards
+ok 5 - Shared limiter quotas, opaque keys and state shared by calls; HTTP guards
+  ---
+  duration_ms: 21.5393
+  type: 'test'
+  ...
+# Subtest: Reset rejects malformed/unknown tokens without issuing session or writing
+ok 6 - Reset rejects malformed/unknown tokens without issuing session or writing
+  ---
+  duration_ms: 10.4822
+  type: 'test'
+  ...
+# Subtest: Auth input limits, normalization and forbidden fields
+ok 7 - Auth input limits, normalization and forbidden fields
+  ---
+  duration_ms: 14.0392
+  type: 'test'
+  ...
+# Subtest: User defaults, enum and serialization never expose passwordHash
+ok 8 - User defaults, enum and serialization never expose passwordHash
+  ---
+  duration_ms: 67.0329
+  type: 'test'
+  ...
+# Subtest: JWT HS256 contains userId, expires in two hours, rejects wrong secret
+ok 9 - JWT HS256 contains userId, expires in two hours, rejects wrong secret
+  ---
+  duration_ms: 37.6838
+  type: 'test'
+  ...
+# Subtest: RBAC missing user 401, ordinary user 403, admin passes
+ok 10 - RBAC missing user 401, ordinary user 403, admin passes
+  ---
+  duration_ms: 0.9658
+  type: 'test'
+  ...
+# Subtest: Authentication rejects missing, malformed, expired and invalid subject tokens before DB
+ok 11 - Authentication rejects missing, malformed, expired and invalid subject tokens before DB
+  ---
+  duration_ms: 8.8187
+  type: 'test'
+  ...
+# Subtest: Authentication loads current DB user; ignores token role and rejects removed user
+ok 12 - Authentication loads current DB user; ignores token role and rejects removed user
+  ---
+  duration_ms: 4.2545
+  type: 'test'
+  ...
+# Subtest: parseSubmissionPeriod supports Devpost ranges, single days and rejects invalid dates
+ok 13 - parseSubmissionPeriod supports Devpost ranges, single days and rejects invalid dates
+  ---
+  duration_ms: 26.319
+  type: 'test'
+  ...
+# Subtest: mapDevpostHackathon produces valid Hackathon fields, strips HTML and derives format
+ok 14 - mapDevpostHackathon produces valid Hackathon fields, strips HTML and derives format
+  ---
+  duration_ms: 13.6174
+  type: 'test'
+  ...
+# Subtest: fetchDevpostHackathons paginates open+upcoming with a page cap and rejects bad responses
+ok 15 - fetchDevpostHackathons paginates open+upcoming with a page cap and rejects bad responses
+  ---
+  duration_ms: 7.2516
+  type: 'test'
+  ...
+# Subtest: syncDevpostHackathons creates, updates by sourceId/sourceUrl, preserves archive state and counts outcomes
+ok 16 - syncDevpostHackathons creates, updates by sourceId/sourceUrl, preserves archive state and counts outcomes
+  ---
+  duration_ms: 7.7478
+  type: 'test'
+  ...
+# Subtest: syncDevpostHackathons retries duplicate-key races and keeps old data on fetch failure
+ok 17 - syncDevpostHackathons retries duplicate-key races and keeps old data on fetch failure
+  ---
+  duration_ms: 1.7047
+  type: 'test'
+  ...
+# Subtest: Hackathon schema exposes system-managed source fields with a unique sparse index; API input still rejects them
+ok 18 - Hackathon schema exposes system-managed source fields with a unique sparse index; API input still rejects them
+  ---
+  duration_ms: 37.6737
+  type: 'test'
+  ...
+# Subtest: startDevpostSyncScheduler runs on interval with concurrency guard, logs summaries and stops cleanly
+ok 19 - startDevpostSyncScheduler runs on interval with concurrency guard, logs summaries and stops cleanly
+  ---
+  duration_ms: 117.6306
+  type: 'test'
+  ...
+# Subtest: config defaults, valid Atlas scheme, JWT not needed in Phase 1
+ok 20 - config defaults, valid Atlas scheme, JWT not needed in Phase 1
+  ---
+  duration_ms: 6.2236
+  type: 'test'
+  ...
+# Subtest: config rejects missing URI, invalid scheme, port and origin
+ok 21 - config rejects missing URI, invalid scheme, port and origin
+  ---
+  duration_ms: 3.3401
+  type: 'test'
+  ...
+# Subtest: production requires an explicit public HTTPS CORS origin and accepts Render PORT
+ok 22 - production requires an explicit public HTTPS CORS origin and accepts Render PORT
+  ---
+  duration_ms: 0.859
+  type: 'test'
+  ...
+# Subtest: health returns exact contract with simulated connected DB
+not ok 23 - health returns exact contract with simulated connected DB
+  ---
+  duration_ms: 7.8166
+  type: 'test'
+  location: '<workspace>\\backend\\test\\foundation.test.js:55:1'
+  failureType: 'testCodeFailure'
+  error: 'AUTH_RATE_KEY_SECRET needs at least 32 bytes'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.readSecurity (<workspace>\backend\src\config\authSecurity.js:7:69)
+    createApp (<workspace>\backend\src\app.js:6:90)
+    withApp (<workspace>\backend\test\foundation.test.js:15:15)
+    TestContext.<anonymous> (<workspace>\backend\test\foundation.test.js:56:9)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: health never returns ok when DB disconnects
+not ok 24 - health never returns ok when DB disconnects
+  ---
+  duration_ms: 0.6651
+  type: 'test'
+  location: '<workspace>\\backend\\test\\foundation.test.js:65:1'
+  failureType: 'testCodeFailure'
+  error: 'AUTH_RATE_KEY_SECRET needs at least 32 bytes'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.readSecurity (<workspace>\backend\src\config\authSecurity.js:7:69)
+    createApp (<workspace>\backend\src\app.js:6:90)
+    withApp (<workspace>\backend\test\foundation.test.js:15:15)
+    TestContext.<anonymous> (<workspace>\backend\test\foundation.test.js:67:9)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: default health uses real disconnected Mongoose state
+not ok 25 - default health uses real disconnected Mongoose state
+  ---
+  duration_ms: 0.5982
+  type: 'test'
+  location: '<workspace>\\backend\\test\\foundation.test.js:76:1'
+  failureType: 'testCodeFailure'
+  error: 'AUTH_RATE_KEY_SECRET needs at least 32 bytes'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.readSecurity (<workspace>\backend\src\config\authSecurity.js:7:69)
+    createApp (<workspace>\backend\src\app.js:6:90)
+    withApp (<workspace>\backend\test\foundation.test.js:15:15)
+    TestContext.<anonymous> (<workspace>\backend\test\foundation.test.js:77:9)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: CORS allows configured origin and preflight
+not ok 26 - CORS allows configured origin and preflight
+  ---
+  duration_ms: 1.5945
+  type: 'test'
+  location: '<workspace>\\backend\\test\\foundation.test.js:82:1'
+  failureType: 'testCodeFailure'
+  error: 'AUTH_RATE_KEY_SECRET needs at least 32 bytes'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.readSecurity (<workspace>\backend\src\config\authSecurity.js:7:69)
+    createApp (<workspace>\backend\src\app.js:6:90)
+    withApp (<workspace>\backend\test\foundation.test.js:15:15)
+    TestContext.<anonymous> (<workspace>\backend\test\foundation.test.js:83:9)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: CORS rejects another origin without allowing it
+not ok 27 - CORS rejects another origin without allowing it
+  ---
+  duration_ms: 0.6467
+  type: 'test'
+  location: '<workspace>\\backend\\test\\foundation.test.js:95:1'
+  failureType: 'testCodeFailure'
+  error: 'AUTH_RATE_KEY_SECRET needs at least 32 bytes'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.readSecurity (<workspace>\backend\src\config\authSecurity.js:7:69)
+    createApp (<workspace>\backend\src\app.js:6:90)
+    withApp (<workspace>\backend\test\foundation.test.js:15:15)
+    TestContext.<anonymous> (<workspace>\backend\test\foundation.test.js:96:9)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: unknown endpoints remain JSON 404
+not ok 28 - unknown endpoints remain JSON 404
+  ---
+  duration_ms: 0.8142
+  type: 'test'
+  location: '<workspace>\\backend\\test\\foundation.test.js:104:1'
+  failureType: 'testCodeFailure'
+  error: 'AUTH_RATE_KEY_SECRET needs at least 32 bytes'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.readSecurity (<workspace>\backend\src\config\authSecurity.js:7:69)
+    createApp (<workspace>\backend\src\app.js:6:90)
+    withApp (<workspace>\backend\test\foundation.test.js:15:15)
+    TestContext.<anonymous> (<workspace>\backend\test\foundation.test.js:105:9)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: malformed and oversized JSON return safe errors
+not ok 29 - malformed and oversized JSON return safe errors
+  ---
+  duration_ms: 0.9704
+  type: 'test'
+  location: '<workspace>\\backend\\test\\foundation.test.js:114:1'
+  failureType: 'testCodeFailure'
+  error: 'AUTH_RATE_KEY_SECRET needs at least 32 bytes'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.readSecurity (<workspace>\backend\src\config\authSecurity.js:7:69)
+    createApp (<workspace>\backend\src\app.js:6:90)
+    withApp (<workspace>\backend\test\foundation.test.js:15:15)
+    TestContext.<anonymous> (<workspace>\backend\test\foundation.test.js:115:9)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: unexpected error does not expose internal details
+not ok 30 - unexpected error does not expose internal details
+  ---
+  duration_ms: 0.4465
+  type: 'test'
+  location: '<workspace>\\backend\\test\\foundation.test.js:129:1'
+  failureType: 'testCodeFailure'
+  error: 'AUTH_RATE_KEY_SECRET needs at least 32 bytes'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.readSecurity (<workspace>\backend\src\config\authSecurity.js:7:69)
+    createApp (<workspace>\backend\src\app.js:6:90)
+    withApp (<workspace>\backend\test\foundation.test.js:15:15)
+    TestContext.<anonymous> (<workspace>\backend\test\foundation.test.js:130:9)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: startup awaits DB connection and indexes before creating app and listening (test doubles)
+not ok 31 - startup awaits DB connection and indexes before creating app and listening (test doubles)
+  ---
+  duration_ms: 14.846
+  type: 'test'
+  location: '<workspace>\\backend\\test\\foundation.test.js:137:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + []
+    - [
+    -   'connect'
+    - ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'connect'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<workspace>\backend\test\foundation.test.js:153:10)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: DB failure prevents app creation and listen
+not ok 32 - DB failure prevents app creation and listen
+  ---
+  duration_ms: 3.6523
+  type: 'test'
+  location: '<workspace>\\backend\\test\\foundation.test.js:162:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /connection failed/. Input:
+
+    'Error: AUTH_RATE_KEY_SECRET needs at least 32 bytes'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'AUTH_RATE_KEY_SECRET needs at least 32 bytes'
+  stack: |-
+    Object.readSecurity (<workspace>\backend\src\config\authSecurity.js:7:69)
+    startServer (<workspace>\backend\src\server.js:12:63)
+    TestContext.<anonymous> (<workspace>\backend\test\foundation.test.js:164:24)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (<workspace>\backend\test\foundation.test.js:164:3)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: invalid config fails before any DB connection attempt
+ok 33 - invalid config fails before any DB connection attempt
+  ---
+  duration_ms: 0.5126
+  type: 'test'
+  ...
+# Subtest: Auth startup rejects missing or short JWT secret before connecting
+not ok 34 - Auth startup rejects missing or short JWT secret before connecting
+  ---
+  duration_ms: 0.9217
+  type: 'test'
+  location: '<workspace>\\backend\\test\\foundation.test.js:179:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /JWT_SECRET/. Input:
+
+    'Error: AUTH_RATE_KEY_SECRET needs at least 32 bytes'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'AUTH_RATE_KEY_SECRET needs at least 32 bytes'
+  stack: |-
+    Object.readSecurity (<workspace>\backend\src\config\authSecurity.js:7:69)
+    startServer (<workspace>\backend\src\server.js:12:63)
+    TestContext.<anonymous> (<workspace>\backend\test\foundation.test.js:182:26)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (<workspace>\backend\test\foundation.test.js:182:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: real CLI exits safely when URI is empty
+ok 35 - real CLI exits safely when URI is empty
+  ---
+  duration_ms: 1605.5932
+  type: 'test'
+  ...
+# Subtest: real driver connection failure exits without logging URI or credentials
+ok 36 - real driver connection failure exits without logging URI or credentials
+  ---
+  duration_ms: 6424.4874
+  type: 'test'
+  ...
+# Error: Test "startup awaits DB connection and indexes before creating app and listening (test doubles)" at test\\foundation.test.js:137:1 generated asynchronous activity after the test ended. This activity created the error "Error: AUTH_RATE_KEY_SECRET needs at least 32 bytes" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: Hackathon required fields, whitelist, limits and optional null
+ok 37 - Hackathon required fields, whitelist, limits and optional null
+  ---
+  duration_ms: 30.4414
+  type: 'test'
+  ...
+# Subtest: Hackathon rejects unsafe URL, enum and impossible dates; validates merged PATCH dates
+ok 38 - Hackathon rejects unsafe URL, enum and impossible dates; validates merged PATCH dates
+  ---
+  duration_ms: 4.1364
+  type: 'test'
+  ...
+# Subtest: Hackathon query literal regex, exact filters, pagination and open deadline boundary
+ok 39 - Hackathon query literal regex, exact filters, pagination and open deadline boundary
+  ---
+  duration_ms: 3.7904
+  type: 'test'
+  ...
+# Subtest: Hackathon model dates, required enum and 10 valid demo records including expired
+ok 40 - Hackathon model dates, required enum and 10 valid demo records including expired
+  ---
+  duration_ms: 80.8871
+  type: 'test'
+  ...
+# Subtest: syncSource creates, updates, dedupes cross-source rows, preserves archive state and counts outcomes
+ok 41 - syncSource creates, updates, dedupes cross-source rows, preserves archive state and counts outcomes
+  ---
+  duration_ms: 32.4822
+  type: 'test'
+  ...
+# Subtest: syncSource keeps database untouched when an adapter fetch fails
+ok 42 - syncSource keeps database untouched when an adapter fetch fails
+  ---
+  duration_ms: 3.1643
+  type: 'test'
+  ...
+# Subtest: syncAllSources isolates source failures and continues with remaining adapters
+ok 43 - syncAllSources isolates source failures and continues with remaining adapters
+  ---
+  duration_ms: 2.229
+  type: 'test'
+  ...
+# Subtest: startHackathonSyncScheduler guards overlap, logs summaries and stops cleanly
+ok 44 - startHackathonSyncScheduler guards overlap, logs summaries and stops cleanly
+  ---
+  duration_ms: 103.2836
+  type: 'test'
+  ...
+# Subtest: MLH adapter reads Inertia upcoming events and maps fields
+ok 45 - MLH adapter reads Inertia upcoming events and maps fields
+  ---
+  duration_ms: 6.7558
+  type: 'test'
+  ...
+# Subtest: Devfolio adapter combines open and upcoming lists and dedupes by uuid
+ok 46 - Devfolio adapter combines open and upcoming lists and dedupes by uuid
+  ---
+  duration_ms: 4.9162
+  type: 'test'
+  ...
+# Subtest: Hack Club adapter filters ended events and maps virtual/hybrid/offline formats
+ok 47 - Hack Club adapter filters ended events and maps virtual/hybrid/offline formats
+  ---
+  duration_ms: 3.4624
+  type: 'test'
+  ...
+# Subtest: Unstop adapter handles numeric regn_open, pagination cap and maps deadline/format
+ok 48 - Unstop adapter handles numeric regn_open, pagination cap and maps deadline/format
+  ---
+  duration_ms: 3.8994
+  type: 'test'
+  ...
+# Subtest: DoraHacks adapter reads RSS feed, fetches detail JSON-LD and skips grants
+ok 49 - DoraHacks adapter reads RSS feed, fetches detail JSON-LD and skips grants
+  ---
+  duration_ms: 14.899
+  type: 'test'
+  ...
+# Subtest: ETHGlobal adapter extracts flight events and keeps only hackathons
+ok 50 - ETHGlobal adapter extracts flight events and keeps only hackathons
+  ---
+  duration_ms: 7.8423
+  type: 'test'
+  ...
+# Subtest: TAIKAI adapter only follows active cards and maps detail JSON-LD
+ok 51 - TAIKAI adapter only follows active cards and maps detail JSON-LD
+  ---
+  duration_ms: 5.6365
+  type: 'test'
+  ...
+# Subtest: HackQuest adapter extracts embedded data arrays and maps timelines
+ok 52 - HackQuest adapter extracts embedded data arrays and maps timelines
+  ---
+  duration_ms: 2.3247
+  type: 'test'
+  ...
+# Subtest: AllHackathons adapter parses static cards with theme/location footer
+ok 53 - AllHackathons adapter parses static cards with theme/location footer
+  ---
+  duration_ms: 9.6854
+  type: 'test'
+  ...
+# Subtest: Eventbrite adapter parses JSON-LD ItemList and excludes info sessions/training
+ok 54 - Eventbrite adapter parses JSON-LD ItemList and excludes info sessions/training
+  ---
+  duration_ms: 4.0756
+  type: 'test'
+  ...
+# Subtest: Hack2skill and HackHQ adapters filter to active/upcoming entries
+ok 55 - Hack2skill and HackHQ adapters filter to active/upcoming entries
+  ---
+  duration_ms: 4.2236
+  type: 'test'
+  ...
+# Subtest: Profile route keeps no-store and rejects own-profile queries while allowing activity query validation
+ok 56 - Profile route keeps no-store and rejects own-profile queries while allowing activity query validation
+  ---
+  duration_ms: 785.7671
+  type: 'test'
+  ...
+# Subtest: activity query contract rejects unknown/duplicate/invalid kind, limit and cursors
+ok 57 - activity query contract rejects unknown/duplicate/invalid kind, limit and cursors
+  ---
+  duration_ms: 4.768
+  type: 'test'
+  ...
+# Subtest: cursor validates kind/date/shape and tie-breaks updatedAt then ObjectId
+ok 58 - cursor validates kind/date/shape and tie-breaks updatedAt then ObjectId
+  ---
+  duration_ms: 7.6886
+  type: 'test'
+  ...
+# Subtest: activity DTO omits private/security fields and supports archived/dangling summaries
+ok 59 - activity DTO omits private/security fields and supports archived/dangling summaries
+  ---
+  duration_ms: 1.2174
+  type: 'test'
+  ...
+# Subtest: activity queries bind owner/membership at every category and page (mock contract only)
+ok 60 - activity queries bind owner/membership at every category and page (mock contract only)
+  ---
+  duration_ms: 2.6245
+  type: 'test'
+  ...
+# Subtest: Dashboard additive fields preserve counts, deadline ties/limit and recent shape (mock contract)
+ok 61 - Dashboard additive fields preserve counts, deadline ties/limit and recent shape (mock contract)
+  ---
+  duration_ms: 47.7003
+  type: 'test'
+  ...
+# Subtest: D01 auth guards and no-store precede profile handlers; no preview injection
+ok 62 - D01 auth guards and no-store precede profile handlers; no preview injection
+  ---
+  duration_ms: 736.7559
+  type: 'test'
+  ...
+# Subtest: D02 complete visibility matrix including owner/admin/legacy
+ok 63 - D02 complete visibility matrix including owner/admin/legacy
+  ---
+  duration_ms: 2.1958
+  type: 'test'
+  ...
+# Subtest: D03 public DTO explicit allowlist and independently optional fields
+ok 64 - D03 public DTO explicit allowlist and independently optional fields
+  ---
+  duration_ms: 4.8002
+  type: 'test'
+  ...
+# Subtest: D04 request-time membership, uniform404, limited activity scope and owner-only preview (mock DB)
+ok 65 - D04 request-time membership, uniform404, limited activity scope and owner-only preview (mock DB)
+  ---
+  duration_ms: 5.5677
+  type: 'test'
+  ...
+# Subtest: D05 Team summary email/avatars obey privacy and owner exception
+ok 66 - D05 Team summary email/avatars obey privacy and owner exception
+  ---
+  duration_ms: 1.1787
+  type: 'test'
+  ...
+# Subtest: D05 Team list/detail/create/add share batch filtering; no per-member queries (mock DB)
+not ok 67 - D05 Team list/detail/create/add share batch filtering; no per-member queries (mock DB)
+  ---
+  duration_ms: 10033.3067
+  type: 'test'
+  location: '<workspace>\\backend\\test\\profile-d.test.js:100:1'
+  failureType: 'testCodeFailure'
+  error: 'Operation `registrations.findOne()` buffering timed out after 10000ms'
+  code: 'ERR_TEST_FAILURE'
+  name: 'MongooseError'
+  stack: |-
+    Timeout._onTimeout (<workspace>\backend\node_modules\mongoose\lib\drivers\node-mongodb-native\collection.js:142:25)
+    listOnTimeout (node:internal/timers:685:17)
+    process.processTimers (node:internal/timers:618:7)
+  ...
+# Subtest: D06 privacy strict enum/boolean/shape/owner-only allowlist
+ok 68 - D06 privacy strict enum/boolean/shape/owner-only allowlist
+  ---
+  duration_ms: 9.3941
+  type: 'test'
+  ...
+# Subtest: D06 privacy atomic dotted CAS increments shared revision and preserves unrelated state (mock)
+ok 69 - D06 privacy atomic dotted CAS increments shared revision and preserves unrelated state (mock)
+  ---
+  duration_ms: 1.9653
+  type: 'test'
+  ...
+# Subtest: D07 availability enum/schema validation, legacy fallback, own/public parity
+ok 70 - D07 availability enum/schema validation, legacy fallback, own/public parity
+  ---
+  duration_ms: 43.5987
+  type: 'test'
+  ...
+# Subtest: D01/D03/D06 real HTTP routing/authentication/response contract with mocked User storage
+ok 71 - D01/D03/D06 real HTTP routing/authentication/response contract with mocked User storage
+  ---
+  duration_ms: 222.2516
+  type: 'test'
+  ...
+# Subtest: E03/E04 seven explicit counters run independently in parallel; exact filters and DTO (mock storage)
+ok 72 - E03/E04 seven explicit counters run independently in parallel; exact filters and DTO (mock storage)
+  ---
+  duration_ms: 9.5616
+  type: 'test'
+  ...
+# Subtest: E04 empty collections are zeros; a failed count rejects the whole response
+ok 73 - E04 empty collections are zeros; a failed count rejects the whole response
+  ---
+  duration_ms: 3.2518
+  type: 'test'
+  ...
+# Subtest: E01/E02 router orders authentication/admin authorization before any statistics query
+ok 74 - E01/E02 router orders authentication/admin authorization before any statistics query
+  ---
+  duration_ms: 531.0816
+  type: 'test'
+  ...
+# Subtest: E01–E04 actual app/HTTP/JWT checks with mocked model storage (not DB integration)
+ok 75 - E01–E04 actual app/HTTP/JWT checks with mocked model storage (not DB integration)
+  ---
+  duration_ms: 582.5606
+  type: 'test'
+  ...
+# Subtest: F01 legacy current password, bcrypt cost12 update, versions/revocation/lock cleanup preserve profile and alert cooldown (mock CAS)
+ok 76 - F01 legacy current password, bcrypt cost12 update, versions/revocation/lock cleanup preserve profile and alert cooldown (mock CAS)
+  ---
+  duration_ms: 3248.9583
+  type: 'test'
+  ...
+# Subtest: F01 allowlist/policy/wrong-current/reuse rejection and stale login revision fail closed
+ok 77 - F01 allowlist/policy/wrong-current/reuse rejection and stale login revision fail closed
+  ---
+  duration_ms: 4049.6288
+  type: 'test'
+  ...
+# Subtest: F01 legacy missing versions accept zero CAS without migration
+ok 78 - F01 legacy missing versions accept zero CAS without migration
+  ---
+  duration_ms: 1819.3025
+  type: 'test'
+  ...
+# Subtest: F02 normalized request stores only hash with15minute TTL, sends new address/fragment, keeps canonical email/lock/reset
+ok 79 - F02 normalized request stores only hash with15minute TTL, sends new address/fragment, keeps canonical email/lock/reset
+  ---
+  duration_ms: 617.9446
+  type: 'test'
+  ...
+# Subtest: F02 same/duplicate/wrong-current/shape/cooldown/quota reject without claiming pending
+ok 80 - F02 same/duplicate/wrong-current/shape/cooldown/quota reject without claiming pending
+  ---
+  duration_ms: 2955.9668
+  type: 'test'
+  ...
+# Email change verification delivery failed.
+# Email change verification delivery failed.
+# Email change security notification delivery failed.
+# Subtest: F02/F06 delivery failure restores previous pending only while exact hash/version owns claim, never resurrects canceled pending
+ok 81 - F02/F06 delivery failure restores previous pending only while exact hash/version owns claim, never resurrects canceled pending
+  ---
+  duration_ms: 1139.2264
+  type: 'test'
+  ...
+# Subtest: F03/F04 verify single-use atomically increments versions, preserves lock/relationships, old-address notification failure remains success
+ok 82 - F03/F04 verify single-use atomically increments versions, preserves lock/relationships, old-address notification failure remains success
+  ---
+  duration_ms: 2.4753
+  type: 'test'
+  ...
+# Subtest: F03 malformed/expired/superseded/security-binding/duplicate/stale commit rejection
+ok 83 - F03 malformed/expired/superseded/security-binding/duplicate/stale commit rejection
+  ---
+  duration_ms: 1.6492
+  type: 'test'
+  ...
+# Subtest: F05 logout-all preserves reset token, lock, password, email, profile; cancels pending and rejects stale authVersion
+ok 84 - F05 logout-all preserves reset token, lock, password, email, profile; cancels pending and rejects stale authVersion
+  ---
+  duration_ms: 0.9892
+  type: 'test'
+  ...
+# Subtest: F06 reset cancels pending email; stale login cannot issue an active session after security version change (mock)
+ok 85 - F06 reset cancels pending email; stale login cannot issue an active session after security version change (mock)
+  ---
+  duration_ms: 1153.2364
+  type: 'test'
+  ...
+# Subtest: F08 independent email configuration/shared adapter/token projection and User legacy compatibility
+ok 86 - F08 independent email configuration/shared adapter/token projection and User legacy compatibility
+  ---
+  duration_ms: 27.7282
+  type: 'test'
+  ...
+# Subtest: F02/F03 accepted new pending supersedes old link; verification stays bound to latest address
+ok 87 - F02/F03 accepted new pending supersedes old link; verification stays bound to latest address
+  ---
+  duration_ms: 594.1459
+  type: 'test'
+  ...
+# Subtest: F08 all operation guards reuse limiter with approved attempt limits and socket-only source
+ok 88 - F08 all operation guards reuse limiter with approved attempt limits and socket-only source
+  ---
+  duration_ms: 1.9476
+  type: 'test'
+  ...
+# Subtest: F08 login success/lock/expiry remain intact; forgot lookup no longer matches old email after verification (mock storage)
+ok 89 - F08 login success/lock/expiry remain intact; forgot lookup no longer matches old email after verification (mock storage)
+  ---
+  duration_ms: 1746.1278
+  type: 'test'
+  ...
+# Subtest: F01/F02/F03/F05 actual HTTP auth/rate/400 compatibility and old-JWT invalidation with mock User storage
+ok 90 - F01/F02/F03/F05 actual HTTP auth/rate/400 compatibility and old-JWT invalidation with mock User storage
+  ---
+  duration_ms: 1201.1276
+  type: 'test'
+  ...
+# Subtest: G-T01 normalized explicit false vs legacy hydrated/lean/Admin; no harmful schema default
+ok 91 - G-T01 normalized explicit false vs legacy hydrated/lean/Admin; no harmful schema default
+  ---
+  duration_ms: 32.0875
+  type: 'test'
+  ...
+# Subtest: G-T01 register initializes false and returns authenticated identity; client cannot set state/role (mock create)
+ok 92 - G-T01 register initializes false and returns authenticated identity; client cannot set state/role (mock create)
+  ---
+  duration_ms: 853.2701
+  type: 'test'
+  ...
+# Subtest: G-T02 persisted required validation reuses existing bounds/enums/defaults, no100% or extra min length
+ok 93 - G-T02 persisted required validation reuses existing bounds/enums/defaults, no100% or extra min length
+  ---
+  duration_ms: 13.2167
+  type: 'test'
+  ...
+# Subtest: G-T05 completion is owner-bound revision CAS; only flag/revision change; idempotent despite later optional profile clearing (mock)
+ok 94 - G-T05 completion is owner-bound revision CAS; only flag/revision change; idempotent despite later optional profile clearing (mock)
+  ---
+  duration_ms: 5.6964
+  type: 'test'
+  ...
+# Subtest: G-T05 missing required fields and concurrent profile writes cannot complete; concurrent completion retry is idempotent
+ok 95 - G-T05 missing required fields and concurrent profile writes cannot complete; concurrent completion retry is idempotent
+  ---
+  duration_ms: 1.309
+  type: 'test'
+  ...
+# Subtest: G-T04/G-T05 actual HTTP guards/allowlist for incomplete user, no unintended logout, public guest browsing preserved (mock storage)
+ok 96 - G-T04/G-T05 actual HTTP guards/allowlist for incomplete user, no unintended logout, public guest browsing preserved (mock storage)
+  ---
+  duration_ms: 830.5147
+  type: 'test'
+  ...
+# Subtest: G-T04 incomplete target unavailable and Add Member rejects before mutation; legacy membership stays unchanged (mock transaction)
+not ok 97 - G-T04 incomplete target unavailable and Add Member rejects before mutation; legacy membership stays unchanged (mock transaction)
+  ---
+  duration_ms: 4.4272
+  type: 'test'
+  location: '<workspace>\\backend\\test\\profile-g.test.js:100:1'
+  failureType: 'testCodeFailure'
+  error: 'require(...).add is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (<workspace>\backend\test\profile-g.test.js:109:72)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: own DTO allowlist, raw legacy defaults and invalid stored values
+ok 98 - own DTO allowlist, raw legacy defaults and invalid stored values
+  ---
+  duration_ms: 9.8043
+  type: 'test'
+  ...
+# Subtest: schema defaults and nested validation without DB
+ok 99 - schema defaults and nested validation without DB
+  ---
+  duration_ms: 49.5335
+  type: 'test'
+  ...
+# Subtest: PATCH whitelist rejects dangerous/unknown/nested/type/null/empty requests
+ok 100 - PATCH whitelist rejects dangerous/unknown/nested/type/null/empty requests
+  ---
+  duration_ms: 3.3664
+  type: 'test'
+  ...
+# Subtest: PATCH normalization, partial socials and optional clearing
+ok 101 - PATCH normalization, partial socials and optional clearing
+  ---
+  duration_ms: 4.0994
+  type: 'test'
+  ...
+# Subtest: social URL boundaries do not allow unsafe host/credential/scheme/IP
+ok 102 - social URL boundaries do not allow unsafe host/credential/scheme/IP
+  ---
+  duration_ms: 2.3742
+  type: 'test'
+  ...
+# Subtest: controller atomic CAS uses authenticated owner and only dotted allowed fields (mock, not DB proof)
+ok 103 - controller atomic CAS uses authenticated owner and only dotted allowed fields (mock, not DB proof)
+  ---
+  duration_ms: 1.4051
+  type: 'test'
+  ...
+# Subtest: controller stale revision returns409, legacy auth PATCH increments revision without changing DTO
+ok 104 - controller stale revision returns409, legacy auth PATCH increments revision without changing DTO
+  ---
+  duration_ms: 2.3523
+  type: 'test'
+  ...
+# Subtest: Schedule returns only the caller registrations as calendar DTO, skips dangling refs and sorts by startDate/_id
+ok 105 - Schedule returns only the caller registrations as calendar DTO, skips dangling refs and sorts by startDate/_id
+  ---
+  duration_ms: 154.9463
+  type: 'test'
+  ...
+# Subtest: Schedule skips the Hackathon query when the user tracks nothing
+ok 106 - Schedule skips the Hackathon query when the user tracks nothing
+  ---
+  duration_ms: 0.9212
+  type: 'test'
+  ...
+# Subtest: Schedule router sets no-store, authenticates, requires onboarding and rejects query/body
+ok 107 - Schedule router sets no-store, authenticates, requires onboarding and rejects query/body
+  ---
+  duration_ms: 508.3829
+  type: 'test'
+  ...
+# Subtest: Schedule HTTP contract: guest 401, incomplete onboarding 403, owner-only 200 with no-store (mock storage)
+ok 108 - Schedule HTTP contract: guest 401, incomplete onboarding 403, owner-only 200 with no-store (mock storage)
+  ---
+  duration_ms: 446.6126
+  type: 'test'
+  ...
+# Subtest: Task rejects invalid calendar, overposting, missing assignee and status mutations with extra fields
+ok 109 - Task rejects invalid calendar, overposting, missing assignee and status mutations with extra fields
+  ---
+  duration_ms: 37.615
+  type: 'test'
+  ...
+1..109
+# tests 109
+# suites 0
+# pass 96
+# fail 13
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35074.5159

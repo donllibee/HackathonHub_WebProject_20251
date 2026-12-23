@@ -21,6 +21,8 @@ Có thể tách database trên một cluster để tiết kiệm, nhưng phải 
 | Render | `PORT` | Render cung cấp; không tự đặt 5000. Mặc định hosting 10000, app đọc biến này |
 | Render | `MONGODB_URI` | URI Atlas thật chứa DB `hackathonhub_prod`, database user prod; giữ bí mật |
 | Render | `JWT_SECRET` | Chuỗi ngẫu nhiên ít nhất 32 byte, riêng cho prod; giữ bí mật |
+| Render | `AUTH_RATE_KEY_SECRET` | Secret riêng ít nhất32 byte, bắt buộc trước DB; Blueprint dùng `sync:false`, nhập qua dashboard, không ghi giá trị vào Git/log |
+| Render | `AUTH_TRUST_PROXY` | `false`; chỉ thay sau kiểm chứng proxy/ingress được duyệt |
 | Render | `CLIENT_ORIGIN` | Origin HTTPS cố định của Vercel, ví dụ `https://<project>.vercel.app`, không `/` cuối/path |
 | Vercel, scope Production | `VITE_API_URL` | `https://<service>.onrender.com/api`, không `/` cuối; công khai |
 
@@ -53,7 +55,7 @@ Tham khảo: [Atlas connection/users](https://www.mongodb.com/docs/atlas/connect
 
 3. Điền đủ env trong bảng đầu guide. App mặc định listen mọi interface khi không truyền host, đọc PORT Render; không cần đổi CORS middleware hoặc bật credentials/cookie. Production từ chối origin HTTP/localhost hoặc thiếu CLIENT_ORIGIN trước khi kết nối DB.
 4. Chọn một origin Vercel production ổn định và điền CLIENT_ORIGIN. Có thể lấy tên project/domain dự kiến trước, cập nhật chính xác sau khi Vercel cấp domain; health gọi không có Origin vẫn dùng được trong lúc chờ frontend. Không thêm wildcard `*.vercel.app` hoặc danh sách origins vào biến một-origin hiện tại.
-5. Thêm outbound CIDR vào Atlas rồi kiểm tra deploy/log. Backend chỉ listen sau DB và index User/Registration sẵn sàng; các model khác giữ cơ chế Mongoose hiện hữu. Health trả 200 `{status:"ok"}` khi DB connected, 503 khi mất DB. Lỗi startup chỉ trả thông báo cấu hình tổng quát, không in URI.
+5. Thêm outbound CIDR vào Atlas rồi kiểm tra deploy/log. Backend chỉ listen sau DB và `init()` của User/Registration/Hackathon/AuthRateLimit/Team/TeamJoinRequest hoàn tất. Đây là tạo index đã khai báo, không phải `syncIndexes`, drop/recreate hoặc migration. Trước restart trên DB cũ, owner kiểm actual indexes và duplicate membership/pending requests trên bản sao test; xử lý duplicate phải có kế hoạch được duyệt, không tự xóa dữ liệu để startup thành công. Index init lỗi chặn listen. Health trả 200 `{status:"ok"}` khi DB connected, 503 khi mất DB. Lỗi startup chỉ trả thông báo cấu hình tổng quát, không in URI.
 6. Ghi lại URL HTTPS Render để cấu hình Vercel. Không chạy integration scripts qua service production.
 
 Tham khảo: [Web services/PORT](https://render.com/docs/web-services), [Node version](https://render.com/docs/node-version), [health checks](https://render.com/docs/health-checks), [outbound IPs](https://render.com/docs/outbound-ip-addresses), [Blueprint fields](https://render.com/docs/blueprint-spec).

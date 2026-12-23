@@ -1,0 +1,458 @@
+TAP version 13
+# 11:32:13 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+# 11:32:14 PM [vite] (client) [optimizer] scanning dependencies...
+# Subtest: NAV-T01/02/06/08 SSR desktop and open mobile drawer share ordered user links and groups
+ok 1 - NAV-T01/02/06/08 SSR desktop and open mobile drawer share ordered user links and groups
+  ---
+  duration_ms: 9264.2321
+  type: 'test'
+  ...
+# Subtest: NAV-T02/09 SSR active route is exact at root and nested for workspace; admin links preserved
+ok 2 - NAV-T02/09 SSR active route is exact at root and nested for workspace; admin links preserved
+  ---
+  duration_ms: 197.8631
+  type: 'test'
+  ...
+# Subtest: NAV-T03/04 safe destination helpers preserve deep links and reject unsafe targets
+ok 3 - NAV-T03/04 safe destination helpers preserve deep links and reject unsafe targets
+  ---
+  duration_ms: 1.181
+  type: 'test'
+  ...
+# Subtest: NAV-T03/05/10 source contract keeps protected legacy redirect and role fallback
+ok 4 - NAV-T03/05/10 source contract keeps protected legacy redirect and role fallback
+  ---
+  duration_ms: 5.0905
+  type: 'test'
+  ...
+# 11:32:18 PM [vite] (client) [optimizer] bundling dependencies...
+# Subtest: AT03 new policy parity and legacy login
+ok 5 - AT03 new policy parity and legacy login
+  ---
+  duration_ms: 15.4125
+  type: 'test'
+  ...
+# Subtest: Checklist conditions are independent and match creation validation
+ok 6 - Checklist conditions are independent and match creation validation
+  ---
+  duration_ms: 1.7859
+  type: 'test'
+  ...
+# WebSocket server error: Port 24678 is already in use
+# 11:32:13 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+# 11:32:14 PM [vite] (client) [optimizer] scanning dependencies...
+# 11:32:20 PM [vite] (client) [optimizer] bundling dependencies...
+# Subtest: MB-T04 save success closes matching editor, duplicate submit sends once; failure preserves key
+ok 7 - MB-T04 save success closes matching editor, duplicate submit sends once; failure preserves key
+  ---
+  duration_ms: 13338.5884
+  type: 'test'
+  ...
+# Subtest: MB-T04 status refresh and filters preserve mounted editor; counts filtered, progress global
+ok 8 - MB-T04 status refresh and filters preserve mounted editor; counts filtered, progress global
+  ---
+  duration_ms: 40.4178
+  type: 'test'
+  ...
+# Subtest: MB-T04 old save cannot close replacement editor, including cancel/reopen same task
+ok 9 - MB-T04 old save cannot close replacement editor, including cancel/reopen same task
+  ---
+  duration_ms: 20.159
+  type: 'test'
+  ...
+# Subtest: MB-T04 failed refresh retains editor; old mutation cannot affect a different team
+ok 10 - MB-T04 failed refresh retains editor; old mutation cannot affect a different team
+  ---
+  duration_ms: 16.2852
+  type: 'test'
+  ...
+# Subtest: MB-T04 Task focus respects motion preference and failed load aborts on disposal
+ok 11 - MB-T04 Task focus respects motion preference and failed load aborts on disposal
+  ---
+  duration_ms: 7.2518
+  type: 'test'
+  ...
+# Subtest: MB-T04 filters combine assignee/my work/overdue, done excluded, no-match/reset/empty
+ok 12 - MB-T04 filters combine assignee/my work/overdue, done excluded, no-match/reset/empty
+  ---
+  duration_ms: 16.0466
+  type: 'test'
+  ...
+# Subtest: MB-T05 member/assignee ProfileLink and optional email survive; member UI limits
+ok 13 - MB-T05 member/assignee ProfileLink and optional email survive; member UI limits
+  ---
+  duration_ms: 7.0647
+  type: 'test'
+  ...
+# Subtest: MB-T01/F03 card supplies full query/page to both links; detail accepts safe context and error-back
+ok 14 - MB-T01/F03 card supplies full query/page to both links; detail accepts safe context and error-back
+  ---
+  duration_ms: 10.8389
+  type: 'test'
+  ...
+# Subtest: MB-T06 title/status combine and reset; mutation/remove retain shared reload behavior
+not ok 15 - MB-T06 title/status combine and reset; mutation/remove retain shared reload behavior
+  ---
+  duration_ms: 19.3042
+  type: 'test'
+  location: '<workspace>\\frontend\\src\\features\\product\\productIntegration.test.js:183:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+
+      assert.ok(nodes(r.tree).some(n => n.props?.to === '/schedule'))
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///<workspace>/frontend/src/features/product/productIntegration.test.js:188:10)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: MB-T03 Teams combobox filters saved/registered hackathons, excludes archived, removes pagination
+ok 16 - MB-T03 Teams combobox filters saved/registered hackathons, excludes archived, removes pagination
+  ---
+  duration_ms: 13.342
+  type: 'test'
+  ...
+# Subtest: MB-T01 Filters submit trims values/resets page and summary; reset clears query
+ok 17 - MB-T01 Filters submit trims values/resets page and summary; reset clears query
+  ---
+  duration_ms: 4.2656
+  type: 'test'
+  ...
+# Subtest: MB-T02 Admin form reduced motion/focus, validation, failure, edit save and cancel
+ok 18 - MB-T02 Admin form reduced motion/focus, validation, failure, edit save and cancel
+  ---
+  duration_ms: 7.5021
+  type: 'test'
+  ...
+# Subtest: D07 availability validation matches backend after onboarding supersedes completion
+ok 19 - D07 availability validation matches backend after onboarding supersedes completion
+  ---
+  duration_ms: 9.1164
+  type: 'test'
+  ...
+# Subtest: D08 protected routes and privacy revision share owner state (source contract, not browser)
+ok 20 - D08 protected routes and privacy revision share owner state (source contract, not browser)
+  ---
+  duration_ms: 197.1048
+  type: 'test'
+  ...
+# WebSocket server error: Port 24678 is already in use
+# 11:32:13 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+# 11:32:14 PM [vite] (client) [optimizer] scanning dependencies...
+# 11:32:20 PM [vite] (client) [optimizer] bundling dependencies...
+# Subtest: E08 SSR loading and failure render without invented count cards; error has retry
+ok 21 - E08 SSR loading and failure render without invented count cards; error has retry
+  ---
+  duration_ms: 13077.9117
+  type: 'test'
+  ...
+# Subtest: E03/E04/E08 SSR renders exactly seven real values, Vietnamese labels and zero-data distinctly
+ok 22 - E03/E04/E08 SSR renders exactly seven real values, Vietnamese labels and zero-data distinctly
+  ---
+  duration_ms: 25.2202
+  type: 'test'
+  ...
+# Subtest: Final dashboard distribution handles zero, one group, rounding and malformed counts
+ok 23 - Final dashboard distribution handles zero, one group, rounding and malformed counts
+  ---
+  duration_ms: 30.7467
+  type: 'test'
+  ...
+# Subtest: Final Admin profile is single-page, partial update, no statistics or privacy UI (source review)
+ok 24 - Final Admin profile is single-page, partial update, no statistics or privacy UI (source review)
+  ---
+  duration_ms: 2.3866
+  type: 'test'
+  ...
+# Subtest: E05/E08 request is overview-local/admin-only, session-keyed, abortable, and never persisted (source contract)
+ok 25 - E05/E08 request is overview-local/admin-only, session-keyed, abortable, and never persisted (source contract)
+  ---
+  duration_ms: 1.9445
+  type: 'test'
+  ...
+# WebSocket server error: Port 24678 is already in use
+# 11:32:13 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+# 11:32:14 PM [vite] (client) [optimizer] scanning dependencies...
+# 11:32:20 PM [vite] (client) [optimizer] bundling dependencies...
+# Subtest: F01/F07 current legacy password and new policy reuse existing helper without trimming
+ok 26 - F01/F07 current legacy password and new policy reuse existing helper without trimming
+  ---
+  duration_ms: 12475.3855
+  type: 'test'
+  ...
+# Subtest: F02/F07 email normalization/same email/legacy current/password input validations
+ok 27 - F02/F07 email normalization/same email/legacy current/password input validations
+  ---
+  duration_ms: 1.3691
+  type: 'test'
+  ...
+# Subtest: F03/F07 fragment token is strict; session cleanup requires verified account and unchanged session
+ok 28 - F03/F07 fragment token is strict; session cleanup requires verified account and unchanged session
+  ---
+  duration_ms: 7.3733
+  type: 'test'
+  ...
+# Subtest: F07 shared password controls compile/render accessible independent toggles and rules
+ok 29 - F07 shared password controls compile/render accessible independent toggles and rules
+  ---
+  duration_ms: 84.1048
+  type: 'test'
+  ...
+# Subtest: F07 shared security tab, confirmation POST, session guard and no password/token persistence (source contract)
+ok 30 - F07 shared security tab, confirmation POST, session guard and no password/token persistence (source contract)
+  ---
+  duration_ms: 6.3946
+  type: 'test'
+  ...
+# WebSocket server error: Port 24678 is already in use
+# 11:32:13 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+# 11:32:14 PM [vite] (client) [optimizer] scanning dependencies...
+# 11:32:18 PM [vite] (client) [optimizer] bundling dependencies...
+# Subtest: G-T02/G-T03 minimal required fields, optional social/availability, data-derived resume and safe destination
+ok 31 - G-T02/G-T03 minimal required fields, optional social/availability, data-derived resume and safe destination
+  ---
+  duration_ms: 13984.8908
+  type: 'test'
+  ...
+# Subtest: G-T02 SSR shared Profile fields render correct wizard groups and required semantics, no duplicated owner-only controls
+ok 32 - G-T02 SSR shared Profile fields render correct wizard groups and required semantics, no duplicated owner-only controls
+  ---
+  duration_ms: 47.5215
+  type: 'test'
+  ...
+# Subtest: G-T07 SSR selectable radio cards, selected text, switches/private message preserve values
+ok 33 - G-T07 SSR selectable radio cards, selected text, switches/private message preserve values
+  ---
+  duration_ms: 7.8324
+  type: 'test'
+  ...
+# Subtest: G-T08 SSR dropdown has avatar-only trigger, hidden identity/role header, expected account links, no email
+ok 34 - G-T08 SSR dropdown has avatar-only trigger, hidden identity/role header, expected account links, no email
+  ---
+  duration_ms: 9.2209
+  type: 'test'
+  ...
+# Subtest: G-T03/G-T04/G-T05 source lifecycle: sequential step3 revision, persisted completion only, auth initialization/monotonic sync
+not ok 35 - G-T03/G-T04/G-T05 source lifecycle: sequential step3 revision, persisted completion only, auth initialization/monotonic sync
+  ---
+  duration_ms: 14.7769
+  type: 'test'
+  location: '<workspace>\\frontend\\src\\features\\profile\\profile-g.test.js:50:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+
+      assert.ok(registrations.includes('!user || user.onboardingCompleted === false'))
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///<workspace>/frontend/src/features/profile/profile-g.test.js:58:10)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: G-T06/G-T09 no dead completion code, standalone security outside onboarding gate, account section reuse
+ok 36 - G-T06/G-T09 no dead completion code, standalone security outside onboarding gate, account section reuse
+  ---
+  duration_ms: 3.1764
+  type: 'test'
+  ...
+# Subtest: G-T07/G-T08 source draft/preview and hover-click-touch-keyboard/outside/route cleanup contracts
+ok 37 - G-T07/G-T08 source draft/preview and hover-click-touch-keyboard/outside/route cleanup contracts
+  ---
+  duration_ms: 1.6672
+  type: 'test'
+  ...
+# WebSocket server error: Port 24678 is already in use
+# 11:32:13 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+# 11:32:14 PM [vite] (client) [optimizer] scanning dependencies...
+# 11:32:18 PM [vite] (client) [optimizer] bundling dependencies...
+# Subtest: POL02 owner/admin/public share identity, chosen avatar, no duplicate role or public owner actions
+ok 38 - POL02 owner/admin/public share identity, chosen avatar, no duplicate role or public owner actions
+  ---
+  duration_ms: 12807.3652
+  type: 'test'
+  ...
+# Subtest: POL03/POL05 portfolio escapes bio, preserves lines, safe labeled external links and every skill
+ok 39 - POL03/POL05 portfolio escapes bio, preserves lines, safe labeled external links and every skill
+  ---
+  duration_ms: 20.6923
+  type: 'test'
+  ...
+# Subtest: POL05/POL12 omitted public fields produce no placeholder, invented zero, email or social section
+ok 40 - POL05/POL12 omitted public fields produce no placeholder, invented zero, email or social section
+  ---
+  duration_ms: 23.0838
+  type: 'test'
+  ...
+# Subtest: POL09 busy remains disabled even with disabled=false and ghost remains an action button
+ok 41 - POL09 busy remains disabled even with disabled=false and ghost remains an action button
+  ---
+  duration_ms: 5.4347
+  type: 'test'
+  ...
+# Subtest: POL06 shared form keeps bio editable, eight named color options, linked validation errors and skill controls
+ok 42 - POL06 shared form keeps bio editable, eight named color options, linked validation errors and skill controls
+  ---
+  duration_ms: 83.4361
+  type: 'test'
+  ...
+# Subtest: initials handle Vietnamese, Unicode graphemes, whitespace, empty and case expansion
+ok 43 - initials handle Vietnamese, Unicode graphemes, whitespace, empty and case expansion
+  ---
+  duration_ms: 5.9958
+  type: 'test'
+  ...
+# Subtest: eight fixed avatar colors/fallback and all foreground contrast >=4.5
+ok 44 - eight fixed avatar colors/fallback and all foreground contrast >=4.5
+  ---
+  duration_ms: 3.326
+  type: 'test'
+  ...
+# Subtest: frontend/backend profile validation parity including enum, skills, URLs and security keys
+ok 45 - frontend/backend profile validation parity including enum, skills, URLs and security keys
+  ---
+  duration_ms: 3.763
+  type: 'test'
+  ...
+# Subtest: social domain roots/subdomains accepted with frontend/backend parity; deceptive URLs rejected
+ok 46 - social domain roots/subdomains accepted with frontend/backend parity; deceptive URLs rejected
+  ---
+  duration_ms: 3.0921
+  type: 'test'
+  ...
+# Subtest: buildMonthCells starts each week on Monday and spans six weeks with in-month flags
+ok 47 - buildMonthCells starts each week on Monday and spans six weeks with in-month flags
+  ---
+  duration_ms: 5.952
+  type: 'test'
+  ...
+# Subtest: buildEvents creates deadline/start/end events, defaults bad status, skips missing references and sorts
+not ok 48 - buildEvents creates deadline/start/end events, defaults bad status, skips missing references and sorts
+  ---
+  duration_ms: 6.8026
+  type: 'test'
+  location: '<workspace>\\frontend\\src\\features\\schedule\\calendar.test.js:30:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+    +   'h1:registration_deadline',
+    +   'h2:registration_deadline'
+    -   'h1:deadline',
+    -   'h2:deadline',
+    -   'h2:start',
+    -   'h1:start',
+    -   'h1:end',
+    -   'h3:start'
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'h1:deadline'
+    1: 'h2:deadline'
+    2: 'h2:start'
+    3: 'h1:start'
+    4: 'h1:end'
+    5: 'h3:start'
+  actual:
+    0: 'h1:registration_deadline'
+    1: 'h2:registration_deadline'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///<workspace>/frontend/src/features/schedule/calendar.test.js:38:10)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Subtest: event grouping and month filtering use the local calendar day
+not ok 49 - event grouping and month filtering use the local calendar day
+  ---
+  duration_ms: 1.3328
+  type: 'test'
+  location: '<workspace>\\frontend\\src\\features\\schedule\\calendar.test.js:53:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+        '2026-12-31',
+    -   '2027-01-02'
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: '2026-12-31'
+    1: '2027-01-02'
+  actual:
+    0: '2026-12-31'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///<workspace>/frontend/src/features/schedule/calendar.test.js:58:10)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: month navigation and Vietnamese headings handle year boundaries
+ok 50 - month navigation and Vietnamese headings handle year boundaries
+  ---
+  duration_ms: 1.1919
+  type: 'test'
+  ...
+# Subtest: calendar route is protected and reachable from signed-in navigation; API uses /schedule
+not ok 51 - calendar route is protected and reachable from signed-in navigation; API uses /schedule
+  ---
+  duration_ms: 117.7188
+  type: 'test'
+  location: '<workspace>\\frontend\\src\\features\\schedule\\calendar.test.js:74:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+
+      assert.ok(page.includes('usePersonalData(getSchedule)'))
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///<workspace>/frontend/src/features/schedule/calendar.test.js:85:10)
+    Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+    Test.run (node:internal/test_runner/test:1432:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+    Test.postRun (node:internal/test_runner/test:1572:19)
+    Test.run (node:internal/test_runner/test:1497:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+1..51
+# tests 51
+# suites 0
+# pass 46
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17941.6451

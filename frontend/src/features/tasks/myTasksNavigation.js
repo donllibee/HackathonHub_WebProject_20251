@@ -12,7 +12,7 @@ export function readMyTasksFilters(params) {
     q: single('q').trim().slice(0, 200),
     status: Object.hasOwn(taskStatuses, status) ? status : '',
     teamId: /^[a-f\d]{24}$/i.test(teamId) ? teamId.toLowerCase() : '',
-    deadline: ['overdue', 'due_soon', 'none'].includes(deadline) ? deadline : '',
+    deadline: ['overdue', 'due_soon'].includes(deadline) ? deadline : '',
     sort: ['priority', 'due_asc', 'due_desc', 'updated_desc'].includes(sort) ? sort : 'priority',
     page,
   };

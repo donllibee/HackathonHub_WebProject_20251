@@ -1,6 +1,49 @@
 /* Keep text-entry focus on the existing main border within MyTasks. */
-.mytasks :is(input, select) { min-height: 44px; }
-.mytasks :is(input, select):disabled { cursor: not-allowed; opacity: 0.6; background-color: var(--color-slate-100); }
+.task-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); grid-auto-rows: 1fr; align-items: stretch; gap: 16px; }
+.personal-task { display: flex; flex-direction: column; min-width: 0; padding: 20px; border: 1px solid var(--color-slate-200); border-radius: 12px; background: white; transition: border-color 150ms; }
+.personal-task:hover { border-color: var(--color-slate-400); }
+.personal-task:focus-within { outline: 2px solid var(--color-indigo-600); outline-offset: 3px; }
+.task-header { display: grid; grid-template-columns: 31px minmax(0, 1fr) auto; align-items: start; min-height: 51px; gap: 8px; }
+.task-header h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; color: var(--color-slate-900); font-size: 17px; line-height: 1.5; font-weight: 700; }
+.task-header > :last-child { margin-top: 3px; }
+.task-header-icon { display: inline-flex; padding: 7px; border-radius: 8px; color: var(--color-slate-500); background: var(--color-slate-50); }
+.task-icon { width: 17px; height: 17px; flex-shrink: 0; }
+.task-status-icon { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; }
+.task-status-icon--todo { border: 1px dashed currentColor; background: transparent; }
+.task-status-icon--in_progress { background: transparent; border: 2px solid currentColor; border-right-color: transparent; }
+.task-body { display: grid; min-width: 0; gap: 12px; margin-top: 12px; }
+.task-description { min-height: 40px; }
+.personal-task .task-context { min-height: 48px; align-content: start; }
+.personal-task .task-context p > span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.personal-task .task-context-link { white-space: nowrap; }
+.task-review { min-height: 20px; }
+.task-review-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-slate-600); font-size: 12px; line-height: 20px; }
+.task-context { display: grid; gap: 8px; }
+.task-context p { display: flex; align-items: start; gap: 8px; min-width: 0; }
+.task-context .task-icon { margin-top: 2px; color: var(--color-slate-400); }
+.task-context-link { color: inherit; text-decoration: none; border-radius: 3px; }
+.task-context-link:hover { color: var(--color-indigo-700); text-decoration: underline; text-underline-offset: 3px; }
+.task-context-link:focus-visible { outline: 2px solid var(--color-indigo-600); outline-offset: 3px; }
+.task-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 57px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-slate-100); }
+.task-body { margin-bottom: 16px; }
+.task-deadline { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--color-slate-600); font-size: 12px; line-height: 1.6; }
+.task-deadline-label { font-weight: 600; }
+.task-deadline time { font-variant-numeric: tabular-nums; }
+.task-deadline--overdue { color: var(--color-red-700); }
+.task-deadline--due_soon { color: var(--color-amber-800); }
+.task-actions { display: grid; width: 216px; max-width: 100%; grid-template-columns: 1fr 1fr; align-items: center; gap: 4px; margin-left: auto; }
+.task-actions > :first-child { grid-column: 1; }
+.task-actions > :nth-child(2) { grid-column: 2; }
+.task-actions .hh-button { padding-inline: 12px; }
+@media (max-width: 480px) {
+  .task-list { grid-auto-rows: auto; }
+  .personal-task { padding: 16px; }
+  .task-header { grid-template-columns: 31px minmax(0, 1fr); }
+  .task-header > :last-child { grid-column: 2; margin-top: 0; justify-self: start; }
+  .task-actions { width: 100%; }
+  .task-actions > :only-child { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .personal-task { transition: none; } }
 .mytasks :is(input, select)[aria-invalid="true"]:focus { border-style: dashed !important; }
 @media (forced-colors: active) {
   .mytasks :is(input, select):focus { border-color: Highlight !important; }

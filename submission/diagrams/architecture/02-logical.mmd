@@ -1,0 +1,26 @@
+%% Logical Architecture
+%% Purpose: Entry points, modules và pipeline
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: NFR-08
+%% Source: frontend/src/main.jsx, backend/src/app.js
+flowchart TD
+  subgraph Browser
+    Main[main.jsx] --> Router[BrowserRouter]
+    Router --> Auth[AuthProvider]
+    Auth --> Reg[RegistrationsProvider]
+    Reg --> App[App routes / guards / MainLayout]
+    App --> Pages[Pages + local UI state]
+    Pages --> Shared[Shared controls / brand / domain helpers]
+    Pages --> Wrappers[api module wrappers]
+    Wrappers --> Axios[Axios client + Bearer + 401 guard]
+  end
+  subgraph Server
+    Express[Express CORS / JSON] --> Routes[Module routers + middleware]
+    Routes --> Controllers[Controllers]
+    Controllers --> Models[Mongoose models]
+    Controllers --> Helpers[Validation / teamMutation / privacy]
+    Controllers --> Services[Login / recovery / email services where used]
+    Services --> Models
+    Models --> DB[(MongoDB)]
+  end
+  Axios --> Express

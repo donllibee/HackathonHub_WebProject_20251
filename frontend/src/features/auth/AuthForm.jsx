@@ -69,7 +69,7 @@ export default function AuthForm({ register = false }) {
         <PasswordField id="auth-password" name="password" label="Mật khẩu" value={values.password} onChange={change} onBlur={blur} error={errors.password} descriptionId={register ? 'auth-requirements' : undefined} required autoComplete={register ? 'new-password' : 'current-password'} />
         {register && <><PasswordRequirements id="auth-requirements" password={values.password} /><PasswordStrength password={values.password} name={values.name} email={values.email} /><PasswordField id="auth-confirm" name="confirmPassword" label="Xác nhận mật khẩu" value={values.confirmPassword} onChange={change} onBlur={blur} error={errors.confirmPassword} required autoComplete="new-password" /></>}
         {!register && <Link to="/forgot-password" className="inline-block py-2 text-sm font-semibold text-indigo-700 underline underline-offset-4">Quên mật khẩu?</Link>}
-        <Button type="submit" busy={busy} disabled={busy || accountCreated} className="min-h-12 w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700">{register ? 'Tạo tài khoản HackathonHub' : 'Đăng nhập'}</Button>
+        <Button density="comfortable" type="submit" busy={busy} disabled={busy || accountCreated} className="w-full">{register ? 'Tạo tài khoản HackathonHub' : 'Đăng nhập'}</Button>
         {busy && <Loading>Đang xác thực, vui lòng chờ…</Loading>}
         {accountCreated && <p><Link className="text-indigo-700 underline" to="/login">Đăng nhập để tiếp tục</Link></p>}
         {success && <p role="status">Xác thực thành công. Đang chuyển trang…</p>}

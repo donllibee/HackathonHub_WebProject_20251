@@ -33,13 +33,13 @@ test('G-T02 SSR shared Profile fields render correct wizard groups and required 
   const props = { draft: draft(), change() {}, errors: {}, setErrors() {}, skill: '', setSkill() {}, skillError: '', setSkillError() {}, showAccountFields: false, requiredKeys: ['headline', 'organization', 'bio', 'preferredRole', 'experienceLevel'] };
   const personal = render(fields, { ...props, group: 'personal' }); assert.ok(personal.includes('profile-headline')); assert.ok(!personal.includes('security-')); assert.ok(!personal.includes('Vai trò tài khoản')); assert.ok(personal.includes('required=""')); assert.ok(!personal.includes('Liên kết &amp; Portfolio'));
   const professional = render(fields, { ...props, group: 'professional' }); assert.ok(professional.includes('profile-bio')); assert.ok(professional.includes('Kỹ năng')); assert.ok(!professional.includes('profile-headline'));
-  const connections = render(fields, { ...props, group: 'connections' }); assert.ok(connections.includes('social-github')); assert.ok(!connections.includes('required=""')); assert.ok(connections.includes('Khả năng cộng tác'));
+  const connections = render(fields, { ...props, group: 'connections' }); assert.ok(connections.includes('social-github')); assert.ok(!connections.includes('required=""')); assert.ok(!connections.includes('Khả năng cộng tác'));
 });
-test('G-T07 SSR selectable radio cards, selected text, switches/private message preserve values', () => {
+test('G-T07 SSR selectable radio cards, selected text, visibility-only controls preserve legacy values', () => {
   const value = { visibility: 'private', showEmail: true, showSocialLinks: false, showActivity: false };
   const html = render(controls, { value, onChange() {} });
-  assert.equal((html.match(/type="radio"/g) || []).length, 3); assert.equal((html.match(/role="switch"/g) || []).length, 3);
-  assert.ok(html.includes('✓ Đã chọn')); assert.ok(html.includes('Hồ sơ của bạn đang ở chế độ riêng tư')); assert.ok(html.includes('aria-checked="true"'));
+  assert.equal((html.match(/type="radio"/g) || []).length, 3); assert.equal((html.match(/role="switch"/g) || []).length, 0);
+  assert.ok(html.includes('✓ Đã chọn')); assert.ok(!html.includes('Thông tin được chia sẻ')); assert.ok(!html.includes('aria-checked="true"'));
   assert.deepEqual(value, { visibility: 'private', showEmail: true, showSocialLinks: false, showActivity: false });
 });
 test('G-T08 SSR dropdown has avatar-only trigger, hidden identity/role header, expected account links, no email', () => {
@@ -55,15 +55,17 @@ test('G-T03/G-T04/G-T05 source lifecycle: sequential step3 revision, persisted c
   assert.ok(context.includes('onboardingCompleted: value.onboardingCompleted')); assert.ok(context.includes('current.onboardingCompleted === true'));
   assert.ok(auth.includes("identity.onboardingCompleted === false ? '/onboarding'")); assert.ok(auth.includes('error.accountCreated') || auth.includes('e.accountCreated'));
   const registrations = read('../registrations/RegistrationsContext.jsx');
-  assert.ok(registrations.includes('!user || user.onboardingCompleted === false'));
-  assert.ok(registrations.includes('user?.onboardingCompleted, sessionId.current, revision'));
+  // Behavioral eligibility/session/cancellation/mutation coverage lives in productIntegration.test.js.
+  assert.ok(registrations.includes('user && user.onboardingCompleted !== false'));
+  assert.ok(registrations.includes('`${user._id}:${sessionId.current}`'));
+  assert.ok(registrations.includes('[owner, revision, savedPage]'));
 });
 test('G-T06/G-T09 no dead completion code, standalone security outside onboarding gate, account section reuse', () => {
   const profile = read('../../pages/Profile.jsx'); const app = read('../../App.jsx'); const security = read('../../pages/AccountSecurity.jsx');
   assert.ok(!profile.includes('ProfileCompletion')); assert.ok(!profile.includes("['security', 'Bảo mật']")); assert.ok(profile.includes('<ProfileStatistics'));
   for (const path of ['./ProfileCompletion.jsx', './profileCompletion.js', './profileCompletion.test.js']) assert.equal(existsSync(new URL(path, import.meta.url)), false);
   assert.ok(app.indexOf('path="account/security"') < app.indexOf('<Route element={<ProtectedRoute />}><Route element={<OnboardingGuard />}'));
-  assert.ok(security.includes('<AccountSecuritySections')); assert.ok(security.includes("user.onboardingCompleted === false ? '/onboarding' : '/profile'"));
+  assert.ok(security.includes('<AccountSecuritySections')); assert.ok(security.includes('user.onboardingCompleted === false && <Link')); assert.ok(security.includes('to="/onboarding"')); assert.ok(!security.includes('H? s? c?a t?i'));
 });
 test('G-T07/G-T08 source draft/preview and hover-click-touch-keyboard/outside/route cleanup contracts', () => {
   const form = read('./PrivacyForm.jsx'); const source = read('../../components/AccountDropdown.jsx');

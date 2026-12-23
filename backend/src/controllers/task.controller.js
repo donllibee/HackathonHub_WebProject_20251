@@ -2,6 +2,9 @@ const Task = require('../models/Task');
 const { resetReview, transition } = require('../utils/taskWorkflow');
 const mutate = require('../utils/teamMutation');
 const { taskInput, body, text, id, fail } = require('../utils/teamInput');
+function requireDeadline(task, dueDate = task.dueDate) {
+  if (!dueDate || !Number.isFinite(new Date(dueDate).getTime())) fail(400, 'Vui lòng bổ sung hạn hoàn thành cho Task cũ.');
+}
 
 exports.list = async (req, res) => res.json({ data: await Task.find({ teamId: req.team._id }).sort({ createdAt: 1, _id: 1 }) });
 
@@ -21,6 +24,7 @@ exports.update = statusOnly => async (req, res) => {
   const task = await mutate(req, !statusOnly, async (team, session) => {
     const task = await Task.findOne({ _id: req.params.taskId, teamId: team._id }).session(session);
     if (!task) fail(404, 'Không tìm thấy Task.');
+    requireDeadline(task, input.dueDate || task.dueDate);
     const assigneeId = input.assigneeId || (task.assigneeId ? String(task.assigneeId) : null);
     if ((task.status !== 'done' || input.assigneeId) && (!assigneeId || !team.memberIds.some(member => member.equals(assigneeId)))) fail(400, 'Người được giao phải thuộc đội.');
     if (statusOnly) {
@@ -51,6 +55,7 @@ exports.review = async (req, res) => {
   const task = await mutate(req, true, async (team, session) => {
     const task = await Task.findOne({ _id: req.params.taskId, teamId: team._id }).session(session);
     if (!task) fail(404, 'Không tìm thấy Task.');
+    requireDeadline(task);
     if (!team.memberIds.some(member => member.equals(task.assigneeId))) fail(400, 'Người được giao phải thuộc đội.');
     transition(task, decision);
     task.reviewComment = comment;
@@ -66,6 +71,7 @@ exports.reopen = async (req, res) => {
   const task = await mutate(req, true, async (team, session) => {
     const task = await Task.findOne({ _id: req.params.taskId, teamId: team._id }).session(session);
     if (!task) fail(404, 'Không tìm thấy Task.');
+    requireDeadline(task);
     if (!task.assigneeId || !team.memberIds.some(member => member.equals(task.assigneeId))) {
       task.assigneeId = team.leaderId;
       task.formerAssigneeLabel = null;

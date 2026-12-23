@@ -1,0 +1,26 @@
+%% Logical Document Model
+%% Purpose: 7collections; embedded objects distinct
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: NFR-03; FR-20, FR-21
+%% Source: backend/src/models/User.js, backend/src/models/AuthRateLimit.js, backend/src/models/TeamJoinRequest.js
+flowchart TD
+  subgraph MongoDB[MongoDB logical collections]
+    U[(users)]
+    H[(hackathons)]
+    R[(registrations)]
+    T[(teams)]
+    K[(tasks)]
+    J[(teamjoinrequests)]
+    A[(authratelimits TTL expiresAt)]
+  end
+  U -. embedded .-> P[profile and socialLinks]
+  U -. embedded .-> PV[privacy]
+  U -. embedded .-> E[emailChangePending]
+  R -->|userId ref| U
+  R -->|hackathonId ref| H
+  T -->|leaderId and memberIds refs| U
+  T -->|hackathonId ref| H
+  K -->|teamId ref| T
+  K -->|assigneeId ref| U
+  J -->|teamId ref| T
+  J -->|userId and reviewedBy refs| U

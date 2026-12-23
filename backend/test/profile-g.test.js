@@ -1,7 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
-const mongoose = require('mongoose');
 const User = require('../src/models/User');
 const Team = require('../src/models/Team');
 const Hackathon = require('../src/models/Hackathon');
@@ -35,7 +34,7 @@ test('G-T02 persisted required validation reuses existing bounds/enums/defaults,
   assert.doesNotThrow(() => validateRequired(base()));
   for (const key of ['headline', 'organization', 'bio', 'preferredRole', 'experienceLevel']) assert.throws(() => validateRequired({ ...base(), profile: { ...base().profile, [key]: ' ' } }), { status: 400 });
   for (const profile of [{ skills: [] }, { skills: [' '] }, { avatarColor: 'wrong' }, { socialLinks: { github: 'javascript:bad' } }, { bio: 'a'.repeat(2001) }, { experienceLevel: 'expert' }]) assert.throws(() => validateRequired({ ...base(), profile: { ...base().profile, ...profile } }), { status: 400 });
-  assert.throws(() => validateRequired({ ...base(), privacy: { showEmail: 'true' } }), { status: 400 });
+  assert.throws(() => validateRequired({ ...base(), privacy: { visibility: 'public' } }), { status: 400 });
   assert.throws(() => validatePatch({ revision: 3, onboardingCompleted: true }), { status: 400 });
   assert.throws(() => validatePatch({ revision: 3, profile: { onboardingCompleted: true } }), { status: 400 });
 });
@@ -82,13 +81,13 @@ test('G-T04/G-T05 actual HTTP guards/allowlist for incomplete user, no unintende
     for (const path of ['/dashboard', '/teams', '/registrations', `/users/${target}/profile`, '/profile/me/activity', '/profile/me/preview', '/admin/statistics', '/admin/hackathons']) {
       const res = await request(path); assert.equal(res.status, 403, path); assert.equal(res.value.code, 'ONBOARDING_REQUIRED');
     }
-    for (const path of ['/teams', '/registrations', '/hackathons', `/teams/${target}/tasks`, `/teams/${target}/members`]) {
+    for (const path of ['/teams', '/registrations', '/hackathons', `/teams/${target}/tasks`, `/teams/${target}/join-requests`, '/teams/join']) {
       const res = await request(path, 'POST', {}); assert.equal(res.status, 403, path); assert.equal(res.value.code, 'ONBOARDING_REQUIRED');
     }
     assert.equal((await request('/auth/me')).value.data.onboardingCompleted, false); assert.equal((await request('/profile/me')).status, 200);
     User.findOneAndUpdate = filter => { assert.equal(String(filter._id), owner); return query({ ...record, profileRevision: 4 }); };
     assert.equal((await request('/profile/me', 'PATCH', { revision: 3, profile: { headline: 'H' } })).status, 200);
-    assert.equal((await request('/profile/me/privacy', 'PATCH', { revision: 3, showEmail: false })).status, 200);
+    assert.equal((await request('/profile/me/privacy', 'PATCH', { revision: 3, visibility: 'private' })).status, 200);
     assert.equal((await request('/auth/change-password', 'POST', {})).status, 400); assert.equal((await request('/auth/logout-all', 'POST', { extra: true })).status, 400);
     assert.equal((await request('/auth/verify-email-change', 'POST', { token: 'x' }, false)).status, 503);
     assert.equal((await request('/profile/me/complete-onboarding', 'POST', { revision: 3 }, false)).status, 401);
@@ -97,16 +96,29 @@ test('G-T04/G-T05 actual HTTP guards/allowlist for incomplete user, no unintende
     assert.equal((await request('/profile/me')).value.data.onboardingCompleted, true);
   } finally { [User.findById, Bucket.findOneAndUpdate, Hackathon.find, Hackathon.countDocuments, User.findOneAndUpdate] = originals; if (previous === undefined) delete process.env.JWT_SECRET; else process.env.JWT_SECRET = previous; if (server) await new Promise(resolve => server.close(resolve)); }
 });
-test('G-T04 incomplete target unavailable and Add Member rejects before mutation; legacy membership stays unchanged (mock transaction)', async () => {
-  const originals = [User.findById, User.findOne, Team.findOneAndUpdate, mongoose.startSession];
+test('G-T04 incomplete profile unavailable; current invite/request endpoints block incomplete callers before writes (HTTP/model doubles)', async () => {
+  const JoinRequest = require('../src/models/TeamJoinRequest');
+  const originals = [User.findById, Team.findOne, JoinRequest.create];
+  const previous = process.env.JWT_SECRET; process.env.JWT_SECRET = randomBytes(48).toString('hex');
+  let server, writes = 0;
   try {
     User.findById = () => query({ ...base(), _id: target });
     const res = response(); await require('../src/controllers/publicProfile.controller').get({ user: { _id: owner }, params: { userId: target } }, res); assert.equal(res.code, 404); assert.deepEqual(Object.keys(res.value), ['message']);
-    const members = [new mongoose.Types.ObjectId(owner)]; let saves = 0;
-    const team = { leaderId: new mongoose.Types.ObjectId(owner), memberIds: members, save: async () => { saves++; } };
-    mongoose.startSession = async () => ({ withTransaction: action => action(), endSession: async () => {} }); Team.findOneAndUpdate = async () => team;
-    User.findOne = filter => { assert.deepEqual(filter, { email: 'target@example.test' }); return query({ _id: new mongoose.Types.ObjectId(target), onboardingCompleted: false }); };
-    await assert.rejects(require('../src/controllers/team.controller').add({ user: { _id: owner }, params: { id: '507f1f77bcf86cd799439013' }, body: { email: 'target@example.test' } }, response()), { status: 404 });
-    assert.equal(saves, 0); assert.equal(members.length, 1);
-  } finally { [User.findById, User.findOne, Team.findOneAndUpdate, mongoose.startSession] = originals; }
+    Team.findOne = () => { writes++; assert.fail('incomplete caller must not reach invite lookup'); };
+    JoinRequest.create = () => { writes++; assert.fail('incomplete caller must not create requests'); };
+    const caller = base(); User.findById = () => query(caller);
+    const app = require('../src/app')({ clientOrigin: 'http://localhost:5173', recoveryConfig: null, emailChangeConfig: null,
+      authSecurityConfig: { keySecret: randomBytes(32).toString('hex'), trustProxy: false } });
+    server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve));
+    for (const [path, body] of [['/teams/join', { inviteCode: 'ABC123' }], [`/teams/${target}/join-requests`, { message: 'Hello' }]]) {
+      const result = await fetch(`http://127.0.0.1:${server.address().port}/api${path}`, { method: 'POST',
+        headers: { Authorization: `Bearer ${tokenFor(caller)}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      assert.equal(result.status, 403); assert.equal((await result.json()).code, 'ONBOARDING_REQUIRED');
+    }
+    assert.equal(writes, 0);
+  } finally {
+    [User.findById, Team.findOne, JoinRequest.create] = originals;
+    if (previous === undefined) delete process.env.JWT_SECRET; else process.env.JWT_SECRET = previous;
+    if (server) { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
+  }
 });

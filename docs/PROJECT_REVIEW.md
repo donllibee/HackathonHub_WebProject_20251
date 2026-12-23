@@ -331,7 +331,7 @@ Saved/Detail cross-links, login context và CTA trùng đã được đánh giá
 | Loading/empty/error | Shared semantic status/alert/CTA được nhiều trang dùng, Discovery branch còn render riêng | CONSOLIDATE R1-06 khi chỉnh page, giữ no-match khác no-data |
 | Icons/tooltips | Navbar20px, Admin16px theo mật độ, icon decorative có aria-hidden. User rail không title dư, Admin title hỗ trợ nhãn dài | KEEP sizing theo context. EventChip title lặp nội dung nhưng có ích khi title dài, chưa đủ căn cứ yêu cầu bỏ |
 
-Không có nhu cầu dựng Design System mới từ kết quả này. Các size khác nhau có lý do theo cấp header/row/action, cần ưu tiên lỗi trạng thái và interaction trước thay đổi thẩm mỹ. [Button](../frontend/src/components/Button.jsx), [Input](../frontend/src/components/Input.jsx), [ListResults](../frontend/src/features/hackathons/ListResults.jsx), [Admin UI](../frontend/src/components/AdminManagementUI.jsx), [styles](../frontend/src/styles.css), [ProfileActivity](../frontend/src/features/profile/ProfileActivity.jsx).
+Không có nhu cầu dựng Design System mới từ kết quả này. Các size khác nhau có lý do theo cấp header/row/action, cần ưu tiên lỗi trạng thái và interaction trước thay đổi thẩm mỹ. [Button](../frontend/src/components/Button.jsx), [Input](../frontend/src/components/Input.jsx), [ListResults](../frontend/src/features/hackathons/ListResults.jsx), [Admin UI](../frontend/src/components/AdminManagementUI.jsx), [styles](../frontend/src/styles.css), `ProfileActivity.jsx` (historical component, no longer present in the current tree).
 
 ## R1.8. Responsive & Accessibility Review
 
@@ -373,7 +373,7 @@ Các thiếu mới có evidence gồm nhãn in_review trên Profile (R1-02), ret
 
 Evidence R1-01 tại [Navbar](../frontend/src/components/Navbar.jsx). Escape và close tồn tại, nhưng chưa có code đưa focus vào drawer, giữ trong overlay hay trả về trigger sau đóng. Đây là thiếu cơ chế trong source, ảnh hưởng trên browser/screen reader cụ thể cần manual xác minh.
 
-Evidence R1-02 tại [PublicProfile](../frontend/src/pages/PublicProfile.jsx) sharedActivity badge và [ProfileActivity](../frontend/src/features/profile/ProfileActivity.jsx) statuses map. Task trạng thái in_review đã được hiển thị với label Chờ duyệt trong [MyTasks](../frontend/src/pages/MyTasks.jsx) và [TeamDetail](../frontend/src/pages/TeamDetail.jsx). Điều kiện xuất hiện public activity phụ thuộc privacy và shared teams, không phải mọi viewer đều gặp.
+Evidence R1-02 tại [PublicProfile](../frontend/src/pages/PublicProfile.jsx) sharedActivity badge và `ProfileActivity.jsx` (historical component, no longer present in the current tree) statuses map. Task trạng thái in_review đã được hiển thị với label Chờ duyệt trong [MyTasks](../frontend/src/pages/MyTasks.jsx) và [TeamDetail](../frontend/src/pages/TeamDetail.jsx). Điều kiện xuất hiện public activity phụ thuộc privacy và shared teams, không phải mọi viewer đều gặp.
 
 Evidence R1-03 tại [ProfileLink](../frontend/src/components/ProfileLink.jsx) và [PublicProfile](../frontend/src/pages/PublicProfile.jsx) back link. Browser Back vẫn là đường đi người dùng có thể dùng, recommendation cải thiện nút quay lại trong trang và trường hợp unavailable.
 

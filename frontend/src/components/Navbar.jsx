@@ -1,12 +1,13 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import AccountDropdown from './AccountDropdown.jsx';
 import BrandLogo from './BrandLogo.jsx';
+import { containDialogFocus } from './dialogFocus.js';
 
 function NavIcon({ name }) {
   const props = {
-    className: 'h-5 w-5 shrink-0',
+    className: 'hh-icon-navigation shrink-0',
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
@@ -60,6 +61,9 @@ export default function Navbar() {
   const { user, logout, sessionId } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const drawerId = useId();
+  const drawer = useRef(null);
+  const drawerTrigger = useRef(null);
+  const drawerClose = useRef(null);
   const location = useLocation();
   const groups = user?.role === 'admin' ? [{ links: [['/admin/dashboard', 'Tổng quan', 'dashboard'], ['/admin/hackathons', 'Quản lý Hackathon', 'admin'], ['/admin/users', 'Quản lý người dùng', 'teams']] }] : userGroups;
   const home = user?.role === 'admin' ? '/admin/dashboard' : '/';
@@ -67,9 +71,22 @@ export default function Navbar() {
   useEffect(() => { setMobileOpen(false); }, [location.pathname, location.search, location.hash]);
   useEffect(() => {
     if (!mobileOpen) return;
-    const onKeyDown = event => { if (event.key === 'Escape') setMobileOpen(false); };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    const element = drawer.current;
+    const trigger = drawerTrigger.current;
+    const overflow = document.body.style.overflow;
+    const desktop = window.matchMedia('(min-width: 768px)');
+    if (desktop.matches) { setMobileOpen(false); return; }
+    element.showModal();
+    drawerClose.current?.focus();
+    document.body.style.overflow = 'hidden';
+    const onDesktop = event => { if (event.matches) setMobileOpen(false); };
+    desktop.addEventListener('change', onDesktop);
+    return () => {
+      desktop.removeEventListener('change', onDesktop);
+      element.close();
+      document.body.style.overflow = overflow;
+      if (trigger?.isConnected && trigger.getClientRects().length) trigger.focus();
+    };
   }, [mobileOpen]);
 
   return (
@@ -126,6 +143,7 @@ export default function Navbar() {
         <div className="flex h-14 items-center justify-between gap-3 px-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
+              ref={drawerTrigger}
               type="button"
               aria-label={mobileOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
               aria-expanded={mobileOpen}
@@ -161,14 +179,16 @@ export default function Navbar() {
       </header>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <div
-            className="absolute inset-0 bg-slate-900/35"
-            aria-hidden="true"
-            onClick={() => setMobileOpen(false)}
-          />
+        <dialog
+          ref={drawer}
+          id={drawerId}
+          aria-label="Menu điều hướng di động"
+          className="hh-mobile-drawer"
+          onKeyDown={containDialogFocus}
+          onCancel={event => { event.preventDefault(); setMobileOpen(false); }}
+          onClick={event => { if (event.target === event.currentTarget) setMobileOpen(false); }}
+        >
           <nav
-            id={drawerId}
             aria-label="Menu điều hướng di động"
             className="hh-navigation relative flex h-full w-64 max-w-[80vw] flex-col border-r border-hh-border bg-hh-panel shadow-xl"
           >
@@ -178,6 +198,7 @@ export default function Navbar() {
                 <BrandLogo decorative className="hidden w-40 min-[400px]:block" />
               </NavLink>
               <button
+                ref={drawerClose}
                 type="button"
                 aria-label="Đóng menu"
                 onClick={() => setMobileOpen(false)}
@@ -200,7 +221,7 @@ export default function Navbar() {
               ))}</div>)}
             </div>
           </nav>
-        </div>
+        </dialog>
       )}
     </>
   );

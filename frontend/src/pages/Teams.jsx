@@ -1,4 +1,6 @@
-import Button from '../components/Button.jsx';
+import PageHeader from '../components/PageHeader.jsx';
+import Button, { buttonClassName } from '../components/Button.jsx';
+import Badge from '../components/Badge.jsx';
 import Input from '../components/Input.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -7,8 +9,9 @@ import { useRegistrations } from '../features/registrations/RegistrationsContext
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import Loading from '../components/Loading.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import { containDialogFocus } from '../components/dialogFocus.js';
 
-const navButtonClass = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 no-underline motion-safe:transition-colors hover:border-indigo-300 hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
+const navButtonClass = buttonClassName('secondary', 'compact');
 
 export default function Teams() {
   const { items: registrations, loading: optionsBusy, error: optionsError, reload: reloadRegistrations } = useRegistrations();
@@ -23,6 +26,8 @@ export default function Teams() {
   const [joinOpen, setJoinOpen] = useState(false);
   const comboRef = useRef(null);
   const inviteInputRef = useRef(null);
+  const joinDialog = useRef(null);
+  const joinTrigger = useRef(null);
   const listboxId = useId();
 
   const options = (registrations || []).filter(item => item.hackathon && !item.hackathon.archived);
@@ -50,13 +55,18 @@ export default function Teams() {
 
   useEffect(() => {
     if (!joinOpen) return;
+    const element = joinDialog.current;
+    const trigger = joinTrigger.current;
+    const overflow = document.body.style.overflow;
+    element.showModal();
     inviteInputRef.current?.focus();
-    function handleKeyDown(event) {
-      if (event.key === 'Escape' && !joinBusy) setJoinOpen(false);
-    }
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [joinOpen, joinBusy]);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      element.close();
+      document.body.style.overflow = overflow;
+      if (trigger?.isConnected) trigger.focus();
+    };
+  }, [joinOpen]);
 
   function openJoinModal() {
     setJoinError('');
@@ -152,22 +162,17 @@ export default function Teams() {
   }
 
   return <section className="space-y-6">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-2xl font-bold sm:text-3xl">Đội thi của tôi</h1>
-      <Button variant="secondary" onClick={openJoinModal} className="border-indigo-200 bg-indigo-50 px-4 py-2 text-indigo-700 hover:border-indigo-300 hover:bg-indigo-100">
-        Tham gia đội
-      </Button>
-    </div>
+    <PageHeader title="Đội thi của tôi" actions={<Button ref={joinTrigger} variant="secondary" onClick={openJoinModal}>Tham gia đội</Button>} />
     {error && <ErrorMessage message={error} onRetry={() => setRevision(v => v + 1)} />}
 
     <form onSubmit={create} className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="text-base font-bold text-slate-900">Tạo đội mới</h2>
         <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <label className="min-w-0 text-sm font-medium text-slate-700">Tên đội <Input className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-300 p-2.5 font-normal" name="name" required maxLength={100} placeholder="Ví dụ: Team Alpha" /></label>
+          <label className="min-w-0 text-sm font-medium text-slate-700">Tên đội <Input density="standard" className="font-normal" name="name" required maxLength={100} placeholder="Ví dụ: Team Alpha" /></label>
           <div className="relative min-w-0" ref={comboRef}>
             <label htmlFor={`${listboxId}-input`} className="block min-w-0 text-sm font-medium text-slate-700">Cuộc thi</label>
-            <div className="relative mt-1.5">
-              <input
+            <div className="relative mt-2">
+              <Input density="standard"
                 id={`${listboxId}-input`}
                 type="text"
                 role="combobox"
@@ -187,14 +192,14 @@ export default function Teams() {
                 onKeyDown={handleComboKeyDown}
                 placeholder={optionsBusy && !options.length ? 'Đang tải cuộc thi…' : options.length ? 'Tìm hoặc chọn cuộc thi…' : 'Chưa có cuộc thi đã lưu'}
                 autoComplete="off"
-                className="w-full min-w-0 rounded-lg border border-slate-300 bg-white py-2.5 pl-3 pr-9 text-sm font-normal text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50"
+                className="mt-0 pr-12 font-normal"
               />
               {hackathonQuery ? (
                 <button
                   type="button"
                   aria-label="Xóa cuộc thi đã chọn"
                   onClick={clearHackathon}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 >
                   ×
                 </button>
@@ -278,15 +283,16 @@ export default function Teams() {
       </form>
 
     {joinOpen && (
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]"
+      <dialog
+        ref={joinDialog}
+        aria-labelledby={`${listboxId}-join-title`}
+        className="hh-modal-overlay"
+        onKeyDown={containDialogFocus}
+        onCancel={event => { event.preventDefault(); if (!joinBusy) setJoinOpen(false); }}
         onMouseDown={e => { if (e.target === e.currentTarget && !joinBusy) setJoinOpen(false); }}
       >
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`${listboxId}-join-title`}
-          className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
+          className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
         >
           <div className="mb-4 flex items-center justify-between gap-2">
             <h2 id={`${listboxId}-join-title`} className="text-lg font-bold text-slate-900">Tham gia đội bằng mã</h2>
@@ -295,16 +301,16 @@ export default function Teams() {
               aria-label="Đóng"
               disabled={joinBusy}
               onClick={() => setJoinOpen(false)}
-              className="rounded-lg px-2 py-1 text-lg leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+              className={`${buttonClassName('ghost', 'compact')} w-11 text-lg leading-none`}
             >
               ×
             </button>
           </div>
           <form onSubmit={join} className="space-y-4">
             <label className="block min-w-0 text-sm font-medium text-slate-700">Mã mời
-              <Input
+              <Input density="standard"
                 ref={inviteInputRef}
-                className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-300 bg-white p-2.5 font-mono uppercase tracking-wider font-normal"
+                className="font-mono uppercase tracking-wider font-normal"
                 name="inviteCode"
                 value={inviteCode}
                 onChange={e => setInviteCode(e.target.value.toUpperCase().replace(/[^0-9A-F]/g, '').slice(0, 6))}
@@ -328,7 +334,7 @@ export default function Teams() {
             </div>
           </form>
         </div>
-      </div>
+      </dialog>
     )}
 
     {data ? (!data.length ? <EmptyState artwork title="Bạn chưa có đội thi." /> : <div className="grid gap-4 md:grid-cols-2">{data.map(team => {
@@ -336,14 +342,14 @@ export default function Teams() {
       return <article className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm motion-safe:transition-shadow hover:shadow-md" key={team._id}>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="break-words text-lg font-bold text-slate-900">{team.name}</h2>
-            <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${isPublic ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-slate-100 text-slate-700 ring-slate-200'}`}>
+            <h2 className="[overflow-wrap:anywhere] text-lg font-bold text-slate-900">{team.name}</h2>
+            <Badge className={`${isPublic ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-slate-100 text-slate-700 ring-slate-200'}`}>
               {isPublic ? 'Công khai' : 'Riêng tư'}
-            </span>
+            </Badge>
           </div>
-          <p className="mt-1 break-words text-sm text-slate-600">
+          <p className="mt-2 [overflow-wrap:anywhere] text-sm text-slate-600">
             {team.hackathon?.title}
-            {team.hackathon?.archived && <span className="ml-2 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Đã lưu trữ</span>}
+            {team.hackathon?.archived && <Badge className="ml-2 bg-slate-100 text-slate-600 ring-slate-200">Đã lưu trữ</Badge>}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

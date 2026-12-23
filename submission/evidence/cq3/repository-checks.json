@@ -1,0 +1,26 @@
+{
+  "preserved_application_test_config_files": 247,
+  "changed_preserved_files": [],
+  "required_paths_checked": 14,
+  "missing_required_paths": [],
+  "documentation_files": 99,
+  "local_document_targets_checked": 2498,
+  "broken_document_targets": [],
+  "relative_imports_and_css_urls_checked": 763,
+  "git_diff_check_exit": 0,
+  "git_diff_check_output": "warning: in the working copy of 'docs/PRODUCT_ENHANCEMENT_PLAN.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/PROGRESS.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'docs/PROJECT_REVIEW.md', LF will be replaced by CRLF the next time Git touches it\n",
+  "source_line_suffixes_normalized": 512,
+  "source_literal_scan_false_positives": [
+    {
+      "file": "frontend\\src\\features\\schedule\\calendar.test.js",
+      "import": "./pages/Schedule.jsx"
+    },
+    {
+      "file": "frontend\\src\\features\\profile\\profile-d.test.js",
+      "import": "./Avatar.jsx"
+    }
+  ],
+  "unresolved_imports": [],
+  "source_literal_scan_note": "Two matched import strings are assertions about App.jsx and components/ProfileLink.jsx, not imports of the containing tests; verified manually. Production graph resolves in build; all discovered test files load in passing suites. File targets only: Markdown anchors/external URLs are not certified.",
+  "new_text_trailing_whitespace": []
+}

@@ -1,3 +1,5 @@
+import Input from '../components/Input.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -118,13 +120,8 @@ function CalendarWorkspace() {
   const dayEvents = byDay.get(selectedDate) || [];
   const selectedDay = new Date(...selectedDate.split('-').map((value, index) => Number(value) - (index === 1 ? 1 : 0)));
 
-  return <section className="space-y-5">
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">Lịch</h1>
-        <p className="mt-1 text-slate-600">Theo dõi hạn đăng ký Hackathon và hạn công việc.</p>
-      </div>
-    </div>
+  return <section className="min-w-0 space-y-6">
+    <PageHeader title="Lịch" description="Theo dõi hạn đăng ký Hackathon và hạn công việc." />
 
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
@@ -148,7 +145,7 @@ function CalendarWorkspace() {
       </div>
       <div className="px-4 pb-3 md:hidden">
         <label className="block text-sm font-medium">Chọn ngày
-          <input type="date" value={selectedDate} min={dateKey(new Date(cursor.year, cursor.month, 1))} max={dateKey(new Date(cursor.year, cursor.month + 1, 0))} onChange={event => { if (cells.some(cell => cell.inMonth && cell.key === event.target.value)) selectDay(event.target.value); }} className="mt-1 block min-h-11 w-full rounded border border-slate-300 px-3 focus-visible:outline-2 focus-visible:outline-indigo-700" />
+          <Input density="compact" type="date" value={selectedDate} min={dateKey(new Date(cursor.year, cursor.month, 1))} max={dateKey(new Date(cursor.year, cursor.month + 1, 0))} onChange={event => { if (cells.some(cell => cell.inMonth && cell.key === event.target.value)) selectDay(event.target.value); }}  />
         </label>
       </div>
       <div className="hidden overflow-x-auto md:block">

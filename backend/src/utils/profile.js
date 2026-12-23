@@ -73,7 +73,7 @@ function ownerDto(user) {
   profile.socialLinks = {};
   for (const key of socials) { try { profile.socialLinks[key] = socialUrl(key, p.socialLinks?.[key] || ''); } catch { profile.socialLinks[key] = ''; } }
   return { onboardingCompleted: require('./onboarding').completed(user), _id: String(user._id), name: user.name, email: user.email, role: user.role, profile,
-    privacy: { visibility: ['members', 'team_members', 'private'].includes(privacy.visibility) ? privacy.visibility : 'team_members', showEmail: privacy.showEmail === true, showSocialLinks: privacy.showSocialLinks === true, showActivity: privacy.showActivity === true },
+    privacy: { visibility: ['members', 'team_members', 'private'].includes(privacy.visibility) ? privacy.visibility : 'team_members' },
     createdAt: user.createdAt, updatedAt: user.updatedAt, revision: Number.isSafeInteger(user.profileRevision) && user.profileRevision >= 0 ? user.profileRevision : 0 };
 }
 module.exports = { colors, roles, experiences, availabilities, limits, socials, skills, socialUrl, validatePatch, revisionFilter, projection, ownerDto };

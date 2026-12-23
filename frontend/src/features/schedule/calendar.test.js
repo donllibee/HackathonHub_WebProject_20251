@@ -27,7 +27,7 @@ test('buildMonthCells starts each week on Monday and spans six weeks with in-mon
   assert.equal(november[6].inMonth, true);
 });
 
-test('buildEvents creates deadline/start/end events, defaults bad status, skips missing references and sorts', () => {
+test('buildEvents creates only registration deadlines, defaults legacy status, skips invalid references and sorts', () => {
   const items = [
     { registrationId: 'r1', status: 'preparing', hackathon: { _id: 'h1', title: 'AI', archived: false, registrationDeadline: localIso(2026, 11, 10), startDate: localIso(2026, 11, 12), endDate: localIso(2026, 11, 12), registrationUrl: 'https://example.test' } },
     { registrationId: 'r2', status: 'unknown', hackathon: { _id: 'h2', title: 'Web', archived: true, registrationDeadline: localIso(2026, 11, 10, 10), startDate: localIso(2026, 11, 11), endDate: null, registrationUrl: '' } },
@@ -36,24 +36,32 @@ test('buildEvents creates deadline/start/end events, defaults bad status, skips 
   ];
   const events = buildEvents(items);
   assert.deepEqual(events.map(event => `${event.hackathonId}:${event.type}`),
-    ['h1:deadline', 'h2:deadline', 'h2:start', 'h1:start', 'h1:end', 'h3:start']);
+    ['h1:registration_deadline', 'h2:registration_deadline']);
   assert.equal(events[0].dateKey, '2026-12-10');
   assert.equal(events[0].status, 'saved');
   assert.equal(events[0].statusLabel, 'Đã lưu');
   assert.equal(events[0].typeLabel, 'Hạn đăng ký');
-  assert.equal(events[0].typeShort, 'Hạn ĐK');
+  assert.equal(events[0].typeShort, 'Hạn đăng ký');
   assert.equal(events[0].registrationId, 'r1');
   assert.equal(formatTime(events[0].date), '09:00');
   assert.equal(events[1].status, 'saved');
   assert.equal(events[1].statusLabel, statusLabels.saved);
   assert.equal(events[1].archived, true);
-  assert.equal(events[4].type, 'end');
+  assert.equal(events[0].href, '/hackathons/h1');
+  assert.equal(events[1].href, null);
+  assert.equal(buildEvents().length, 0);
+  const tasks = ['todo', 'in_progress', 'in_review', 'done'].map((status, i) => ({ _id: `t${i}`, status, title: status, dueDate: localIso(2026, 11, 10, 11 + i), teamId: 'team' }));
+  const combined = buildEvents(items, [{ _id: 'team', name: 'Shared', hackathon: items[0].hackathon }], [...tasks, { _id: 'invalid', dueDate: 'bad' }, { _id: 'missing' }]);
+  assert.equal(combined.length, 6); // Saved + Team same hackathon is one event.
+  assert.equal(combined[0].teamId, 'team'); assert.equal(combined[0].registrationId, 'r1');
+  assert.deepEqual(combined.filter(e => e.category === 'task').map(e => e.status), ['todo', 'in_progress', 'in_review', 'done']);
+  assert.ok(combined.filter(e => e.category === 'task').every(e => e.href === '/teams/team'));
 });
 
 test('event grouping and month filtering use the local calendar day', () => {
   const events = buildEvents([
     { status: 'saved', hackathon: { _id: 'h1', title: 'AI', registrationDeadline: localIso(2026, 11, 31, 23, 30), startDate: localIso(2027, 0, 2, 8), endDate: null } },
-  ]);
+  ], [], [{ _id: 'task', title: 'Next year', status: 'todo', dueDate: localIso(2027, 0, 2, 8) }]);
   const byDay = eventsByDay(events);
   assert.deepEqual([...byDay.keys()], ['2026-12-31', '2027-01-02']);
   assert.equal(byDay.get('2026-12-31').length, 1);
@@ -82,9 +90,10 @@ test('calendar route is protected and reachable from signed-in navigation; API u
   assert.ok(read('../../components/Navbar.jsx').includes("['/schedule', 'Lịch', 'schedule']"));
   assert.ok(read('../../api/registrations.js').includes("client.get('/schedule', { signal })"));
   const page = read('../../pages/Schedule.jsx');
-  assert.ok(page.includes('usePersonalData(getSchedule)'));
-  assert.ok(page.includes('<ErrorMessage message={state.error} onRetry={reload} />'));
-  assert.ok(page.includes('<EmptyState title="Chưa theo dõi cuộc thi nào."'));
+  assert.ok(page.includes('loadCalendar(range, controller.signal, isCurrent)'));
+  assert.ok(page.includes('<ErrorMessage message={state.error} onRetry='));
+  assert.ok(page.includes('Không có sự kiện trong ngày này.'));
+  assert.ok(page.includes('sessionId.current === generation'));
   assert.ok(page.includes('hidden overflow-x-auto md:block'));
   assert.ok(!page.includes('dangerouslySetInnerHTML'));
 });

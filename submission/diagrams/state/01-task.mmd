@@ -1,0 +1,19 @@
+%% Task State Machine
+%% Purpose: Allowed actor transitions và reassignment
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-05; FR-17; API-33, API-34, API-35, API-36
+%% Source: backend/src/utils/taskWorkflow.js, backend/src/controllers/task.controller.js
+stateDiagram-v2
+  [*] --> todo: Leader create
+  todo --> in_progress: Assignee accept
+  in_progress --> in_review: Assignee submit
+  in_review --> done: Leader approve and comment
+  in_review --> in_progress: Leader reject and comment
+  done --> in_progress: Leader reopen and clear review
+  todo --> todo: Leader change assignee and clear review
+  in_progress --> todo: Leader change assignee and clear review
+  in_review --> todo: Leader change assignee and clear review
+  note right of done
+    Direct reassignment rejected409.
+    Reopen before reassignment.
+  end note

@@ -25,9 +25,8 @@ module.exports = function personalTaskQuery(query) {
   if (query.status !== undefined && !['todo', 'in_progress', 'in_review', 'done'].includes(query.status)) fail(400, 'Trạng thái không hợp lệ.');
   if (query.teamId !== undefined) id(query.teamId);
   if (query.overdue !== undefined && !['true', 'false'].includes(query.overdue)) fail(400, 'Bộ lọc quá hạn không hợp lệ.');
-  if (query.deadline !== undefined && !['overdue', 'due_soon', 'none'].includes(query.deadline)) fail(400, 'Bộ lọc thời hạn không hợp lệ.');
+  if (query.deadline !== undefined && !['overdue', 'due_soon'].includes(query.deadline)) fail(400, 'Bộ lọc thời hạn không hợp lệ.');
   if (query.deadline !== undefined && query.overdue !== undefined) fail(400, 'Không kết hợp deadline và overdue.');
-  if (query.deadline === 'none' && (query.dueFrom !== undefined || query.dueTo !== undefined)) fail(400, 'Không kết hợp không thời hạn và khoảng ngày.');
   const sort = query.sort === undefined ? 'priority' : query.sort;
   if (!['priority', 'due_asc', 'due_desc', 'updated_desc'].includes(sort)) fail(400, 'Sắp xếp không hợp lệ.');
   const dueFrom = date('dueFrom');

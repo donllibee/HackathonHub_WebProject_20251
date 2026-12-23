@@ -18,7 +18,7 @@ export function ProfileHeader({ name, profile, admin = false, owner = false, act
         {admin && <span className="mt-2 inline-flex rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800">Quản trị viên</span>}
         {profile.headline && <p className="mt-2 text-base text-slate-700">{profile.headline}</p>}
         {(profile.organization || (!personalOnly && showRole)) && <p className="mt-2 text-sm text-slate-600">{[profile.organization, !personalOnly && showRole && role].filter(Boolean).join(' · ')}</p>}
-        {!personalOnly && <div className="mt-3"><AvailabilityBadge value={profile.availability} /></div>}
+        {!personalOnly && !owner && <div className="mt-3"><AvailabilityBadge value={profile.availability} /></div>}
       </div>
     </div>
     {actions && <div className="profile-header-actions">{actions}</div>}

@@ -1,0 +1,17 @@
+{
+  "type": "Current Static Evidence; documentation consistency only",
+  "date": "2026-12-22",
+  "cases": 169,
+  "uniqueExecuted": 161,
+  "PASS": 150,
+  "FAIL": 11,
+  "BLOCKED": 8,
+  "NOT_RUN_in_TC_ledger": 0,
+  "deferred": "SP3.F-I/Final NOT RUN outside TC ledger",
+  "requirementRows": 37,
+  "localLinksChecked": 415,
+  "filesSensitivePatternScanned": 25,
+  "applicationDiff": "empty vs HEAD; frontend/backend/render.yaml",
+  "checks": "IDs/counts/evidence paths/metadata/Markdown columns/UTF8/whitespace/script syntax/git diff --check/narrow secret patterns",
+  "status": "PASS static only; no acceptance/runtime upgrade"
+}

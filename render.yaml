@@ -18,5 +18,9 @@ services:
         sync: false
       - key: JWT_SECRET
         sync: false
+      - key: AUTH_RATE_KEY_SECRET
+        sync: false
+      - key: AUTH_TRUST_PROXY
+        value: 'false'
       - key: CLIENT_ORIGIN
         sync: false

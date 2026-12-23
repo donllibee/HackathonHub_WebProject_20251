@@ -19,7 +19,6 @@ exports.list = async (req, res) => {
     const bounds = query.deadline === 'overdue' ? { $lt: now } : { $gte: now, $lte: new Date(now.getTime() + 72 * 60 * 60 * 1000) };
     conditions.push({ dueDate: { $type: 'date', ...bounds } });
   }
-  if (query.deadline === 'none') conditions.push({ dueDate: null });
   if (query.dueFrom || query.dueTo) {
     const bounds = { $type: 'date' };
     if (query.dueFrom) bounds.$gte = query.dueFrom;

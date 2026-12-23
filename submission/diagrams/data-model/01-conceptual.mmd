@@ -1,0 +1,15 @@
+%% Conceptual Data Model
+%% Purpose: Domain references và actor relations, không SQL FK
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: FR-10, FR-12, FR-13, FR-16
+%% Source: backend/src/models/Registration.js, backend/src/models/Team.js, backend/src/models/Task.js
+flowchart LR
+  User[User] -->|owns many| R[Registration]
+  R -->|one referenced| H[Hackathon]
+  H -->|has many| T[Team]
+  User -->|member of many across H| T
+  User -->|leads many| T
+  T -->|has many| K[Task]
+  K -->|one assignee| User
+  T -->|has many| J[JoinRequest]
+  J -->|applicant and optional reviewer| User
