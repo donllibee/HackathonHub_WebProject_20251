@@ -2,6 +2,9 @@ import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
 
 // Exercise the real component handlers with deterministic hooks and deferred API
 // responses. This is not a DOM/browser or database integration test.
@@ -71,7 +74,7 @@ class Runner {
   dispose() { for (const slot of this.slots) slot?.cleanup?.(); }
 }
 before(async () => {
-  const names = ['TeamDetail', 'PublicProfile', 'MyHackathons', 'Teams', 'HackathonDetail', 'HackathonCard', 'HackathonForm', 'Filters', 'SaveButton', 'RegistrationsContext'];
+  const names = ['TeamDetail', 'ProfileLink', 'PublicProfile', 'MyHackathons', 'Teams', 'HackathonDetail', 'HackathonCard', 'HackathonForm', 'Filters', 'SaveButton', 'RegistrationsContext'];
   server = await createServer({
     root: fileURLToPath(new URL('../../../', import.meta.url)), appType: 'custom',
     server: { middlewareMode: true, hmr: false },
@@ -92,7 +95,7 @@ before(async () => {
     } }],
   });
   for (const name of names) {
-    const loaded = await server.ssrLoadModule(`/src/${['SaveButton', 'RegistrationsContext'].includes(name) ? 'features/registrations' : ['HackathonCard', 'HackathonForm', 'Filters'].includes(name) ? 'features/hackathons' : 'pages'}/${name}.jsx`);
+    const loaded = await server.ssrLoadModule(`/src/${name === 'ProfileLink' ? 'components' : ['SaveButton', 'RegistrationsContext'].includes(name) ? 'features/registrations' : ['HackathonCard', 'HackathonForm', 'Filters'].includes(name) ? 'features/hackathons' : 'pages'}/${name}.jsx`);
     modules[name] = name === 'RegistrationsContext' ? loaded.RegistrationsProvider : loaded.default;
   }
   globalThis.FormData = class { constructor(values) { this.values = values; } *[Symbol.iterator]() { yield* Object.entries(this.values); } get(key) { return this.values[key]; } };
@@ -124,6 +127,46 @@ function reset() {
 }
 async function teamRunner() { reset(); const runner = new Runner(modules.TeamDetail); runner.render(); await runner.flush(); return runner; }
 const payload = { title: 'Draft', description: '', assigneeId: 'leader', status: 'todo', dueDate: '2030-01-01T12:00' };
+
+test('MR1.1 member presentation preserves private fields, profile destinations and role actions with long content', async () => {
+  const r = await teamRunner();
+  const longName = 'Nguyễn'.repeat(35) + '<script>';
+  const longEmail = 'member'.repeat(35) + '@example.test';
+  fixture.team.members[1] = { ...fixture.team.members[1], name: longName, email: longEmail };
+  fixture.team.members.push({ _id: 'private', name: 'Private member' });
+  r.render();
+  const section = () => nodes(r.tree).filter(n => n.type === 'section' && nodes(n).some(child => child.type === 'h2' && text(child).replace(/\s/g, '') === 'Thànhviên3')).at(-1);
+  const html = () => renderToStaticMarkup(React.createElement(MemoryRouter, null, section()));
+  const leaderHtml = html();
+  assert.ok(leaderHtml.includes('Thành viên <span'));
+  assert.ok(leaderHtml.includes('>3</span>'));
+  assert.ok(leaderHtml.includes('md:grid-cols-2'));
+  assert.ok(leaderHtml.includes('auto-rows-fr'));
+  assert.equal((leaderHtml.match(/h-11 w-11/g) || []).length, 3);
+  assert.ok(leaderHtml.includes('&lt;script&gt;')); assert.ok(!leaderHtml.includes('<script>'));
+  assert.ok(leaderHtml.includes(longEmail));
+  assert.equal(nodes(section()).filter(n => n.type === 'p').length, 1, 'only permitted email is rendered');
+  assert.ok(leaderHtml.includes('href="/profile"')); assert.ok(leaderHtml.includes('href="/users/member"'));
+  assert.ok(leaderHtml.includes('>Bạn</span>')); assert.ok(!leaderHtml.includes('(Trưởng nhóm)'));
+  assert.equal(nodes(section()).filter(n => n.type?.name === 'Badge').length, 4, 'count and all member roles use Badge');
+  assert.equal(button(section(), 'Xóa đội').props.variant, 'dangerOutline');
+  assert.equal(button(section(), 'Xóa thành viên').props.variant, 'dangerGhost');
+  const profile = appearance => renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(modules.ProfileLink, { member: fixture.team.members[0], appearance })));
+  assert.ok(profile().includes('text-indigo-800 underline'), 'other profile links retain their default appearance');
+  assert.ok(profile().includes('h-9 w-9'));
+  const assigneeHtml = profile('assignee');
+  assert.ok(assigneeHtml.includes('no-underline')); assert.ok(assigneeHtml.includes('focus-visible:outline-2'));
+  assert.ok(assigneeHtml.includes('h-9 w-9')); assert.ok(assigneeHtml.includes('href="/profile"'));
+  assert.equal(nodes(r.tree).filter(n => n.type?.name === 'ProfileLink' && n.props.appearance === 'assignee').length, 3);
+  fixture.auth.user = { _id: 'member' }; r.render(); await r.flush();
+  assert.equal(button(section(), 'Xóa thành viên'), undefined);
+  assert.equal(button(section(), 'Xóa đội'), undefined);
+  assert.equal(button(section(), 'Rời khỏi nhóm').props.variant, 'dangerOutline');
+  click(button(section(), 'Rời khỏi nhóm')); r.render();
+  assert.equal(find(memberDialog(r.tree), n => n.props?.as === 'select').props.density, 'compact');
+  assert.equal(button(memberDialog(r.tree), 'Xác nhận rời nhóm').props.variant, 'danger');
+  r.dispose();
+});
 
 test('MR1 member removal passes reassignment, blocks duplicates and retains failures in the modal', async () => {
   const r = await teamRunner(); const request = deferred(); const calls = [];

@@ -1,5 +1,12 @@
 # Tiến độ dự án
 
+## Checkpoint — MR1.1 Team Member Management UI Polish (2026-12-23)
+
+- Hoàn tất presentation trên `fix/team-member-ui`, baseline sạch `a417d7d` (PR #32 đã merge, MR1 `0bbffb8`, refinement `00cfa27`). `TeamDetail.jsx`: count, grid 2 cột từ768px/1 cột mobile, thẻ bằng kích thước, tên/email phân cấp, Badge vai trò + “Bạn”, destructive outline/ghost và dialog/picker compact. Theo yêu cầu bổ sung, bỏ underline mặc định ở assignee trong thẻ Task; giữ profile navigation. Tái dùng Avatar44px/ProfileLink qua opt-in appearance và thêm hai variant vào Button; mặc định các consumer khác giữ nguyên. Không đổi handlers/quyền/privacy/reassignment/former/deadline/lifecycle/focus guards/backend/API/dependencies.
+- Targeted frontend **41/41 distinct PASS**: productIntegration29, profile-polish6, profile-f5, dialogFocus1; hai test MR1.1 bổ sung xác minh nội dung dài/escape/email tùy quyền, role actions/profile destinations và variants/focus/density/disabled. Build PASS179 modules, warning bundle>500kB cũ; `git diff --check` PASS. Không chạy lại DB/full system; không thực hiện leave/remove/delete thật.
+- Native Edge: live ordinary-member TeamDetail/leave dialog/reassignment picker, Shift+Tab/Tab wrap cả hai mép, Escape trả focus trigger đã quan sát. Preview tạm từ component thật + CSS build:1024/768/390px, Leader/Member, tên/email dài, remove/delete/error dialogs; document width bằng viewport, cards lần lượt465×150/337×150/308×150 (Member390:308×138). Browser connector host unavailable; responsive role/error matrix là presentation fixture, không phải mutation E2E. Preview/server/tab đã dọn, không lưu artifact/report mới. Screenshots chỉ trong tool output.
+- Stage đúng MR1.1 theo yêu cầu; không commit/push/merge. Không blocker source còn biết; owner nghiệm thu visual chi tiết và các gate cũ giữ nguyên. Dừng sau MR1.1.
+
 ## Checkpoint — MR1 semantic merge resolution (2026-12-23)
 
 - **MR1 RESOLVED LOCALLY — staged, uncommitted; UI smoke PARTIAL/BLOCKED.** `feature/feature-refinement`, working tree sạch trước fetch; HEAD/origin feature `00cfa27`, origin/main `d168905`, merge base `b35dc0e`, MAIN additions `4dbb346/f7d4be1/d5bcacc` khớp request. Đã merge `origin/main --no-commit --no-ff`; không commit/push/hoàn tất PR #32, không merge main.
