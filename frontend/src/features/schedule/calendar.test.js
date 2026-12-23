@@ -55,7 +55,7 @@ test('buildEvents creates only registration deadlines, defaults legacy status, s
   assert.equal(combined.length, 6); // Saved + Team same hackathon is one event.
   assert.equal(combined[0].teamId, 'team'); assert.equal(combined[0].registrationId, 'r1');
   assert.deepEqual(combined.filter(e => e.category === 'task').map(e => e.status), ['todo', 'in_progress', 'in_review', 'done']);
-  assert.ok(combined.filter(e => e.category === 'task').every(e => e.href === '/teams/team/board'));
+  assert.ok(combined.filter(e => e.category === 'task').every(e => e.href === '/teams/team'));
 });
 
 test('event grouping and month filtering use the local calendar day', () => {

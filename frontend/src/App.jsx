@@ -47,7 +47,7 @@ export default function App() {
         <Route path="users/:userId" element={<PublicProfile />} />
         <Route path="teams" element={<Teams />} />
         <Route path="teams/:id" element={<TeamDetail />} />
-        <Route path="teams/:id/board" element={<TeamDetail board />} />
+        <Route path="teams/:id/board" element={<TeamDetail />} />
         <Route path="my-hackathons" element={<MyHackathons />} />
         <Route path="schedule" element={<Schedule />} />
         <Route path="my-tasks" element={<MyTasks />} />

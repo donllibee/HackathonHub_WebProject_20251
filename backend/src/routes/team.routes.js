@@ -10,10 +10,12 @@ router.route('/').get(c.list).post(c.create);
 router.post('/join', c.joinByInviteCode);
 router.post('/:id/join-requests', c.createJoinRequest);
 router.get('/:id', access, c.detail);
+router.delete('/:id', access, c.destroy);
 router.patch('/:id/visibility', access, c.updateVisibility);
 router.get('/:id/join-requests', access, c.listJoinRequests);
 router.post('/:id/join-requests/:requestId/review', access, c.reviewJoinRequest);
 router.route('/:id/invite-code').get(access, c.getInviteCode).post(access, c.createInviteCode).delete(access, c.revokeInviteCode);
+router.post('/:id/leave', access, c.leave);
 router.delete('/:id/members/:userId', access, c.remove);
 router.use('/:id/tasks', access, require('./task.routes'));
 router.use((error, req, res, next) => {

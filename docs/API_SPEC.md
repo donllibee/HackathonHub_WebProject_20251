@@ -88,9 +88,11 @@ Chốt Phase 4 ngày 2026-12-15: name trim 1–100; body/query lạ 400. ID sai 
 | GET | /teams/:id/invite-code | Leader | Không | 200 {hasActiveCode,expiresAt}; không trả raw code/hash |
 | POST | /teams/:id/invite-code | Leader | {} | 200 {inviteCode,expiresAt}; private team; TTL10 phút |
 | DELETE | /teams/:id/invite-code | Leader | Không | 200 null |
-| DELETE | /teams/:id/members/:userId | Leader | Không | 200 null |
+| POST | /teams/:id/leave | Member, không phải Leader | {reassignTo?} | 200 null |
+| DELETE | /teams/:id/members/:userId | Leader | {reassignTo?} hoặc không body | 200 null |
+| DELETE | /teams/:id | Leader | Không hoặc {} | 200 null |
 
-Hợp đồng hiện hành CQ2 đối chiếu routes/controller: `POST /teams/:id/members` theo email đã bỏ; tham gia qua invite hoặc request như bảng trên. Các route riêng tư đều authenticate + onboarding, Leader cũng phải là member; Admin không bypass teamAccess. Team record có visibility private/public; không trả invite hash/expiry nội bộ trong Team DTO. Kiểm tra Hackathon còn hiển thị khi tạo, caller đã lưu/đăng ký; một đội/người/cuộc thi được unique index bảo vệ. Không xóa Leader. Thành viên còn Task gán phải giao lại trước, nếu chưa 409. Không có DELETE đội; PATCH chỉ route visibility. Archive acquisition policy vẫn PD04 chưa chốt. Xem [API catalog](../submission/catalogs/API_CATALOG.md) và [CQ2](CQ2_IMPLEMENTATION_AND_CQ3_HANDOFF.md).
+Hợp đồng hiện hành MR1 (2026-12-23), tích hợp MAIN `d168905`: `POST /teams/:id/members` theo email đã bỏ; tham gia qua invite hoặc request như bảng trên. Các route riêng tư đều authenticate + onboarding, Leader cũng phải là member; Admin không bypass teamAccess. Team record có visibility private/public; không trả invite hash/expiry nội bộ trong Team DTO. Kiểm tra Hackathon còn hiển thị khi tạo, caller đã lưu/đăng ký; một đội/người/cuộc thi được unique index bảo vệ. Không xóa Leader; Leader rời đội trả409. Leave/remove bàn giao Task chưa done cho reassignTo là thành viên còn lại, mặc định Leader; target sai400. Task bàn giao về todo và reset review; Task done giữ review, assigneeId=null, formerAssigneeLabel='someone we used to know'. Xóa đội xóa cả Task/TeamJoinRequest của đội; không xóa User/Registration/Hackathon. Mọi mutation dùng Team transaction touch/retry/recheck, lỗi rollback. PATCH đội chỉ route visibility. Archive acquisition policy vẫn PD04 chưa chốt. [API catalog](../submission/catalogs/API_CATALOG.md) và [CQ2](CQ2_IMPLEMENTATION_AND_CQ3_HANDOFF.md) là snapshot trước MR1.
 
 ## Task - TV3 (trang 9)
 
@@ -119,13 +121,13 @@ teamId lấy từ URL, mọi taskId lọc đồng thời teamId và membership h
 | Reject | Leader, chỉ in_review→in_progress, giữ assignee/nội dung/deadline |
 | Reassign khác người | Leader qua general edit, task chưa done, về todo và xóa toàn bộ review metadata |
 | Reassign cùng người | Giữ workflow/metadata |
-| Reopen | Leader, done→in_progress, assignee hợp lệ, reset review metadata |
+| Reopen | Leader, done→in_progress, assignee hiện tại hoặc Leader nếu người cũ đã rời đội, reset review metadata |
 
 Leader self-assigned thực hiện cả assignee actions và self-review, vẫn submit/comment đầy đủ. Review chỉ nhận decision approve/reject và comment trim1–2000. Review sai trạng thái409, sai quyền403, invalid input400, scoped missing404. Mọi lỗi trong transaction rollback cả Task lẫn Team touch.
 
 Submit ghi submittedAt mới, giữ reviewedAt/lastReviewDecision/reviewComment của lần trước, UI phải ghi rõ lần duyệt trước. Approve ghi done/approved/reviewedAt/comment và giữ submittedAt. Reject ghi in_progress/rejected/reviewedAt/comment, submittedAt=null. Create dùng defaults null/null/null/chuỗi rỗng. Reassign khác người xóa bốn metadata fields, status=todo. Edit nội dung/deadline hoặc cùng assignee giữ metadata.
 
-Reassign khác người trên done trả409 yêu cầu reopen. General edit/status không thể reopen. POST `/api/teams/:id/tasks/:taskId/reopen` đã được người dùng duyệt trong MT1, body bắt buộc `{}`, chỉ current Leader, chỉ done→in_progress, assignee phải còn current member. Reset cả bốn review metadata trong Team transaction. Guest401, nonmember/scoped missing404, non-Leader403, body sai hoặc assignee không hợp lệ400, trạng thái không phải done409. Response200 `{data:task}`. Request lặp sau thành công trả409, không reset lại công việc đang thực hiện.
+Reassign khác người trên done trả409 yêu cầu reopen. General edit/status không thể reopen. POST `/api/teams/:id/tasks/:taskId/reopen` đã được người dùng duyệt trong MT1, body bắt buộc `{}`, chỉ current Leader, chỉ done→in_progress. MR1 giữ assignee còn current member; nếu null/đã rời đội thì giao Leader và xóa formerAssigneeLabel. Reset cả bốn review metadata trong Team transaction. Guest401, nonmember/scoped missing404, non-Leader403, body sai hoặc thiếu deadline legacy400, trạng thái không phải done409. Response200 `{data:task}`. Request lặp sau thành công trả409, không reset lại công việc đang thực hiện. FEATURE requireDeadline vẫn áp dụng update/status/review/reopen; sửa Task done có assignee null được phép khi không gửi đổi assignee.
 
 Legacy records tiếp tục đọc nguyên trạng, không backfill done hay tạo review giả. Rejected todo cũ vẫn hiển thị feedback, nhận việc rồi gửi duyệt theo workflow. Done cũ có thể sửa nội dung, không chuyển trạng thái/giao khác người qua edit. Existing clients phải bỏ status khỏi general edit. Runtime/DB/concurrency và regression đang pending MT Final.
 

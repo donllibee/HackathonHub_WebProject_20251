@@ -48,8 +48,9 @@ function text(tree) {
 const find = (tree, predicate) => nodes(tree).find(predicate);
 const button = (tree, label) => find(tree, n => typeof n.props?.onClick === 'function' && text(n) === label);
 const form = tree => find(tree, n => n.type === 'form' && n.props.ref);
+const memberDialog = tree => find(tree, n => n.type === 'dialog' && n.props['aria-labelledby'] === 'member-action-title');
 const event = values => ({ preventDefault() {}, currentTarget: values });
-const trigger = { isConnected: true, showModal() { fixture.modal = true; }, close() { fixture.modal = false; }, focus(value) { fixture.focus = value; }, scrollIntoView(value) { fixture.scroll = value; } };
+const trigger = { isConnected: true, showModal() { fixture.modal = true; }, close() { fixture.modal = false; }, focus(value) { fixture.focus = value; fixture.focusCount = (fixture.focusCount || 0) + 1; }, scrollIntoView(value) { fixture.scroll = value; } };
 const click = node => node.props.onClick({ currentTarget: trigger });
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 class Runner {
@@ -70,7 +71,7 @@ class Runner {
   dispose() { for (const slot of this.slots) slot?.cleanup?.(); }
 }
 before(async () => {
-  const names = ['TeamDetail', 'MyHackathons', 'Teams', 'HackathonDetail', 'HackathonCard', 'HackathonForm', 'Filters', 'SaveButton', 'RegistrationsContext'];
+  const names = ['TeamDetail', 'PublicProfile', 'MyHackathons', 'Teams', 'HackathonDetail', 'HackathonCard', 'HackathonForm', 'Filters', 'SaveButton', 'RegistrationsContext'];
   server = await createServer({
     root: fileURLToPath(new URL('../../../', import.meta.url)), appType: 'custom',
     server: { middlewareMode: true, hmr: false },
@@ -86,6 +87,7 @@ before(async () => {
         .replace(/import \{ useRegistrations \} from '[^']+';/, 'const useRegistrations = () => globalThis.__productTest.registrations;')
         .replace(/import usePersonalData from '[^']+';/, 'const usePersonalData = () => globalThis.__productTest.personal;')
         .replace(/import \{ (teamsApi|registrationsApi) \} from '[^']+';/g, 'const $1 = new Proxy({}, { get: (_, key) => globalThis.__productTest.$1[key] });')
+        .replace(/import \{ getPublicProfile, getProfilePreview \} from '[^']+';/, 'const getPublicProfile = (...args) => globalThis.__productTest.getPublicProfile(...args); const getProfilePreview = getPublicProfile;')
         .replace(/import \{ (getHackathon|listHackathons|saveHackathon) \} from '[^']+';/g, 'const $1 = (...args) => globalThis.__productTest.$1(...args);');
     } }],
   });
@@ -103,6 +105,7 @@ function reset() {
   fixture.token = 'test-session';
   fixture.auth = { user: { _id: 'leader', name: 'Leader' }, sessionId: { current: 1 } };
   fixture.useParams = () => ({ id: 'team' });
+  fixture.useNavigate = () => () => {};
   fixture.useLocation = () => ({ pathname: '/', search: '?q=AI&page=3', state: null });
   fixture.query = new URLSearchParams('q=AI&page=3');
   fixture.useSearchParams = () => [fixture.query, value => { fixture.query = new URLSearchParams(value); }];
@@ -112,7 +115,7 @@ function reset() {
     { _id: 'b', title: 'Beta', status: 'done', assigneeId: 'member', dueDate: '2020-01-01' },
     { _id: 'c', title: 'Alpha future', status: 'in_progress', assigneeId: 'member', dueDate: '2099-01-01' },
   ];
-  fixture.teamsApi = { detail: async () => fixture.team, tasks: async () => fixture.tasks, status: async () => {}, reviewTask: async () => {}, saveTask: async () => {}, list: async () => [], create: async () => {}, publicByHackathon: async () => [], updateVisibility: async () => fixture.team, requestJoin: async () => {}, joinRequests: async () => [], reviewJoinRequest: async () => {}, join: async () => fixture.team, inviteStatus: async () => ({ hasActiveCode: false, expiresAt: null }), createInvite: async () => ({ inviteCode: 'A1B2C3', expiresAt: new Date(Date.now() + 600000).toISOString() }), revokeInvite: async () => {} };
+  fixture.teamsApi = { detail: async () => fixture.team, tasks: async () => fixture.tasks, status: async () => {}, reviewTask: async () => {}, saveTask: async () => {}, list: async () => [], create: async () => {}, publicByHackathon: async () => [], updateVisibility: async () => fixture.team, requestJoin: async () => {}, joinRequests: async () => [], reviewJoinRequest: async () => {}, join: async () => fixture.team, leave: async () => {}, remove: async () => {}, inviteStatus: async () => ({ hasActiveCode: false, expiresAt: null }), createInvite: async () => ({ inviteCode: 'A1B2C3', expiresAt: new Date(Date.now() + 600000).toISOString() }), revokeInvite: async () => {} };
   fixture.registrations = { items: [], loading: false, error: '', reload() {} };
   fixture.registrationsApi = { status: async () => {}, remove: async () => {} };
   fixture.item = { _id: 'h', title: 'AI', registrationDeadline: '2099-01-01', startDate: '2099-02-01', registrationUrl: 'https://example.com' };
@@ -121,6 +124,126 @@ function reset() {
 }
 async function teamRunner() { reset(); const runner = new Runner(modules.TeamDetail); runner.render(); await runner.flush(); return runner; }
 const payload = { title: 'Draft', description: '', assigneeId: 'leader', status: 'todo', dueDate: '2030-01-01T12:00' };
+
+test('MR1 member removal passes reassignment, blocks duplicates and retains failures in the modal', async () => {
+  const r = await teamRunner(); const request = deferred(); const calls = [];
+  fixture.teamsApi.remove = (...args) => { calls.push(args); return request.promise; };
+  click(button(r.tree, 'Xóa thành viên')); r.render();
+  assert.equal(fixture.modal, true); assert.equal(document.body.style.overflow, 'hidden');
+  const confirm = button(memberDialog(r.tree), 'Xóa thành viên');
+  confirm.props.onClick(); confirm.props.onClick(); assert.deepEqual(calls, [['team', 'member', 'leader']]);
+  r.render();
+  const dialog = find(r.tree, n => n.type === 'dialog'); let prevented = false;
+  dialog.props.onCancel({ preventDefault() { prevented = true; } }); r.render();
+  assert.equal(prevented, true); assert.ok(find(r.tree, n => n.type === 'dialog'));
+  request.reject({ response: { data: { message: 'remove failed' } } }); await r.flush();
+  assert.ok(find(find(r.tree, n => n.type === 'dialog'), n => n.props?.message === 'remove failed'));
+  fixture.teamsApi.remove = async (...args) => calls.push(args);
+  await click(button(memberDialog(r.tree), 'Xóa thành viên')); await r.flush(); await r.flush();
+  assert.equal(find(r.tree, n => n.type === 'dialog'), undefined); assert.equal(document.body.style.overflow, '');
+  assert.match(text(r.tree), /Đã xóa Member/); r.dispose();
+});
+
+test('MR1 leave/delete success navigate once; cancel/Escape restore focus and member permissions hold', async () => {
+  for (const type of ['leave', 'delete']) {
+    const r = await teamRunner(); const navigations = []; fixture.useNavigate = () => (...args) => navigations.push(args);
+    if (type === 'leave') { fixture.auth.user = { _id: 'member', name: 'Member' }; r.render(); await r.flush(); }
+    r.render(); const label = type === 'leave' ? 'Rời khỏi nhóm' : 'Xóa đội';
+    assert.equal(button(r.tree, type === 'leave' ? 'Xóa đội' : 'Rời khỏi nhóm'), undefined);
+    click(button(r.tree, label)); r.render();
+    const dialog = find(r.tree, n => n.type === 'dialog');
+    assert.equal(typeof dialog.props.onKeyDown, 'function');
+    const focusCount = fixture.focusCount;
+    dialog.props.onCancel({ preventDefault() {} }); r.render();
+    assert.equal(find(r.tree, n => n.type === 'dialog'), undefined); assert.equal(fixture.modal, false);
+    assert.equal(fixture.focusCount, focusCount + 1, 'cancel returns focus to the connected trigger');
+    let calls = 0; const request = deferred(); fixture.teamsApi[type === 'leave' ? 'leave' : 'destroy'] = () => { calls++; return request.promise; };
+    click(button(r.tree, label)); r.render();
+    const submit = button(memberDialog(r.tree), type === 'leave' ? 'Xác nhận rời nhóm' : 'Xóa đội');
+    const pending = click(submit); click(submit); assert.equal(calls, 1);
+    request.resolve(); await pending; await r.flush();
+    assert.deepEqual(navigations, [['/teams', { replace: true }]]); r.dispose();
+  }
+});
+
+test('MR1 member operations ignore route A→B→A, user/session changes and unmount; stale handlers cannot execute', async () => {
+  for (const type of ['leave', 'remove', 'delete']) for (const change of ['route', 'user', 'session', 'unmount']) {
+    const r = await teamRunner(); const navigations = []; fixture.useNavigate = () => (...args) => navigations.push(args);
+    if (type === 'leave') { fixture.auth.user = { _id: 'member' }; r.render(); await r.flush(); }
+    r.render(); const request = deferred(); let calls = 0;
+    fixture.teamsApi[type === 'delete' ? 'destroy' : type] = () => { calls++; return request.promise; };
+    click(button(r.tree, type === 'leave' ? 'Rời khỏi nhóm' : type === 'remove' ? 'Xóa thành viên' : 'Xóa đội')); r.render();
+    const confirm = button(memberDialog(r.tree), type === 'leave' ? 'Xác nhận rời nhóm' : type === 'remove' ? 'Xóa thành viên' : 'Xóa đội');
+    const pending = click(confirm);
+    if (change === 'route') { fixture.useParams = () => ({ id: 'B' }); r.render(); await r.flush(); fixture.useParams = () => ({ id: 'team' }); r.render(); await r.flush(); }
+    if (change === 'user') { fixture.auth.user = { _id: 'other' }; r.render(); await r.flush(); }
+    if (change === 'session') fixture.auth.sessionId.current++; // before rerender
+    if (change === 'unmount') r.dispose();
+    const snapshot = r.slots.slice();
+    if (change === 'user' || change === 'unmount') request.reject({ response: { data: { message: 'stale member error' } } });
+    else request.resolve();
+    await pending; await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(r.slots, snapshot, `${type}/${change} must not apply success/error/finally`);
+    await click(confirm); assert.equal(calls, 1, 'stale confirmation cannot start another request');
+    assert.deepEqual(navigations, []); if (change !== 'unmount') r.dispose();
+  }
+});
+
+test('MR1 current leave/delete errors remain actionable and a changed context resets modal/picker state', async () => {
+  for (const type of ['leave', 'delete']) {
+    const r = await teamRunner(); const navigations = []; fixture.useNavigate = () => (...args) => navigations.push(args);
+    if (type === 'leave') { fixture.auth.user = { _id: 'member' }; r.render(); await r.flush(); }
+    r.render(); fixture.teamsApi[type === 'leave' ? 'leave' : 'destroy'] = async () => { throw new Error('offline'); };
+    click(button(r.tree, type === 'leave' ? 'Rời khỏi nhóm' : 'Xóa đội')); r.render();
+    await click(button(memberDialog(r.tree), type === 'leave' ? 'Xác nhận rời nhóm' : 'Xóa đội')); await r.flush();
+    assert.ok(find(memberDialog(r.tree), n => n.props?.message));
+    assert.equal(button(memberDialog(r.tree), type === 'leave' ? 'Xác nhận rời nhóm' : 'Xóa đội').props.busy, false);
+    assert.deepEqual(navigations, []);
+    fixture.auth.sessionId.current++; r.render(); await r.flush(); assert.equal(memberDialog(r.tree), undefined);
+    if (type === 'delete') {
+      click(button(r.tree, '+ Tạo Task')); r.render(); click(find(form(r.tree), n => n.props?.['aria-haspopup'] === 'listbox')); r.render();
+      assert.ok(find(r.tree, n => n.props?.role === 'listbox'));
+      fixture.useParams = () => ({ id: 'new-team' }); r.render(); await r.flush();
+      assert.equal(form(r.tree), undefined); assert.equal(find(r.tree, n => n.props?.role === 'listbox'), undefined);
+    }
+    r.dispose();
+  }
+});
+
+test('MR1 assignee picker preserves done/former assignment, deadlines and keyboard selection', async () => {
+  const r = await teamRunner(); fixture.tasks[1] = { ...fixture.tasks[1], assigneeId: null, formerAssigneeLabel: 'someone we used to know' };
+  fixture.useParams = () => ({ id: 'fresh' }); r.render(); await r.flush();
+  const done = nodes(r.tree).find(n => n.type === 'article' && text(n).includes('Beta'));
+  click(button(done, 'Sửa')); r.render();
+  assert.match(text(form(r.tree)), /someone we used to know/);
+  assert.equal(find(form(r.tree), n => n.props?.['aria-haspopup'] === 'listbox').props.disabled, true);
+  let sent; fixture.teamsApi.saveTask = async (...args) => { sent = args[2]; };
+  form(r.tree).props.onSubmit(event({ ...payload, status: undefined })); await r.flush();
+  assert.equal(Object.hasOwn(sent, 'assigneeId'), false);
+  click(button(r.tree, '+ Tạo Task')); r.render();
+  click(find(form(r.tree), n => n.props?.['aria-haspopup'] === 'listbox')); r.render();
+  const picker = find(form(r.tree), n => n.props?.role === 'listbox');
+  let focused = ''; const options = ['first', 'last'].map(name => ({ focus() { focused = name; } }));
+  document.activeElement = options[0];
+  picker.props.onKeyDown({ key: 'End', preventDefault() {}, currentTarget: { querySelectorAll: () => options } }); assert.equal(focused, 'last');
+  picker.props.onKeyDown({ key: 'ArrowUp', preventDefault() {}, currentTarget: { querySelectorAll: () => options } }); assert.equal(focused, 'last');
+  click(nodes(picker).find(n => n.props?.role === 'option' && text(n).includes('Member'))); r.render();
+  assert.equal(find(form(r.tree), n => n.props?.name === 'assigneeId').props.value, 'member');
+  assert.equal(find(form(r.tree), n => n.props?.name === 'dueDate').props.required, true);
+  r.dispose(); delete document.activeElement;
+});
+
+test('MR1 public activity uses team route and shared Badge without bypassing shared visibility', async () => {
+  reset(); fixture.useParams = () => ({ userId: 'member' });
+  const data = { name: 'Member', profile: {}, mutualTeams: [], sharedStatistics: { teamCount: 1, assignedCount: 1, doneCount: 0 },
+    sharedActivity: [{ _id: 'task', title: 'Shared task', team: { _id: 'team' }, status: 'todo', updatedAt: '2026-12-23' }] };
+  fixture.getPublicProfile = async () => data;
+  const r = new Runner(modules.PublicProfile); r.render(); await r.flush();
+  assert.equal(find(r.tree, n => text(n) === 'Shared task' && n.props?.to).props.to, '/teams/team');
+  assert.ok(find(r.tree, n => n.type?.name === 'Badge'));
+  fixture.getPublicProfile = async () => ({ ...data, sharedStatistics: undefined }); fixture.useParams = () => ({ userId: 'other' });
+  r.render(); await r.flush(); assert.equal(find(r.tree, n => text(n) === 'Shared task' && n.props?.to), undefined); r.dispose();
+});
 
 test('Redesign bookmark: guest return URL, duplicate protection, confirmation and failed unsave', async () => {
   reset(); fixture.auth.user = null;

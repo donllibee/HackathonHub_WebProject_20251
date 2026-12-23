@@ -91,7 +91,7 @@ export function buildEvents(items = [], teams = [], tasks = []) {
       hackathonId: task.team?.hackathon?._id || '', archived: Boolean(task.team?.hackathon?.archived),
       status: task.status, statusLabel: taskStatuses[task.status] || task.status,
       title: task.title || 'Công việc', date, dateKey: dateKey(date),
-      href: task.teamId ? `/teams/${encodeURIComponent(task.teamId)}/board` : '/my-tasks',
+      href: task.teamId ? `/teams/${encodeURIComponent(task.teamId)}` : '/my-tasks',
     });
   }
   return [...events.values()].sort((a, b) => a.date - b.date
