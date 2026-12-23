@@ -377,3 +377,13 @@ exports.remove = async (req, res) => {
   });
   res.json({ data: null });
 };
+
+exports.destroy = async (req, res) => {
+  body(req.body || {}, []);
+  await mutate(req, true, async (team, session) => {
+    await Task.deleteMany({ teamId: team._id }, { session });
+    await TeamJoinRequest.deleteMany({ teamId: team._id }, { session });
+    await Team.deleteOne({ _id: team._id }, { session });
+  });
+  res.json({ data: null });
+};

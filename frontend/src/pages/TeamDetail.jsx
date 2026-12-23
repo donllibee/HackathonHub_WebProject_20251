@@ -135,19 +135,23 @@ export default function TeamDetail() {
     setReassignTo(data?.team.leaderId || '');
     setMemberAction({ type: 'remove', member });
   }
+  function openDeleteModal() {
+    setMemberAction({ type: 'delete', member: user });
+  }
   async function confirmMemberAction() {
     if (!memberAction || pending.current) return;
     const { type, member } = memberAction;
-    if (type === 'leave') {
+    if (type === 'leave' || type === 'delete') {
       const request = routeRef.current; pending.current = request;
       setBusy(true); setError(''); setNotice('');
       try {
-        await teamsApi.leave(id, reassignTo || undefined);
+        if (type === 'delete') await teamsApi.destroy(id);
+        else await teamsApi.leave(id, reassignTo || undefined);
         if (routeRef.current !== request) return;
         setMemberAction(null);
         navigate('/teams', { replace: true });
       } catch (e) {
-        if (routeRef.current === request) setError(e.response?.data?.message || 'Không thể rời khỏi nhóm.');
+        if (routeRef.current === request) setError(e.response?.data?.message || (type === 'delete' ? 'Không thể xóa đội.' : 'Không thể rời khỏi nhóm.'));
       } finally {
         if (pending.current === request) { pending.current = null; setBusy(false); }
       }
@@ -335,7 +339,7 @@ export default function TeamDetail() {
       <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold">Thành viên</h2>
-          {!leader && (
+          {!leader ? (
             <button
               type="button"
               disabled={busy}
@@ -343,6 +347,15 @@ export default function TeamDetail() {
               className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50"
             >
               Rời khỏi nhóm
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={openDeleteModal}
+              className="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50"
+            >
+              Xóa đội
             </button>
           )}
         </div>
@@ -664,6 +677,7 @@ export default function TeamDetail() {
     {memberAction && data && (() => {
       const targetId = memberAction.member?._id;
       const isLeave = memberAction.type === 'leave';
+      const isDelete = memberAction.type === 'delete';
       const remainingMembers = data.team.members.filter(m => m._id !== targetId);
       const incompleteCount = data.tasks.filter(t => t.assigneeId === targetId && t.status !== 'done').length;
       const doneCountForMember = data.tasks.filter(t => t.assigneeId === targetId && t.status === 'done').length;
@@ -680,7 +694,7 @@ export default function TeamDetail() {
           >
             <div className="flex items-center justify-between gap-2">
               <h2 id="member-action-title" className="text-lg font-bold text-slate-900">
-                {isLeave ? 'Xác nhận rời khỏi nhóm' : 'Xác nhận xóa thành viên'}
+                {isDelete ? 'Xác nhận xóa đội' : isLeave ? 'Xác nhận rời khỏi nhóm' : 'Xác nhận xóa thành viên'}
               </h2>
               <button
                 type="button"
@@ -693,11 +707,13 @@ export default function TeamDetail() {
               </button>
             </div>
             <p className="text-sm text-slate-700">
-              {isLeave
+              {isDelete
+                ? <>Bạn có chắc chắn muốn xóa đội <strong>{data.team.name}</strong>? Toàn bộ công việc và yêu cầu tham gia của đội sẽ bị xóa và không thể khôi phục.</>
+                : isLeave
                 ? <>Bạn có chắc chắn muốn rời khỏi đội <strong>{data.team.name}</strong>?</>
                 : <>Bạn có chắc chắn muốn xóa <strong>{memberAction.member?.name}</strong> khỏi đội <strong>{data.team.name}</strong>?</>}
             </p>
-            {incompleteCount > 0 && remainingMembers.length > 0 && (
+            {!isDelete && incompleteCount > 0 && remainingMembers.length > 0 && (
               <label className="block text-sm font-medium text-slate-700">
                 Bàn giao {incompleteCount} công việc chưa hoàn thành cho
                 <select
@@ -714,7 +730,7 @@ export default function TeamDetail() {
                 </select>
               </label>
             )}
-            {doneCountForMember > 0 && (
+            {!isDelete && doneCountForMember > 0 && (
               <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
                 {doneCountForMember} công việc đã hoàn thành sẽ được gán cho <strong>someone we used to know</strong> (nếu mở lại sẽ giao cho Trưởng nhóm).
               </p>
@@ -722,7 +738,7 @@ export default function TeamDetail() {
             <div className="flex justify-end gap-2 pt-1">
               <Button variant="secondary" disabled={busy} onClick={() => setMemberAction(null)}>Hủy</Button>
               <Button variant="danger" busy={busy} onClick={confirmMemberAction}>
-                {isLeave ? 'Xác nhận rời nhóm' : 'Xóa thành viên'}
+                {isDelete ? 'Xóa đội' : isLeave ? 'Xác nhận rời nhóm' : 'Xóa thành viên'}
               </Button>
             </div>
           </div>

@@ -14,6 +14,7 @@ export const teamsApi = {
   createInvite: id => client.post(`/teams/${id}/invite-code`, {}).then(r => r.data.data),
   revokeInvite: id => client.delete(`/teams/${id}/invite-code`),
   leave: (id, reassignTo) => client.post(`/teams/${id}/leave`, reassignTo ? { reassignTo } : {}),
+  destroy: id => client.delete(`/teams/${id}`),
   remove: (id, userId, reassignTo) => client.delete(`/teams/${id}/members/${userId}`, reassignTo ? { data: { reassignTo } } : undefined),
   saveTask: (id, taskId, input) => taskId ? client.patch(`/teams/${id}/tasks/${taskId}`, input) : client.post(`/teams/${id}/tasks`, input),
   status: (id, taskId, status, signal) => client.patch(`/teams/${id}/tasks/${taskId}/status`, { status }, { signal }),
