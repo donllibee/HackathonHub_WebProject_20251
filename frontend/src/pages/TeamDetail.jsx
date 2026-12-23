@@ -387,9 +387,9 @@ export default function TeamDetail() {
       )}
       <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold">Thành viên</h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">Thành viên <Badge className="bg-slate-50 text-slate-600 ring-slate-200">{data.team.members.length}</Badge></h2>
           {member && (!leader ? (
-            <Button variant="danger" density="compact"
+            <Button variant="dangerOutline" density="compact"
               type="button"
               disabled={busy}
               onClick={openLeaveModal}
@@ -397,7 +397,7 @@ export default function TeamDetail() {
               Rời khỏi nhóm
             </Button>
           ) : (
-            <Button variant="danger" density="compact"
+            <Button variant="dangerOutline" density="compact"
               type="button"
               disabled={busy}
               onClick={openDeleteModal}
@@ -406,14 +406,19 @@ export default function TeamDetail() {
             </Button>
           ))}
         </div>
-        <div className="grid gap-2.5 sm:grid-cols-2">
-          {data.team.members.map(member => <div key={member._id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5">
-            <span className="min-w-0 break-all text-sm">
-              <ProfileLink member={member} />
-              {member.email && <span className="text-slate-600"> · {member.email}</span>}
-              {member._id === data.team.leaderId && <span className="ml-1.5 inline-flex rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800">(Trưởng nhóm)</span>}
-            </span>
-            {leader && member._id !== data.team.leaderId && <Button density="compact" variant="danger" type="button" disabled={busy} onClick={event => openRemoveModal(member, event)}>Xóa thành viên</Button>}
+        <div className="grid auto-rows-fr gap-3 md:grid-cols-2">
+          {data.team.members.map(member => <div key={member._id} className="flex min-w-0 flex-col gap-3 rounded-lg border border-slate-200 p-4">
+            <div className="min-w-0">
+              <ProfileLink member={member} appearance="member" />
+              {member.email && <p className="mt-1 truncate pl-14 text-sm text-slate-500" title={member.email}>{member.email}</p>}
+            </div>
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge className={member._id === data.team.leaderId ? 'bg-indigo-50 text-indigo-700 ring-indigo-200' : 'bg-slate-50 text-slate-600 ring-slate-200'}>{member._id === data.team.leaderId ? 'Trưởng nhóm' : 'Thành viên'}</Badge>
+                {member._id === user?._id && <span className="text-xs font-medium text-slate-500">Bạn</span>}
+              </div>
+              {leader && member._id !== data.team.leaderId && <Button density="compact" variant="dangerGhost" type="button" disabled={busy} onClick={event => openRemoveModal(member, event)}>Xóa thành viên</Button>}
+            </div>
           </div>)}
         </div>
         {leader && !isPublic && (
@@ -631,7 +636,7 @@ export default function TeamDetail() {
           <div className="space-y-1 text-sm">
             {(() => {
               const assignee = task.assigneeId ? data.team.members.find(m => m._id === task.assigneeId) : null;
-              if (assignee) return <p><ProfileLink member={assignee} /></p>;
+              if (assignee) return <p><ProfileLink member={assignee} appearance="assignee" /></p>;
               return <p className="inline-flex items-center gap-1.5 text-xs italic text-slate-500">
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[11px] font-bold not-italic text-slate-600" aria-hidden="true">?</span>
                 <span>{task.formerAssigneeLabel || 'someone we used to know'}</span>
@@ -760,7 +765,7 @@ export default function TeamDetail() {
                 ×
               </Button>
             </div>
-            <p className="text-sm text-slate-700">
+            <p className="break-words [overflow-wrap:anywhere] text-sm leading-6 text-slate-700">
               {isDelete
                 ? <>Bạn có chắc chắn muốn xóa đội <strong>{data.team.name}</strong>? Toàn bộ công việc và yêu cầu tham gia của đội sẽ bị xóa và không thể khôi phục.</>
                 : isLeave
@@ -771,14 +776,14 @@ export default function TeamDetail() {
             {!isDelete && incompleteCount > 0 && remainingMembers.length > 0 && (
               <label className="block text-sm font-medium text-slate-700">
                 Bàn giao {incompleteCount} công việc chưa hoàn thành cho
-                <Input as="select" density="standard"
+                <Input as="select" density="compact"
                   value={reassignTo || data.team.leaderId}
                   onChange={e => setReassignTo(e.target.value)}
                   disabled={busy}
                 >
                   {remainingMembers.map(m => (
                     <option key={m._id} value={m._id}>
-                      {m.name}{m._id === data.team.leaderId ? ' (Trưởng nhóm)' : ''}
+                      {m.name}{m._id === data.team.leaderId ? ' · Trưởng nhóm' : ''}
                     </option>
                   ))}
                 </Input>
@@ -789,9 +794,9 @@ export default function TeamDetail() {
                 {doneCountForMember} công việc đã hoàn thành sẽ được gán cho <strong>someone we used to know</strong> (nếu mở lại sẽ giao cho Trưởng nhóm).
               </p>
             )}
-            <div className="flex justify-end gap-2 pt-1">
-              <Button ref={memberCancelRef} variant="secondary" disabled={busy} onClick={() => setMemberAction(null)}>Hủy</Button>
-              <Button variant="danger" busy={busy} onClick={confirmMemberAction}>
+            <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+              <Button ref={memberCancelRef} density="compact" variant="secondary" disabled={busy} onClick={() => setMemberAction(null)}>Hủy</Button>
+              <Button density="compact" variant="danger" busy={busy} onClick={confirmMemberAction}>
                 {isDelete ? 'Xóa đội' : isLeave ? 'Xác nhận rời nhóm' : 'Xóa thành viên'}
               </Button>
             </div>

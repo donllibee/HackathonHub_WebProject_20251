@@ -49,6 +49,17 @@ test('POL09 busy remains disabled even with disabled=false and ghost remains an 
   const ghost = render(Button, { variant: 'ghost', children: 'Làm mới' });
   assert.ok(ghost.includes('type="button"')); assert.ok(!ghost.includes('<a')); assert.ok(!ghost.includes('underline'));
 });
+
+test('MR1.1 destructive triggers keep shared focus/density/disabled states and reserve solid red for confirmation', () => {
+  for (const variant of ['dangerOutline', 'dangerGhost']) {
+    const html = render(Button, { variant, density: 'compact', disabled: true, children: 'Action' });
+    assert.ok(html.includes('text-red-700')); assert.ok(html.includes('hover:bg-red-50'));
+    assert.ok(!html.includes('bg-red-700')); assert.ok(!html.includes('text-slate-700'));
+    assert.ok(html.includes('--hh-control-compact')); assert.ok(html.includes('focus-visible:outline-2'));
+    assert.ok(html.includes('disabled=""'));
+  }
+  assert.ok(render(Button, { variant: 'danger', children: 'Confirm' }).includes('bg-red-700'));
+});
 test('POL06 shared form keeps bio editable, eight named color options, linked validation errors and skill controls', () => {
   const html = render(Fields, { draft: { name: 'Name', email: 'owner@example.test', profile: { ...profile(), major: '', location: '', availability: 'open_to_team' } }, change() {}, errors: { preferredRole: 'Lỗi vai trò' }, setErrors() {}, skill: '', setSkill() {}, skillError: '', setSkillError() {} });
   assert.equal((html.match(/type="radio"/g) || []).length, 8);
