@@ -67,7 +67,7 @@ function ReviewFeedback({ task, full = false }) {
 function BoardLink({ teamId, disabled, onNavigate }) {
   const location = useLocation();
   if (disabled || typeof teamId !== 'string' || !/^[a-f\d]{24}$/i.test(teamId)) return null;
-  return <Link className={`${buttonClassName('text')} max-w-full whitespace-normal [overflow-wrap:anywhere]`} to={`/teams/${teamId}/board`} state={{ fromMyTasks: myTasksReturn(location.pathname + location.search) }} onClick={onNavigate}>Xem bảng công việc</Link>;
+  return <Link className={`${buttonClassName('text')} max-w-full whitespace-normal [overflow-wrap:anywhere]`} to={`/teams/${teamId}`} state={{ fromMyTasks: myTasksReturn(location.pathname + location.search) }} onClick={onNavigate}>Xem đội thi</Link>;
 }
 
 export default function PersonalTaskItem({ task, asOf, busyId, disabled, onStatus, onDetails }) {
