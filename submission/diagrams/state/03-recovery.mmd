@@ -1,0 +1,18 @@
+%% Recovery Token Lifecycle
+%% Purpose: Logical validity, không TTL xóa User
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-03; FR-04; API-01, API-02
+%% Source: backend/src/services/passwordRecovery.js, backend/src/controllers/recovery.controller.js
+stateDiagram-v2
+  [*] --> Absent
+  Absent --> Pending: Quota and CAS claim hash expiry
+  Pending --> Pending: New accepted request supersedes
+  Pending --> Expired: Clock passes expiry
+  Pending --> Consumed: Reset token and version CAS succeeds
+  Pending --> PreviousState: Mail failure conditional rollback
+  Expired --> Pending: New accepted recovery
+  Consumed --> Pending: Later recovery request
+  note right of Expired
+    Invalid for use; fields may remain.
+    No User TTL deletion.
+  end note

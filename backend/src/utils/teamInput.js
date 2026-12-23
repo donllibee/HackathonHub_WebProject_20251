@@ -10,6 +10,7 @@ function taskInput(value, patch = false, statusOnly = false) {
   const allowed = ['title', 'description', 'assigneeId', 'dueDate'];
   if (!patch) allowed.push('status');
   const required = patch ? [] : ['title', 'assigneeId', 'dueDate'];
+  if (!patch && value && typeof value === 'object' && !Object.hasOwn(value, 'dueDate')) fail(400, 'Vui lòng chọn hạn hoàn thành.');
   body(value, statusOnly ? ['status'] : allowed, statusOnly ? ['status'] : required);
   if (!Object.keys(value).length) fail(400, 'Không có trường cập nhật.');
   const result = { ...value };

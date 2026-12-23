@@ -1,0 +1,16 @@
+%% Task Assignment và Review
+%% Purpose: Luồng và nhánh lỗi trọng tâm
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-05; FR-16, FR-17; API-32, API-33, API-34, API-35
+%% Source: backend/src/utils/taskWorkflow.js
+flowchart TD
+  Create([Leader creates todo]) --> Accept[Assignee accepts]
+  Accept --> Work[In progress]
+  Work --> Submit[Assignee submits for review]
+  Submit --> Review{Leader approves?}
+  Review -->|No with comment| Reject[Review metadata and in_progress]
+  Reject --> Work
+  Review -->|Yes with comment| Done[Done]
+  Done --> Reopen{Leader reopens?}
+  Reopen -->|Yes clear review| Work
+  Reopen -->|No| End([Completed])

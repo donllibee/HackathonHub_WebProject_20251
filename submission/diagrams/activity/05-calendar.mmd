@@ -1,0 +1,17 @@
+%% Calendar Aggregation
+%% Purpose: Luồng và nhánh lỗi trọng tâm
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-06; FR-19; API-19, API-49, API-50
+%% Source: frontend/src/features/schedule/loadCalendar.js
+flowchart TD
+  Open([Open month]) --> Parallel[Fetch Schedule Teams and Task pages]
+  Parallel --> Current{Session and request still current?}
+  Current -->|No| Ignore[Ignore stale response]
+  Current -->|Yes| Pages{Page totals lengths and IDs consistent?}
+  Pages -->|No| Retry{Rescan already used?}
+  Retry -->|No| Parallel
+  Retry -->|Yes| Error[Error with retry action]
+  Pages -->|Yes| Build[Dedupe H deadline and Task deadline]
+  Build --> Day[Group browser local days]
+  Day --> Filter[Day and category filters locally]
+  Filter --> View([Render without additional HTTP])

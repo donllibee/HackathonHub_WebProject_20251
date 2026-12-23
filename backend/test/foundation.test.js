@@ -8,11 +8,11 @@ const readConfig = require('../src/config/env');
 const { startServer } = require('../src/server');
 
 const origin = 'http://localhost:5173';
-const validEnv = { JWT_SECRET: 'foundation-test-secret-only-32-bytes', PORT: '5000', MONGODB_URI: 'mongodb://127.0.0.1:1/foundation_test', CLIENT_ORIGIN: origin };
+const validEnv = { JWT_SECRET: 'foundation-test-secret-only-32-bytes', AUTH_RATE_KEY_SECRET: 'foundation-rate-fixture-only-32-bytes', PORT: '5000', MONGODB_URI: 'mongodb://127.0.0.1:1/foundation_test', CLIENT_ORIGIN: origin };
 
 // Health success below uses an explicit test double, never a real Atlas connection.
 async function withApp(options, check) {
-  const app = createApp({ clientOrigin: origin, ...options });
+  const app = createApp({ clientOrigin: origin, authSecurityConfig: require('../src/config/authSecurity').readSecurity(validEnv), recoveryConfig: null, emailChangeConfig: null, ...options });
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve, reject) => {
     server.once('listening', resolve);
@@ -143,7 +143,7 @@ test('startup awaits DB connection and indexes before creating app and listening
   const indexed = new Promise((resolve) => { finishIndexes = resolve; });
   const started = startServer({
     env: validEnv,
-    initUsers: async () => { steps.push('indexes'); await indexed; steps.push('indexed'); },
+    initIndexes: async () => { steps.push('indexes'); await indexed; steps.push('indexed'); },
     connect: async () => { steps.push('connect'); await connected; steps.push('connected'); },
     makeApp: () => {
       steps.push('app');
@@ -163,7 +163,7 @@ test('DB failure prevents app creation and listen', async () => {
   let appCreated = false;
   await assert.rejects(startServer({
     env: validEnv,
-    initUsers: async () => {},
+    initIndexes: async () => {},
     connect: async () => { throw new Error('connection failed'); },
     makeApp: () => { appCreated = true; },
   }), /connection failed/);

@@ -9,19 +9,44 @@ import { createServer } from 'vite';
 import { safeAuthTarget } from '../features/auth/authValidation.js';
 import { onboardingDestination } from '../features/profile/onboarding.js';
 
-let server, Navbar;
+let server, Navbar, ProtectedRoute;
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', plugins: [{
     name: 'navigation-test-auth', enforce: 'pre', transform(code, id) {
-      if (!id.replaceAll('\\', '/').endsWith('/components/Navbar.jsx')) return;
+      if (!['Navbar', 'ProtectedRoute'].some(name => id.replaceAll('\\', '/').endsWith(`/components/${name}.jsx`))) return;
       return code.replace(/import \{ useAuth \} from '[^']+';/, 'const useAuth = () => globalThis.__navigationAuth;')
         .replace('useState(false)', 'useState(true)'); // Include the open mobile drawer in SSR.
     },
   }] });
   Navbar = (await server.ssrLoadModule('/src/components/Navbar.jsx')).default;
+  ProtectedRoute = (await server.ssrLoadModule('/src/components/ProtectedRoute.jsx')).default;
 });
 after(async () => { await server?.close(); delete globalThis.__navigationAuth; });
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+test('UI3 protected feedback preserves loading, session retry and role guard boundaries', () => {
+  const originalStorage = globalThis.sessionStorage;
+  try {
+    let stored = false;
+    globalThis.sessionStorage = { getItem: () => stored ? 'test-session' : null };
+    const view = auth => {
+      globalThis.__navigationAuth = { refresh() {}, ...auth };
+      return renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(ProtectedRoute, { role: 'admin' })));
+    };
+    assert.match(view({ loading: true }), /role="status"/);
+    assert.equal(view({ user: null }), '');
+    const denied = view({ user: { role: 'user' } });
+    assert.match(denied, /403/);
+    assert.match(denied, /role="alert"/);
+    assert.match(denied, /href="\/"/);
+    stored = true;
+    const retry = view({ error: 'Session unavailable', user: { role: 'admin' } });
+    assert.match(retry, /Session unavailable/);
+    assert.match(retry, /<button/);
+    assert.doesNotMatch(retry, /403/);
+    assert.equal(view({ user: { role: 'admin' } }), ''); // Outlet with no child route.
+  } finally { globalThis.sessionStorage = originalStorage; }
+});
 function render(role, path) {
   globalThis.__navigationAuth = { user: role ? { _id: 'test', name: 'Test', role } : null, logout() {}, sessionId: { current: 1 } };
   return renderToStaticMarkup(React.createElement(MemoryRouter, { initialEntries: [path] }, React.createElement(Navbar)));

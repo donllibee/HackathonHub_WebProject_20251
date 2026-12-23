@@ -1,0 +1,36 @@
+%% Calendar Aggregation
+%% Purpose: Call order, authority, DB/external, lỗi và response/state
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-06; FR-19; API-19, API-49, API-50
+%% Source: frontend/src/features/schedule/loadCalendar.js, frontend/src/features/schedule/calendar.js
+sequenceDiagram
+  actor U as User
+  participant UI as Schedule page
+  participant LD as Calendar loader and Axios
+  participant R as Express auth onboarding
+  participant DB as MongoDB
+  U->>UI: Open month
+  UI->>LD: Range dueFrom dueTo and current session
+  par Registration source
+    LD->>R: GET /api/schedule Bearer
+    R->>DB: Owner R and batch H
+    R-->>LD: Registration deadline DTO array
+  and Team source
+    LD->>R: GET /api/teams Bearer
+    R->>DB: Membership and batch summaries
+    R-->>LD: Team array
+  and Task source
+    loop All pages until total reached
+      LD->>R: GET /api/my-tasks range limit50 page sort due_asc
+      R->>DB: Scoped facet read
+      R-->>LD: Items total page limit
+    end
+  end
+  alt Metadata mismatch
+    LD->>LD: One bounded rescan otherwise error
+  else Valid and current
+    LD-->>UI: Saved teams tasks
+    UI->>UI: Dedupe two deadline types and group local day
+    U->>UI: Select day or category filter
+    UI->>UI: Local render without HTTP
+  end

@@ -1,0 +1,31 @@
+%% Task Assignment và Review
+%% Purpose: Call order, authority, DB/external, lỗi và response/state
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-05; FR-16, FR-17; API-32, API-33, API-34
+%% Source: backend/src/controllers/task.controller.js, backend/src/utils/teamMutation.js
+sequenceDiagram
+  actor L as Leader
+  actor A as Assignee
+  participant UI as TeamDetail or MyTasks
+  participant AX as Axios
+  participant R as Auth onboarding teamAccess
+  participant C as Task controller and teamMutation
+  participant DB as MongoDB
+  L->>UI: Assign task
+  UI->>AX: POST /api/teams/id/tasks JSON
+  AX->>R: Bearer
+  R->>C: Current member scope
+  C->>DB: Transaction touch Team check Leader and assignee membership create todo
+  C-->>UI: 201 Task then reload local view
+  A->>UI: Accept then submit
+  UI->>AX: PATCH /api/teams/id/tasks/taskId/status
+  AX->>R: Bearer JSON status
+  R->>C: Current scope
+  C->>DB: Transaction assignee transition and submittedAt
+  C-->>UI: 200 Task or403 actor or409 transition
+  L->>UI: Approve or reject with comment
+  UI->>AX: POST /api/teams/id/tasks/taskId/review
+  AX->>R: Bearer JSON decision comment
+  R->>C: Current member
+  C->>DB: Transaction Leader and in_review check then save metadata
+  C-->>UI: 200 Task or404 scope or409 state

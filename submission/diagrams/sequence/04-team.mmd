@@ -1,0 +1,29 @@
+%% Team Creation và Private Join
+%% Purpose: Call order, authority, DB/external, lỗi và response/state
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-04; FR-12, FR-14; API-20, API-21
+%% Source: backend/src/controllers/team.controller.js
+sequenceDiagram
+  actor U as Creator or applicant
+  participant UI as Teams page
+  participant AX as Axios
+  participant R as Auth onboarding route
+  participant C as Team controller
+  participant DB as MongoDB
+  U->>UI: Choose saved nonarchived H
+  UI->>AX: POST /api/teams name hackathonId visibility
+  AX->>R: Bearer JSON
+  R->>C: Validated caller
+  C->>DB: H visible and caller Registration exists
+  alt Missing Registration
+    C-->>UI: 403 business policy
+  else Allowed
+    C->>DB: Create leader and member caller, unique H-member
+    C-->>UI: 201 Team summary
+  end
+  U->>UI: Join with invite code
+  UI->>AX: POST /api/teams/join inviteCode
+  AX->>R: Bearer JSON
+  R->>C: Normalize code
+  C->>DB: Transaction lookup hash expiry private and push member
+  C-->>UI: 200 Team or404 unknown or410 expired or409 conflict

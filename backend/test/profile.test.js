@@ -11,7 +11,7 @@ test('own DTO allowlist, raw legacy defaults and invalid stored values', () => {
   assert.deepEqual(Object.keys(dto), ['onboardingCompleted', '_id', 'name', 'email', 'role', 'profile', 'privacy', 'createdAt', 'updatedAt', 'revision']);
   assert.equal(dto.revision, 0); assert.equal(dto.profile.avatarColor, 'indigo');
   assert.equal(dto.profile.socialLinks.github, ''); assert.equal(dto.profile.assetId, undefined);
-  assert.deepEqual(dto.privacy, { visibility: 'team_members', showEmail: false, showSocialLinks: false, showActivity: false });
+  assert.deepEqual(dto.privacy, { visibility: 'team_members' });
 });
 test('schema defaults and nested validation without DB', async () => {
   const user = new User({ ...fixture, passwordHash: 'hash' });

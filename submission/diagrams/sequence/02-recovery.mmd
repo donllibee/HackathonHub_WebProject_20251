@@ -1,0 +1,29 @@
+%% Password Recovery
+%% Purpose: Call order, authority, DB/external, lỗi và response/state
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-03; FR-04; API-01, API-02
+%% Source: backend/src/services/passwordRecovery.js, backend/src/controllers/recovery.controller.js
+sequenceDiagram
+  actor U as User
+  participant UI as React recovery form
+  participant AX as Axios
+  participant R as Recovery guard and controller
+  participant DB as MongoDB
+  participant E as Brevo
+  UI->>AX: POST /api/auth/forgot-password email
+  AX->>R: Public request
+  R->>DB: Quota cooldown lookup and tokenhash CAS claim
+  opt Known user and accepted claim
+    R->>E: POST smtp/email with fragment link
+    alt Provider failure
+      R->>DB: Conditional rollback previous hash expiry
+    else Message accepted
+      E-->>U: Delivery requested, inbox unverified
+    end
+  end
+  R-->>UI: 200 generic message or guard429/503
+  U->>UI: Open reset fragment link
+  UI->>AX: POST /api/auth/reset-password token and password
+  AX->>R: Public guarded request
+  R->>DB: Read unexpired hash then consume CAS and authVersion increment
+  R-->>UI: 200 data null or400 invalid used expired

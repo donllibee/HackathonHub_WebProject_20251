@@ -1,0 +1,26 @@
+%% My Tasks Retrieval
+%% Purpose: Call order, authority, DB/external, lỗi và response/state
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-05, BP-06; FR-18; API-49
+%% Source: backend/src/controllers/personalTasks.controller.js
+sequenceDiagram
+  actor U as Assignee
+  participant UI as MyTasks URL filters
+  participant AX as Axios
+  participant R as Auth onboarding query guard
+  participant C as PersonalTasks controller
+  participant DB as MongoDB
+  U->>UI: Search filter page
+  UI->>AX: GET /api/my-tasks params
+  AX->>R: Bearer query signal
+  R->>C: Valid query
+  C->>DB: Batch caller teams and Hackathon summaries
+  C->>DB: Aggregate match owner membership then facet summary total items
+  C-->>AX: 200 data items summary teams asOf page total
+  AX-->>UI: Accept only current request session
+  alt Invalid query or stale session
+    R-->>UI: 400 validation or401 auth
+    UI->>UI: Error retry or session reset
+  else Current data
+    UI->>UI: Render list and counts
+  end

@@ -1,3 +1,4 @@
+import ErrorMessage from '../../components/ErrorMessage.jsx';
 import Button from '../../components/Button.jsx';
 import Input from '../../components/Input.jsx';
 import { useEffect, useRef, useState } from 'react';
@@ -35,13 +36,13 @@ export default function HackathonForm({ item, onSaved, onCancel, modal = false, 
   return <form ref={formRef} onSubmit={submit} className={modal ? "space-y-5 p-5 sm:p-6" : "my-6 space-y-4 rounded-xl border border-indigo-200 bg-white p-5"}>
     {!modal && <h2 className="text-xl font-bold">{item ? 'Sửa Hackathon' : 'Thêm Hackathon'}</h2>}
     <p className="text-sm text-slate-600">Các trường không ghi “tùy chọn” là bắt buộc. Thời gian được nhập theo giờ địa phương.</p>
-    <fieldset disabled={busy} className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
-      {fields.map(([name, label, maxLength], idx) => <label key={name}>{label}<Input ref={idx === 0 ? firstInputRef : undefined} name={name} required={name !== 'sourceUrl'} type={name.endsWith('Url') ? 'url' : 'text'} maxLength={maxLength} defaultValue={item?.[name] || ''} className="mt-1 w-full rounded border p-2" /></label>)}
-      <label>Hình thức<Input as="select" name="format" defaultValue={item?.format || 'online'} className="mt-1 w-full rounded border p-2"><option value="online">Online</option><option value="offline">Offline</option><option value="hybrid">Hybrid</option></Input></label>
-      {[['registrationDeadline', 'Hạn đăng ký'], ['startDate', 'Ngày bắt đầu'], ['endDate', 'Ngày kết thúc (tùy chọn)']].map(([name, label]) => <label key={name}>{label}<Input name={name} type="datetime-local" step="1" required={name !== 'endDate'} defaultValue={localDate(item?.[name])} className="mt-1 w-full min-w-0 rounded border p-2" /></label>)}
-      <label className="sm:col-span-2">Mô tả<Input as="textarea" name="description" required maxLength={10000} rows={5} defaultValue={item?.description || ''} className="mt-1 w-full rounded border p-2" /></label>
+    <fieldset disabled={busy} className="grid min-w-0 grid-cols-1 gap-4 text-sm font-medium text-slate-700 sm:grid-cols-2">
+      {fields.map(([name, label, maxLength], idx) => <label key={name}>{label}<Input density="standard" ref={idx === 0 ? firstInputRef : undefined} name={name} required={name !== 'sourceUrl'} type={name.endsWith('Url') ? 'url' : 'text'} maxLength={maxLength} defaultValue={item?.[name] || ''}  /></label>)}
+      <label>Hình thức<Input density="standard" as="select" name="format" defaultValue={item?.format || 'online'} ><option value="online">Online</option><option value="offline">Offline</option><option value="hybrid">Hybrid</option></Input></label>
+      {[['registrationDeadline', 'Hạn đăng ký'], ['startDate', 'Ngày bắt đầu'], ['endDate', 'Ngày kết thúc (tùy chọn)']].map(([name, label]) => <label key={name}>{label}<Input density="standard" name={name} type="datetime-local" step="1" required={name !== 'endDate'} defaultValue={localDate(item?.[name])}  /></label>)}
+      <label className="sm:col-span-2">Mô tả<Input density="standard" as="textarea" name="description" required maxLength={10000} rows={5} defaultValue={item?.description || ''}  /></label>
     </fieldset>
-    {error && <p role="alert" className="text-red-700">{error}</p>}
+    <ErrorMessage message={error} />
     <div className={modal ? "sticky -bottom-5 z-10 -mx-5 flex flex-wrap justify-end gap-3 border-t border-slate-200 bg-white px-5 py-4 sm:-bottom-6 sm:-mx-6 sm:px-6" : "flex gap-4"}><Button type="submit" disabled={busy} className="disabled:opacity-50">{busy ? 'Đang lưu…' : 'Lưu Hackathon'}</Button><Button variant="secondary" disabled={busy} onClick={onCancel}>Hủy</Button></div>
   </form>;
 }

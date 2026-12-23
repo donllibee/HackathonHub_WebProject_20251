@@ -10,7 +10,7 @@ export function ManagementIcon({ name }) {
     archive: 'M3 3h18v5H3zM5 8v13h14V8M10 12h4',
     restore: 'M3 11a9 9 0 1 1 2 7M3 4v7h7',
   };
-  return <svg aria-hidden="true" className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
+  return <svg aria-hidden="true" className="hh-icon-action shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
 }
 
 // Presentation only: callers own totals, page correction and data fetching.

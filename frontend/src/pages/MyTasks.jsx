@@ -1,3 +1,4 @@
+import PageHeader from '../components/PageHeader.jsx';
 import '../features/tasks/myTasks.css';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
@@ -179,16 +180,10 @@ function PersonalTaskWorkspace() {
     tabs[next].click();
   }
 
-  return <section className="mytasks mx-auto w-full min-w-0 max-w-[1440px] space-y-5">
-    <header className="flex flex-wrap items-start justify-between gap-3">
-      <div className="min-w-0">
-        <h1 ref={detailFallback} tabIndex={-1} className="text-2xl font-bold sm:text-3xl">Công việc</h1>
-        <p className="mt-1 text-sm text-slate-600">Theo dõi và quản lý công việc được giao cho bạn.</p>
-      </div>
-      <Button variant="secondary" disabled={loading} onClick={() => setRevision(value => value + 1)}>Làm mới</Button>
-    </header>
+  return <section className="mytasks w-full min-w-0 space-y-6">
+    <PageHeader title="Công việc" titleRef={detailFallback} titleTabIndex={-1} description="Theo dõi và quản lý công việc được giao cho bạn." actions={<Button variant="secondary" disabled={loading} onClick={() => setRevision(value => value + 1)}>Làm mới</Button>} />
 
-    {success && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 ring-1 ring-emerald-200">{success}</p>}
+    {success && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{success}</p>}
     {mutationError && <ErrorMessage message={mutationError} />}
     {data && loading && <Loading>Đang làm mới danh sách Task…</Loading>}
     {stale && <p role="status" className="text-sm text-amber-800">Dữ liệu đang hiển thị từ lần tải trước. Hãy làm mới để đồng bộ.</p>}
@@ -236,12 +231,12 @@ function PersonalTaskWorkspace() {
 
       <div id="mytasks-results" role="tabpanel" aria-labelledby={`mytasks-tab-${statusFilter || 'all'}`} tabIndex={0} aria-busy={loading || undefined} className="min-w-0 space-y-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-700">
       <div className="grid min-w-0 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
-        <label className="min-w-0 text-sm font-medium text-slate-700">Tìm Task<Input maxLength={200} value={query} onChange={e => setDraft({ value: e.target.value, baseQ: filters.q, popKey: location.key })} placeholder="Theo tiêu đề, đội, cuộc thi…" /></label>
-        <label className="min-w-0 text-sm font-medium text-slate-700">Đội thi<Input as="select" value={teamFilter} onChange={e => updateFilters({ teamId: e.target.value })}><option value="">Tất cả đội ({teams.length})</option>{teams.map(team => <option key={team._id} value={team._id}>{team.name}</option>)}</Input></label>
-        <label className="min-w-0 text-sm font-medium text-slate-700">Thời hạn<Input as="select" value={deadlineFilter} onChange={e => updateFilters({ deadline: e.target.value })}>
-          <option value="">Tất cả thời hạn</option><option value="overdue">Quá hạn</option><option value="due_soon">Sắp đến hạn</option><option value="none">Không có thời hạn</option>
+        <label className="min-w-0 text-sm font-medium text-slate-700">Tìm Task<Input density="compact" maxLength={200} value={query} onChange={e => setDraft({ value: e.target.value, baseQ: filters.q, popKey: location.key })} placeholder="Theo tiêu đề, đội, cuộc thi…" /></label>
+        <label className="min-w-0 text-sm font-medium text-slate-700">Đội thi<Input density="compact" as="select" value={teamFilter} onChange={e => updateFilters({ teamId: e.target.value })}><option value="">Tất cả đội ({teams.length})</option>{teams.map(team => <option key={team._id} value={team._id}>{team.name}</option>)}</Input></label>
+        <label className="min-w-0 text-sm font-medium text-slate-700">Thời hạn<Input density="compact" as="select" value={deadlineFilter} onChange={e => updateFilters({ deadline: e.target.value })}>
+          <option value="">Tất cả thời hạn</option><option value="overdue">Quá hạn</option><option value="due_soon">Sắp đến hạn</option>
         </Input></label>
-        <label className="min-w-0 text-sm font-medium text-slate-700">Sắp xếp<Input as="select" value={sort} onChange={e => updateFilters({ sort: e.target.value })}>
+        <label className="min-w-0 text-sm font-medium text-slate-700">Sắp xếp<Input density="compact" as="select" value={sort} onChange={e => updateFilters({ sort: e.target.value })}>
           <option value="priority">Ưu tiên deadline</option><option value="due_asc">Hạn gần nhất</option><option value="due_desc">Hạn xa nhất</option><option value="updated_desc">Cập nhật gần nhất</option>
         </Input></label>
         <div className="flex items-end"><Button variant="secondary" disabled={!hasToolbarFilter} onClick={resetFilters}>Đặt lại</Button></div>
@@ -259,7 +254,7 @@ function PersonalTaskWorkspace() {
           {hasToolbarFilter && <Button variant="text" className="mt-2" onClick={resetFilters}>Đặt lại bộ lọc</Button>}
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="task-list">
           {tasks.map(task => <PersonalTaskItem key={task._id} task={task} asOf={data.asOf} busyId={busyId} disabled={loading || stale} onStatus={updateStatus} onDetails={setDetailId} />)}
         </div>
       )}

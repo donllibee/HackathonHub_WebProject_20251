@@ -19,7 +19,7 @@ Phase 2 đã chốt các route Auth /login, /register, /profile theo xác nhận
 | --- | --- | --- |
 | TV2 | src/config/db.js, src/app.js, src/server.js, models/User.js, routes/auth.routes.js, controllers/auth.controller.js, middleware/auth.js, middleware/error.js | context/AuthContext.jsx, api/client.js, pages/Login.jsx, Register.jsx, Profile.jsx; URL Auth chưa chốt |
 | TV1 | models/Hackathon.js, routes/hackathon.routes.js, controllers/hackathon.controller.js | layouts/MainLayout.jsx, components/Navbar.jsx và component chung, features/hackathons/{HackathonCard,Filters,HackathonForm}; /, /hackathons/:id, /admin/hackathons |
-| TV3 | models/Team.js, Task.js; routes/team.routes.js, task.routes.js; controllers/team.controller.js, task.controller.js; middleware/teamAccess.js | features/teams/{TeamForm,MemberList}, features/tasks/{TaskBoard,TaskCard,TaskForm}; /teams, /teams/:id, /teams/:id/board |
+| TV3 | models/Team.js, Task.js; routes/team.routes.js, task.routes.js; controllers/team.controller.js, task.controller.js; middleware/teamAccess.js | pages/Teams.jsx, pages/TeamDetail.jsx (Team/Task UI hiện hành); /teams, /teams/:id, /teams/:id/board; năm skeleton TODO cũ đã bỏ tại CQ2 |
 | TV4 | models/Registration.js; routes/registration.routes.js, dashboard.routes.js; controllers/registration.controller.js, dashboard.controller.js | features/registrations, features/dashboard; /my-hackathons, /dashboard |
 
 `App.jsx`, `app.js`, `.env.example` là điểm tích hợp chung, phải thông báo trước khi sửa. TV1 cập nhật router frontend, TV2 mount backend /api; TV4 rà trùng/thiếu endpoint. Tên file page ngoài PDF chỉ là vị trí dự kiến, không phải route mới.

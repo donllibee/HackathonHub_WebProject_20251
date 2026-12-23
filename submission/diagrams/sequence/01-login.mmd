@@ -1,0 +1,29 @@
+%% Login và Authentication
+%% Purpose: Call order, authority, DB/external, lỗi và response/state
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-02; FR-02; API-04, API-05
+%% Source: backend/src/services/loginSecurity.js, backend/src/middleware/auth.js
+sequenceDiagram
+  actor U as User
+  participant UI as React AuthForm
+  participant AX as Axios client
+  participant R as Express auth route and quota
+  participant C as loginSecurity and controller
+  participant DB as MongoDB
+  U->>UI: Submit email and password
+  UI->>AX: POST /api/auth/login JSON
+  AX->>R: HTTP request
+  R->>DB: Consume source bucket
+  R->>C: Validated credential
+  C->>DB: Read User and conditional lock update
+  alt Wrong locked or quota
+    R-->>AX: 401 code or429 or503
+    AX-->>UI: Reject and show feedback
+  else Accepted
+    C-->>AX: 200 data user and JWT
+    AX-->>UI: Store sessionStorage and AuthContext
+    UI->>AX: GET /api/auth/me Bearer
+    AX->>R: HTTP request
+    R->>DB: JWT verified then User authVersion lookup
+    R-->>UI: 200 user or401
+  end

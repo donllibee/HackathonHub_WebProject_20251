@@ -1,0 +1,78 @@
+[
+  {
+    "module": "backend",
+    "files": [
+      "backend/test/admin-final.test.js",
+      "backend/test/auth-enhancement.test.js",
+      "backend/test/auth.test.js",
+      "backend/test/devpostSync.test.js",
+      "backend/test/foundation.test.js",
+      "backend/test/hackathon.test.js",
+      "backend/test/hackathonSync.test.js",
+      "backend/test/profile-c.test.js",
+      "backend/test/profile-d.test.js",
+      "backend/test/profile-e.test.js",
+      "backend/test/profile-f.test.js",
+      "backend/test/profile-g.test.js",
+      "backend/test/profile.test.js",
+      "backend/test/schedule.test.js",
+      "backend/test/team.test.js"
+    ],
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-timeout=25000",
+      "test\\admin-final.test.js",
+      "test\\auth-enhancement.test.js",
+      "test\\auth.test.js",
+      "test\\devpostSync.test.js",
+      "test\\foundation.test.js",
+      "test\\hackathon.test.js",
+      "test\\hackathonSync.test.js",
+      "test\\profile-c.test.js",
+      "test\\profile-d.test.js",
+      "test\\profile-e.test.js",
+      "test\\profile-f.test.js",
+      "test\\profile-g.test.js",
+      "test\\profile.test.js",
+      "test\\schedule.test.js",
+      "test\\team.test.js"
+    ],
+    "exitCode": 1,
+    "seconds": 35.256
+  },
+  {
+    "module": "frontend",
+    "files": [
+      "frontend/src/components/navigation.test.js",
+      "frontend/src/features/auth/authValidation.test.js",
+      "frontend/src/features/product/productIntegration.test.js",
+      "frontend/src/features/profile/profile-d.test.js",
+      "frontend/src/features/profile/profile-e.test.js",
+      "frontend/src/features/profile/profile-f.test.js",
+      "frontend/src/features/profile/profile-g.test.js",
+      "frontend/src/features/profile/profile-polish.test.js",
+      "frontend/src/features/profile/profile.test.js",
+      "frontend/src/features/schedule/calendar.test.js"
+    ],
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-timeout=25000",
+      "src\\components\\navigation.test.js",
+      "src\\features\\auth\\authValidation.test.js",
+      "src\\features\\product\\productIntegration.test.js",
+      "src\\features\\profile\\profile-d.test.js",
+      "src\\features\\profile\\profile-e.test.js",
+      "src\\features\\profile\\profile-f.test.js",
+      "src\\features\\profile\\profile-g.test.js",
+      "src\\features\\profile\\profile-polish.test.js",
+      "src\\features\\profile\\profile.test.js",
+      "src\\features\\schedule\\calendar.test.js"
+    ],
+    "exitCode": 1,
+    "seconds": 18.12
+  }
+]

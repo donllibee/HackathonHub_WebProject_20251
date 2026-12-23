@@ -1,3 +1,4 @@
+import './accountSecurity.css';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -26,7 +27,7 @@ function useSecurityAction() {
   }
   return { busy, error, run };
 }
-export function ChangePasswordForm() {
+export function ChangePasswordForm({ onCancel }) {
   const { user, logout } = useAuth(); const navigate = useNavigate(); const action = useSecurityAction();
   const [values, setValues] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' }); const [errors, setErrors] = useState({});
   function change(event) { setValues(old => ({ ...old, [event.target.name]: event.target.value })); setErrors(old => ({ ...old, [event.target.name]: '' })); }
@@ -36,14 +37,14 @@ export function ChangePasswordForm() {
       setValues({ currentPassword: '', newPassword: '', confirmPassword: '' }); logout(); navigate('/login', { replace: true, state: { securityMessage: 'Đổi mật khẩu thành công. Vui lòng đăng nhập lại.' } });
     });
   }
-  return <form noValidate onSubmit={submit} aria-busy={action.busy} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6"><h2 className="text-xl font-bold">Đổi mật khẩu</h2><ErrorMessage message={action.error} /><fieldset disabled={action.busy} className="space-y-4">
+  return <form noValidate onSubmit={submit} aria-busy={action.busy} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6"><header className="space-y-1 border-b border-slate-100 pb-4"><p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Mật khẩu</p><h2 className="text-xl font-bold">Đổi mật khẩu</h2><p className="text-sm text-slate-600">Dùng mật khẩu riêng cho tài khoản Hackathon Hub.</p></header><ErrorMessage message={action.error} /><fieldset disabled={action.busy} className="space-y-4">
     <PasswordField id="security-current" name="currentPassword" label="Mật khẩu hiện tại" value={values.currentPassword} onChange={change} onBlur={() => setErrors(validatePasswordChange(values))} error={errors.currentPassword} autoComplete="current-password" required />
     <PasswordField id="security-new" name="newPassword" label="Mật khẩu mới" value={values.newPassword} onChange={change} onBlur={() => setErrors(validatePasswordChange(values))} error={errors.newPassword} descriptionId="security-password-rules" autoComplete="new-password" required />
     <PasswordRequirements id="security-password-rules" password={values.newPassword} /><PasswordStrength password={values.newPassword} name={user.name} email={user.email} />
     <PasswordField id="security-confirm" name="confirmPassword" label="Xác nhận mật khẩu mới" value={values.confirmPassword} onChange={change} error={errors.confirmPassword} autoComplete="new-password" required />
-    <p className="text-sm text-slate-600">Thay đổi mật khẩu sẽ vô hiệu hóa các phiên đăng nhập và yêu cầu đổi email đang chờ.</p><Button type="submit" busy={action.busy} disabled={action.busy}>Lưu mật khẩu mới</Button></fieldset></form>;
+    <p className="text-sm text-slate-600">Thay đổi mật khẩu sẽ vô hiệu hóa các phiên đăng nhập và yêu cầu đổi email đang chờ.</p><Button type="submit" busy={action.busy} disabled={action.busy}>Lưu mật khẩu mới</Button>{onCancel && <Button variant="text" onClick={onCancel} disabled={action.busy}>Hủy thay đổi</Button>}</fieldset></form>;
 }
-export function ChangeEmailForm() {
+export function ChangeEmailForm({ onCancel }) {
   const { user } = useAuth(); const action = useSecurityAction();
   const [values, setValues] = useState({ newEmail: '', currentPassword: '' }); const [errors, setErrors] = useState({}); const [success, setSuccess] = useState('');
   function change(event) { setSuccess(''); setValues(old => ({ ...old, [event.target.name]: event.target.value })); setErrors(old => ({ ...old, [event.target.name]: '' })); }
@@ -53,14 +54,25 @@ export function ChangeEmailForm() {
       setValues(old => ({ ...old, currentPassword: '' })); setSuccess('Vui lòng kiểm tra hộp thư của địa chỉ email mới để xác nhận thay đổi.');
     });
   }
-  return <form noValidate onSubmit={submit} aria-busy={action.busy} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6"><h2 className="text-xl font-bold">Thay đổi email</h2><ErrorMessage message={action.error} />{success && <p role="status" className="text-emerald-800">{success}</p>}<fieldset disabled={action.busy} className="space-y-4">
+  return <form noValidate onSubmit={submit} aria-busy={action.busy} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6"><header className="space-y-1 border-b border-slate-100 pb-4"><p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Tài khoản</p><h2 className="text-xl font-bold">Thay đổi email</h2><p className="text-sm text-slate-600">Cập nhật địa chỉ dùng để đăng nhập và khôi phục tài khoản.</p></header><ErrorMessage message={action.error} />{success && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{success}</p>}<fieldset disabled={action.busy} className="space-y-4">
     <label className="block text-sm font-semibold">Email hiện tại<Input value={user.email} readOnly /></label><div><label htmlFor="security-email" className="text-sm font-semibold">Email mới</label><Input id="security-email" type="email" name="newEmail" value={values.newEmail} maxLength={254} onChange={change} onBlur={() => setErrors(validateEmailChange(values, user.email))} autoComplete="email" required aria-invalid={Boolean(errors.newEmail)} aria-describedby={errors.newEmail ? 'security-email-error' : undefined} />{errors.newEmail && <p id="security-email-error" className="text-sm text-red-700">{errors.newEmail}</p>}</div>
-    <PasswordField id="security-email-password" name="currentPassword" label="Mật khẩu hiện tại" value={values.currentPassword} onChange={change} error={errors.currentPassword} autoComplete="current-password" required /><p className="text-sm text-slate-600">Email hiện tại chỉ thay đổi sau khi bạn xác nhận liên kết tại địa chỉ email mới.</p><Button type="submit" busy={action.busy} disabled={action.busy}>Gửi email xác minh</Button></fieldset></form>;
+    <PasswordField id="security-email-password" name="currentPassword" label="Mật khẩu hiện tại" value={values.currentPassword} onChange={change} error={errors.currentPassword} autoComplete="current-password" required /><p className="text-sm text-slate-600">Email hiện tại chỉ thay đổi sau khi bạn xác nhận liên kết tại địa chỉ email mới.</p><Button type="submit" busy={action.busy} disabled={action.busy}>Gửi email xác minh</Button>{onCancel && <Button variant="text" onClick={onCancel} disabled={action.busy}>Hủy thay đổi</Button>}</fieldset></form>;
 }
 export function LogoutAllSection() {
   const { logout } = useAuth(); const navigate = useNavigate(); const action = useSecurityAction();
-  return <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6"><h2 className="text-xl font-bold">Phiên đăng nhập</h2><p>Đăng xuất tất cả phiên đăng nhập của tài khoản, bao gồm thiết bị hiện tại.</p><p className="text-sm text-slate-600">Các thiết bị khác sẽ được yêu cầu đăng nhập lại ở request được bảo vệ tiếp theo. Liên kết đặt lại mật khẩu vẫn được giữ.</p><ErrorMessage message={action.error} /><Button variant="danger" busy={action.busy} disabled={action.busy} onClick={() => { if (window.confirm('Đăng xuất tất cả thiết bị, bao gồm thiết bị hiện tại?')) action.run(logoutAll, () => { logout(); navigate('/login', { replace: true, state: { securityMessage: 'Đã đăng xuất tất cả phiên. Vui lòng đăng nhập lại.' } }); }); }}>Đăng xuất tất cả thiết bị</Button></section>;
+  return <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6"><header className="space-y-1 border-b border-slate-100 pb-4"><p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Thiết bị</p><h2 className="text-xl font-bold">Phiên đăng nhập</h2></header><p>Đăng xuất tất cả phiên đăng nhập của tài khoản, bao gồm thiết bị hiện tại.</p><ErrorMessage message={action.error} /><Button variant="secondary" busy={action.busy} disabled={action.busy} onClick={() => { if (window.confirm('Đăng xuất tất cả thiết bị, bao gồm thiết bị hiện tại?')) action.run(logoutAll, () => { logout(); navigate('/login', { replace: true, state: { securityMessage: 'Đã đăng xuất tất cả phiên. Vui lòng đăng nhập lại.' } }); }); }}>Đăng xuất tất cả thiết bị</Button></section>;
 }
 export default function AccountSecurity() {
-  return <div className="space-y-5"><ChangePasswordForm /><ChangeEmailForm /><LogoutAllSection /></div>;
+  const { user } = useAuth();
+  const [editing, setEditing] = useState('');
+  const triggers = useRef({});
+  const panel = useRef(null);
+  useEffect(() => { if (editing) panel.current?.querySelector('input:not([readonly])')?.focus(); }, [editing]);
+  function cancel() { const previous = editing; setEditing(''); triggers.current[previous]?.focus(); }
+  return <div className="security-settings">
+    <section className="security-group" aria-labelledby="security-login-title"><header><h2 id="security-login-title">Thông tin đăng nhập</h2><p>Quản lý cách bạn truy cập tài khoản Hackathon Hub.</p></header>
+      {[['email', 'Email đăng nhập', user.email, 'Thay đổi email'], ['password', 'Mật khẩu', 'Bảo vệ tài khoản bằng mật khẩu riêng, khó đoán.', 'Đổi mật khẩu']].map(([key, title, description, label]) => <div key={key} className="security-setting"><div className="security-setting-row"><span className="security-setting-icon" aria-hidden="true">{key === 'email' ? '@' : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>}</span><div><h3>{title}</h3><p>{description}</p></div><Button variant="secondary" aria-expanded={editing === key} aria-controls={`security-panel-${key}`} disabled={Boolean(editing)} onClick={event => { triggers.current[key] = event.currentTarget; if (editing === key) cancel(); else setEditing(key); }}>{editing === key ? 'Đóng' : label}</Button></div>{editing === key && <div id={`security-panel-${key}`} ref={panel} className="security-edit-panel">{key === 'email' ? <ChangeEmailForm onCancel={cancel} /> : <ChangePasswordForm onCancel={cancel} />}</div>}</div>)}
+    </section>
+    <LogoutAllSection />
+  </div>;
 }

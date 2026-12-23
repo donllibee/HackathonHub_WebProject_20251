@@ -169,3 +169,10 @@ Email send-fail rollback is conditional and never decrements security versions o
 User adds `onboardingCompleted:Boolean`, **default undefined**. Registration explicitly writes false; completion endpoint atomically sets true and increments profileRevision. Missing field is normalized true for plain/lean/hydrated legacy users and existing Admin/seed-admin, not default false. No bulk migration/date inference/index/collection/progress field. Only explicit false is incomplete; generic profile/privacy/auth updates cannot mutate flag. Onboarding completed is monotonic in this feature: later profile/security/privacy changes do not reset it.
 
 Persist onboarding fields through existing own Profile/Privacy APIs and shared revision, not a draft collection. Required core fields validated from persisted data before false→true CAS, optional social/availability/location/major may be empty, valid defaults for avatar/privacy accepted. Completion writes only flag+revision and preserves profile/privacy/role/security/relations. Already-completed retry does not revalidate permanent completeness. PRO09 old percentage/formula has no active consumer/storage; three completion UI/helper/test files removed. DB CAS/idempotence/hydrated/transaction persistence on actual MongoDB remains unverified until PROFILE Final; unit/HTTP mocks only this turn.
+
+
+### Feature Refinement FR-02/FR-04 (2026-12-23)
+
+Task.dueDate giữ required Date. Không backfill, không đổi/xóa Task cũ null/missing; API đọc vẫn trả an toàn, form sửa để rỗng và yêu cầu bổ sung trước khi lưu. API từ chối tạo/đặt deadline rỗng, bỏ filter deadline=none.
+
+Privacy chỉ còn visibility trong OwnerDTO/PATCH. Các field showEmail/showSocialLinks/showActivity cũ giữ trong schema/document để bảo toàn dữ liệu nhưng không còn điều khiển chia sẻ; policy mới trong API_SPEC thay thế ghi chú cũ. Liên kết cộng đồng được allowlist, email đăng nhập chỉ owner; shared activity/statistics dựa Team.memberIds thực tế. Availability giữ vì public profile vẫn dùng; bỏ editor section trong hồ sơ cá nhân. Không migration/index/dependency mới. FR-05.3 xóa tài khoản chờ quyết định theo lựa chọn trực tiếp của người dùng.

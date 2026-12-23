@@ -1,0 +1,22 @@
+%% End-to-end Data Flow
+%% Purpose: UI mutation qua HTTP và state update
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-01, FR-10, API-39
+%% Source: frontend/src/api/client.js, backend/src/controllers/registration.controller.js
+flowchart LR
+  subgraph Client[Browser]
+    U[User action] --> R[React handler]
+    R --> A[Axios JSON Bearer]
+    S[Response or error state update] --> V[UI render]
+  end
+  subgraph Server[Express server]
+    M[CORS JSON auth onboarding] --> C[Controller validate owner]
+    C --> H[Mongoose query or mutation]
+    E[Route or global error handler]
+    C --> E
+  end
+  A -->|HTTP request| M
+  H --> D[(MongoDB)]
+  D -->|Result| H
+  H -->|JSON data| S
+  E -->|HTTP error message| S

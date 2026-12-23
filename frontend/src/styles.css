@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./assets/brand/brand-tokens.css";
+@import "./product-tokens.css";
 
 @font-face {
   font-family: "Inter";
@@ -56,10 +57,24 @@
   .group:is(:hover, :focus-within) .hh-rail-lockup { display: block; }
   .group:is(:hover, :focus-within) .hh-rail-mark { display: none; }
   .hh-navigation a[aria-current="page"] { box-shadow: inset 3px 0 var(--hh-brand-indigo); }
+  .hh-page-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--hh-spacing-12); }
+  .hh-page-header > div { min-width:0; max-width:100%; }
+  .hh-page-header > div:first-child { flex:1 1 18rem; }
+  .hh-page-title { font-size:var(--hh-title-page); font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+  .hh-page-description { margin-top:var(--hh-spacing-8); color:var(--hh-text-muted); font-size:var(--hh-type-bodySmall-fontSize); line-height:1.6; }
+  .hh-action-group { display:flex; flex-wrap:wrap; align-items:center; gap:var(--hh-spacing-12); overflow-wrap:anywhere; }
+  .hh-icon-action { width:var(--hh-icon-action); height:var(--hh-icon-action); }
+  .hh-icon-navigation { width:var(--hh-icon-navigation); height:var(--hh-icon-navigation); }
   @media (prefers-reduced-motion: reduce) {
     .hh-motion { transition-duration: var(--hh-motion-reduced); }
   }
 }
+
+/* Native modal owns focus containment and background exclusion. */
+.hh-mobile-drawer, .hh-modal-overlay { position:fixed; inset:0; margin:0; border:0; padding:0; width:100%; max-width:none; height:100dvh; max-height:none; background:transparent; color:inherit; }
+.hh-mobile-drawer::backdrop, .hh-modal-overlay::backdrop { background:rgb(15 23 42 / .35); }
+.hh-modal-overlay { padding:var(--hh-spacing-16); }
+.hh-modal-overlay[open] { display:grid; place-items:center; }
 
 /* Text-entry controls use their existing border as the focus indicator.
    Keep native/button/link/checkbox/radio focus indicators unchanged. */

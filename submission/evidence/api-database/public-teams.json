@@ -1,0 +1,17 @@
+{
+  "testCase": "TC-169",
+  "related": "GAP-17; FR-13; NFR-10; API-12",
+  "method": "GET",
+  "path": "/api/hackathons/:id/public-teams",
+  "expectedBusinessStatus": 404,
+  "actualStatus": 500,
+  "body": {
+    "message": "Lỗi máy chủ."
+  },
+  "status": "FAIL",
+  "classification": "Confirmed Application Defect",
+  "environment": "Loopback HTTP; Hackathon.exists double returns null for absent non-archived match; no DB",
+  "archivedLimitation": "Query excludes archived records; no actual archived DB fixture verified",
+  "reproductionConfirmed": true,
+  "cleanup": "server closed; model restored; no persistent fixtures"
+}

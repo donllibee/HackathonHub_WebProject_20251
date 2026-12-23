@@ -1,0 +1,18 @@
+%% Discovery và Tracking
+%% Purpose: Luồng và nhánh lỗi trọng tâm
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-01; FR-08, FR-10, FR-11; API-11, API-39, API-40
+%% Source: backend/src/controllers/registration.controller.js
+flowchart TD
+  Start([Search]) --> List[GET hackathons]
+  List --> Detail[View detail and official link]
+  Detail --> Auth{Authenticated and onboarded?}
+  Auth -->|No| Login[Login and onboarding]
+  Login --> Auth
+  Auth -->|Yes| Save[POST Registration]
+  Save --> Conflict{Duplicate?}
+  Conflict -->|Yes409| Reload[Refresh saved context]
+  Conflict -->|No201| Saved[Confirmed saved snapshot]
+  Reload --> Saved
+  Saved --> Update[PATCH saved or registered]
+  Update --> Done([Tracking self-reported])

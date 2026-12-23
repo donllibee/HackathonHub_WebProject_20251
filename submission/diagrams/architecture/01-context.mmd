@@ -1,0 +1,15 @@
+%% System Context
+%% Purpose: Boundary browser/backend/DB/external
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: MT-01, MT-02, MT-03
+%% Source: frontend/src/main.jsx, backend/src/server.js, backend/src/services/sourceSync.js
+flowchart LR
+  G[Guest] --> SPA[React SPA]
+  U[User / contextual Leader / Assignee] --> SPA
+  A[Admin] --> SPA
+  SPA -->|Axios HTTP JSON Bearer| API[Express API]
+  API --> DB[(MongoDB)]
+  API -->|Account email| B[Brevo]
+  Timer[In-process timer startup + 12h] --> Sync[SourceSync + 13 adapters]
+  Sync --> Sources[Public JSON / HTML / GitHub sources]
+  Sync --> DB

@@ -1,0 +1,17 @@
+%% Registration State Machine
+%% Purpose: Direct replacements và removal, không official registration
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-01; FR-11; API-39, API-40, API-41
+%% Source: backend/src/controllers/registration.controller.js
+stateDiagram-v2
+  [*] --> saved: Create
+  saved --> registered: Owner PATCH
+  registered --> saved: Owner PATCH
+  saved --> saved: Same value allowed
+  registered --> registered: Same value allowed
+  saved --> [*]: Owner DELETE
+  registered --> [*]: Owner DELETE
+  note right of saved
+    Legacy preparing read-normalized saved.
+    No preparing write state.
+  end note

@@ -1,0 +1,31 @@
+%% Saved và Tracking
+%% Purpose: Call order, authority, DB/external, lỗi và response/state
+%% Scope: Current source b35dc0e; static, runtime/rendering unverified
+%% Related: BP-01; FR-10, FR-11; API-39, API-40
+%% Source: frontend/src/features/registrations/RegistrationsContext.jsx, backend/src/controllers/registration.controller.js
+sequenceDiagram
+  actor U as User
+  participant UI as SaveButton and RegistrationsContext
+  participant AX as Axios
+  participant R as Auth onboarding and route
+  participant C as Registration controller
+  participant DB as MongoDB
+  U->>UI: Save hackathon
+  UI->>AX: POST /api/registrations hackathonId
+  AX->>R: Bearer and JSON
+  R->>C: Caller scope
+  C->>DB: H exists visible and create unique owner pair
+  alt Duplicate
+    R-->>UI: 409 then reload context
+  else Created
+    C->>DB: Read H summary
+    C-->>UI: 201 data Registration
+    UI->>UI: Apply confirmed item if session current
+    UI->>AX: GET /api/registrations refresh
+  end
+  U->>UI: Set self-reported status
+  UI->>AX: PATCH /api/registrations/id status
+  AX->>R: Bearer request
+  R->>C: Validated owner
+  C->>DB: FindOneAndUpdate id plus userId
+  C-->>UI: 200 record or404 ownership mismatch
