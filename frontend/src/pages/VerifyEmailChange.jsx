@@ -41,6 +41,6 @@ export default function VerifyEmailChange() {
     <p>Chỉ xác nhận nếu bạn đã yêu cầu thay đổi địa chỉ email đăng nhập HackathonHub. Việc xác nhận sẽ vô hiệu hóa các phiên đăng nhập cũ.</p>
     <ErrorMessage message={error || (!token && !success ? 'Liên kết không hợp lệ, đã hết hạn hoặc đã được sử dụng.' : '')} />
     {success ? <p role="status" className="text-emerald-800">Thay đổi email thành công. Vui lòng đăng nhập lại bằng địa chỉ email mới.</p> : <Button busy={busy} disabled={busy || !token || loading} onClick={confirm}>Xác nhận thay đổi email</Button>}
-    <Link className="block text-indigo-700 underline" to={user ? '/profile' : '/login'}>{user ? 'Trở về hồ sơ' : 'Đăng nhập'}</Link>
+    <Link className="hh-link block" to={user ? '/profile' : '/login'}>{user ? 'Trở về hồ sơ' : 'Đăng nhập'}</Link>
   </section>;
 }

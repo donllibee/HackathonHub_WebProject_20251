@@ -75,6 +75,6 @@ export function EventActionPanel({ item, isOpen }) {
     <p className="hd-action-description">{isOpen ? 'Tìm hiểu thể lệ và hoàn tất đăng ký trên website của ban tổ chức.' : 'Bạn vẫn có thể xem thể lệ và thông tin cập nhật trên website của ban tổ chức.'}</p>
     <a href={item.registrationUrl} target="_blank" rel="noopener noreferrer" className={`${buttonClassName()} hd-official-action`}>{isOpen ? 'Đăng ký chính thức' : 'Website cuộc thi'}<DetailIcon name="external" /></a>
     <p className="hd-external-note">Mở website bên ngoài HackathonHub</p>
-    {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="hd-source-link">Nguồn thông tin<DetailIcon name="external" /></a>}
+    {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="hh-link hd-source-link">Nguồn thông tin<DetailIcon name="external" /></a>}
   </aside>;
 }

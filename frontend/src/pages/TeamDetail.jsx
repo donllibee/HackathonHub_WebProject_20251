@@ -1,3 +1,6 @@
+import { SearchInput, ResetButton, DropdownIcon } from '../components/FilterControls.jsx';
+import DeadlineIcon from '../features/tasks/DeadlineIcon.jsx';
+import TaskDetailModal from '../features/tasks/TaskDetailModal.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -14,6 +17,7 @@ import EmptyState from '../components/EmptyState.jsx';
 import { containDialogFocus } from '../components/dialogFocus.js';
 
 import { taskStatuses as statuses, taskStatusMeta as statusMeta, formatTaskDeadline } from '../features/tasks/taskStatus.js';
+import '../features/tasks/kanban.css';
 const navButtonClass = buttonClassName('secondary', 'compact');
 
 function formatCountdown(expiresAt, nowMs) {
@@ -43,7 +47,12 @@ export default function TeamDetail() {
   const [joinRequests, setJoinRequests] = useState([]), [joinReqError, setJoinReqError] = useState(''), [joinReqBusy, setJoinReqBusy] = useState(false);
   const [visibilityBusy, setVisibilityBusy] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [detail, setDetail] = useState(null), [detailMode, setDetailMode] = useState('view');
+  const detailRef = useRef(null), detailDialogRef = useRef(null), detailCloseRef = useRef(null), detailTrigger = useRef(null), reassignmentRef = useRef(null), teamTitleRef = useRef(null);
+  const [reassignment, setReassignment] = useState(null);
   const [reviewComments, setReviewComments] = useState({});
+  const [review, setReview] = useState(null), [reviewDecision, setReviewDecision] = useState('approve'), [reviewError, setReviewError] = useState('');
+  const reviewRef = useRef(null), reviewCancelRef = useRef(null);
   const editorRef = useRef(null), editorSequence = useRef(0), pending = useRef(null);
   const memberDialogRef = useRef(null), memberCancelRef = useRef(null), memberTrigger = useRef(null);
   const taskFormRef = useRef(null), taskTitleRef = useRef(null), createButtonRef = useRef(null), editorTrigger = useRef(null), assigneePickerRef = useRef(null);
@@ -67,6 +76,7 @@ export default function TeamDetail() {
 
   useEffect(() => {
     setData(null); setEditor(null); editorRef.current = null;
+    setDetail(null); detailRef.current = null; setDetailMode('view'); setReassignment(null); reassignmentRef.current = null;
     pending.current = null; operations.current = {}; inviteVersion.current++;
     clearTimeout(copiedTimer.current);
     setBusy(false); setInviteBusy(false); setVisibilityBusy(false); setJoinReqBusy(false); setNotice('');
@@ -75,6 +85,7 @@ export default function TeamDetail() {
     setTaskQuery(''); setAssigneeFilter(''); setOverdueOnly(false);
     setInviteState({ hasActiveCode: false, expiresAt: null, code: '' });
     setInviteError(''); setCopied(false); setReviewComments({});
+    setReview(null); reviewRef.current = null; setReviewError('');
     setJoinRequests([]); setJoinReqError('');
   }, [context]);
   useEffect(() => {
@@ -118,7 +129,7 @@ export default function TeamDetail() {
   useEffect(() => {
     if (!editor) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    taskFormRef.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+    if (!editor.task) taskFormRef.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
     taskTitleRef.current?.focus({ preventScroll: true });
   }, [editor]);
 
@@ -155,6 +166,54 @@ export default function TeamDetail() {
       if (isCurrent(memberAction.context) && trigger?.isConnected) trigger.focus();
     };
   }, [memberAction]);
+
+  useEffect(() => {
+    if (!detail || detail.context !== context) return;
+    const element = detailDialogRef.current, trigger = detailTrigger.current;
+    const overflow = document.body.style.overflow;
+    element.showModal(); detailCloseRef.current?.focus();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      element.close(); document.body.style.overflow = overflow;
+      if (isCurrent(detail.context)) {
+        (trigger?.isConnected ? trigger : createButtonRef.current || teamTitleRef.current)?.focus();
+      }
+    };
+  }, [detail, context]);
+  useEffect(() => {
+    if (detailMode === 'edit') taskTitleRef.current?.focus({ preventScroll: true });
+    else if (detailMode === 'review') reviewCancelRef.current?.focus();
+    else if (detail && detailMode !== 'edit') detailCloseRef.current?.focus();
+  }, [detailMode, detail]);
+
+  function openDetail(task, trigger) {
+    if (pending.current || !isCurrent(context)) return;
+    if (editorRef.current) closeEditor(editorRef.current.key);
+    const next = { taskId: task._id, context };
+    detailTrigger.current = trigger; detailRef.current = next;
+    setError(''); setDetailMode('view'); setDetail(next);
+  }
+  function closeDetail() {
+    if (pending.current) return;
+    if (editorRef.current) closeEditor(editorRef.current.key);
+    detailRef.current = null; setDetail(null); setDetailMode('view');
+    reviewRef.current = null; setReview(null); setReviewError('');
+    setReassignment(null); reassignmentRef.current = null;
+  }
+  function changeDetailMode(mode) {
+    if (pending.current || !isCurrent(context) || detailRef.current?.context !== context) return;
+    setError(''); setDetailMode(mode);
+  }
+  function openReview(task) {
+    if (!leader || task.status !== 'in_review' || pending.current || !isCurrent(context)) return;
+    const next = { task, context };
+    reviewRef.current = next;
+    setReviewDecision('approve'); setReviewError(''); setReview(next); changeDetailMode('review');
+  }
+  function closeReview() {
+    if (pending.current) return;
+    reviewRef.current = null; setReview(null); setReviewError(''); changeDetailMode('view');
+  }
 
   function openLeaveModal(event) {
     if (!isCurrent(context) || pending.current || !member || leader) return;
@@ -201,6 +260,8 @@ export default function TeamDetail() {
   }
 
   function openEditor(task, trigger) {
+    if (!leader || pending.current || !isCurrent(context)) return;
+    if (task) changeDetailMode('edit');
     const next = { key: ++editorSequence.current, task };
     editorTrigger.current = trigger; editorRef.current = next; setEditor(next);
     setEditorAssigneeId(task?.assigneeId || user?._id || data?.team.leaderId || '');
@@ -210,6 +271,7 @@ export default function TeamDetail() {
     if (editorRef.current?.key !== key) return;
     editorRef.current = null; setEditor(null);
     setAssigneePickerOpen(false);
+    if (detailRef.current) { setDetailMode('view'); detailCloseRef.current?.focus(); return; }
     const trigger = editorTrigger.current;
     (trigger?.isConnected ? trigger : createButtonRef.current)?.focus();
   }
@@ -226,19 +288,31 @@ export default function TeamDetail() {
     catch (e) { if (isCurrent(request)) setError(e.response?.data?.message || 'Không kết nối được máy chủ.'); }
     finally { if (pending.current === request && isCurrent(request)) { pending.current = null; setBusy(false); } }
   }
-  function submitReview(task, decision) {
+  async function submitReview(event) {
+    event.preventDefault();
+    const draft = reviewRef.current;
+    if (!draft || draft.context !== context || !isCurrent(context) || pending.current || !leader) return;
+    const { task } = draft, decision = reviewDecision;
+    if (!data.tasks.some(item => item._id === task._id && item.status === 'in_review')) return;
     const comment = (reviewComments[task._id] || '').trim();
     if (!comment) {
-      setError('Vui lòng nhập nhận xét trước khi chấp nhận hoặc không chấp nhận công việc.');
+      setReviewError('Vui lòng nhập nhận xét trước khi chấp nhận hoặc không chấp nhận công việc.');
       return;
     }
-    act(
-      () => teamsApi.reviewTask(id, task._id, decision, comment),
-      () => setReviewComments(prev => ({ ...prev, [task._id]: '' })),
-      decision === 'approve'
-        ? `Đã duyệt hoàn thành công việc “${task.title}”.`
-        : `Đã trả công việc “${task.title}” về Đang thực hiện kèm nhận xét.`
-    );
+    const request = context; pending.current = request;
+    setBusy(true); setReviewError(''); setError(''); setNotice('');
+    try {
+      await teamsApi.reviewTask(id, task._id, decision, comment);
+      if (!isCurrent(request) || reviewRef.current !== draft) return;
+      setReviewComments(prev => ({ ...prev, [task._id]: '' }));
+      reviewRef.current = null; setReview(null); detailRef.current = null; setDetail(null); setDetailMode('view');
+      setNotice(decision === 'approve' ? `Đã duyệt hoàn thành công việc “${task.title}”.` : `Đã trả công việc “${task.title}” về Đang thực hiện kèm nhận xét.`);
+      setRevision(v => v + 1);
+    } catch (e) {
+      if (isCurrent(request) && reviewRef.current === draft) setReviewError(e.response?.data?.message || 'Không kết nối được máy chủ.');
+    } finally {
+      if (pending.current === request && isCurrent(request)) { pending.current = null; setBusy(false); }
+    }
   }
   async function generateInvite() {
     if (operations.current.invite || !isCurrent(context)) return;
@@ -335,6 +409,111 @@ export default function TeamDetail() {
     (!assigneeFilter || task.assigneeId === assigneeFilter) &&
     (!overdueOnly || (task.status !== 'done' && task.dueDate && new Date(task.dueDate) < now)));
   function resetFilters() { setTaskQuery(''); setAssigneeFilter(''); setOverdueOnly(false); }
+  const detailTask = detail?.context === context ? data?.tasks.find(task => task._id === detail.taskId) : null;
+  useEffect(() => {
+    if (detail && data && !detailTask && !pending.current) closeDetail();
+  }, [detail, data, detailTask]);
+  const taskEditor = leader && data && editor && (() => {
+        const orderedMembers = [
+          ...data.team.members.filter(m => m._id === user?._id),
+          ...data.team.members.filter(m => m._id !== user?._id),
+        ];
+        const currentAssigneeId = editorAssigneeId || editing?.assigneeId || user?._id || data.team.leaderId;
+        const assigneeLocked = editing?.status === 'done';
+        const selectedMember = orderedMembers.find(m => m._id === (assigneeLocked ? editing.assigneeId : currentAssigneeId));
+        return <form ref={taskFormRef} key={editor.key} className="grid min-w-0 scroll-mt-4 gap-3 rounded-xl border border-indigo-200 bg-white p-5 shadow-sm" onSubmit={e => {
+          e.preventDefault(); if (pending.current || !isCurrent(context)) return;
+          const input = Object.fromEntries(new FormData(e.currentTarget));
+          if (assigneeLocked) delete input.assigneeId;
+          input.dueDate = new Date(input.dueDate).toISOString();
+          if (editing && input.assigneeId && input.assigneeId !== editing.assigneeId) {
+            const draft = { input, key: editor.key, taskId: editing._id, context };
+            reassignmentRef.current = draft; setReassignment(draft); changeDetailMode('reassign'); return;
+          }
+          const key = editor.key;
+          act(() => teamsApi.saveTask(id, editing?._id, input), () => closeEditor(key));
+        }}><h2 className="text-lg font-bold">{editing ? 'Sửa Task' : 'Tạo Task'}</h2>
+          <label className="min-w-0 text-sm font-medium text-slate-700">Tiêu đề <Input density="standard" ref={taskTitleRef} name="title" required maxLength={200} defaultValue={editing?.title || ''} /></label>
+          <label className="min-w-0 text-sm font-medium text-slate-700">Mô tả <Input as="textarea" density="standard" className="font-normal" name="description" maxLength={10000} rows={3} defaultValue={editing?.description || ''} /></label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="relative min-w-0" ref={assigneePickerRef}>
+              <span id="task-assignee-label" className="block text-sm font-medium text-slate-700">Người nhận nhiệm vụ</span>
+              <input type="hidden" name="assigneeId" disabled={assigneeLocked} value={selectedMember?._id || ''} />
+              <button
+                type="button"
+                disabled={assigneeLocked}
+                aria-haspopup="listbox"
+                aria-labelledby="task-assignee-label task-assignee-value"
+                aria-expanded={assigneePickerOpen}
+                onClick={() => setAssigneePickerOpen(open => !open)}
+                className="hh-input mt-2 flex min-h-[var(--hh-control-standard)] w-full min-w-0 items-center justify-between gap-2 border bg-white px-3 py-2 text-left text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60"
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  {selectedMember && <Avatar name={selectedMember.name} color={selectedMember.avatarColor} size="sm" />}
+                  <span id="task-assignee-value" className="min-w-0 truncate font-medium">
+                    {selectedMember ? selectedMember.name : assigneeLocked ? editing.formerAssigneeLabel || 'someone we used to know' : 'Chọn người nhận'}
+                    {selectedMember?._id === user?._id && <span className="ml-1.5 text-xs font-semibold text-indigo-700">(Bạn)</span>}
+                  </span>
+                </span>
+                <DropdownIcon expanded={assigneePickerOpen} />
+              </button>
+              {assigneePickerOpen && !assigneeLocked && (
+                <div
+                  role="listbox"
+                  aria-label="Bảng chọn người nhận nhiệm vụ"
+                  onKeyDown={event => {
+                    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+                    event.preventDefault();
+                    const options = [...event.currentTarget.querySelectorAll('[role="option"]')];
+                    const index = options.indexOf(document.activeElement);
+                    const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+                    options[next]?.focus();
+                  }}
+                  className="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg"
+                >
+                  <div className="grid gap-1">
+                    {orderedMembers.map(member => {
+                      const selected = member._id === selectedMember?._id;
+                      const isSelf = member._id === user?._id;
+                      const isLeader = member._id === data.team.leaderId;
+                      return (
+                        <button
+                          key={member._id}
+                          type="button"
+                          role="option"
+                          aria-selected={selected}
+                          onClick={() => {
+                            setEditorAssigneeId(member._id);
+                            setAssigneePickerOpen(false);
+                            assigneePickerRef.current?.querySelector?.('[aria-haspopup="listbox"]')?.focus();
+                          }}
+                          className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm motion-safe:transition-colors ${selected ? 'bg-indigo-50 text-indigo-900 ring-1 ring-indigo-200' : 'text-slate-700 hover:bg-slate-50'}`}
+                        >
+                          <span className="flex min-w-0 items-center gap-2.5">
+                            <Avatar name={member.name} color={member.avatarColor} size="sm" />
+                            <span className="min-w-0">
+                              <span className="flex flex-wrap items-center gap-1.5 font-medium text-slate-900">
+                                <span className="truncate">{member.name}</span>
+                                {isSelf && <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-800">Bạn</span>}
+                                {isLeader && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">Trưởng nhóm</span>}
+                              </span>
+                              {member.email && <span className="block truncate text-xs text-slate-500">{member.email}</span>}
+                            </span>
+                          </span>
+                          {selected && <span aria-hidden="true" className="shrink-0 font-bold text-indigo-700">✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+            <label className="min-w-0 text-sm font-medium text-slate-700">Hạn hoàn thành <Input density="standard" className="font-normal" name="dueDate" type="datetime-local" required aria-describedby={editing ? 'task-deadline-help' : undefined} onInvalid={e => e.target.setCustomValidity('Vui lòng chọn hạn hoàn thành hợp lệ.')} onInput={e => e.target.setCustomValidity('')} defaultValue={editing?.dueDate && Number.isFinite(new Date(editing.dueDate).getTime()) ? new Date(new Date(editing.dueDate).getTime() - new Date(editing.dueDate).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''} /></label>
+          </div>
+          {editing && <p id="task-deadline-help" className="text-sm text-slate-600">Mỗi công việc cần có hạn hoàn thành. Với công việc cũ chưa có thời hạn, hãy bổ sung trước khi lưu.</p>}
+          <div className={editing ? "task-detail-actions" : "flex flex-wrap gap-3 pt-1"}><Button variant="secondary" disabled={busy} onClick={() => closeEditor(editor.key)}>Hủy</Button><Button type="submit" busy={busy}>Lưu Task</Button></div>
+        </form>;
+      })();
   return <section className="min-w-0 space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Link className={navButtonClass} to={returnTo || "/teams"}>{returnTo ? "← Công việc" : "← Đội thi"}</Link>
@@ -345,7 +524,7 @@ export default function TeamDetail() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 basis-72">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="hh-page-title">{data.team.name}</h1>
+            <h1 ref={teamTitleRef} tabIndex={-1} className="hh-page-title">{data.team.name}</h1>
             <Badge className={`${isPublic ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-slate-100 text-slate-700 ring-slate-200'}`}>
               {isPublic ? 'Công khai' : 'Riêng tư'}
             </Badge>
@@ -511,151 +690,49 @@ export default function TeamDetail() {
         </div>
         <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-200" aria-hidden="true"><div className="h-full bg-indigo-700 motion-safe:transition-all" style={{ width: `${progress}%` }} /></div>
       </div>
-      {leader && editor && (() => {
-        const orderedMembers = [
-          ...data.team.members.filter(m => m._id === user?._id),
-          ...data.team.members.filter(m => m._id !== user?._id),
-        ];
-        const currentAssigneeId = editorAssigneeId || editing?.assigneeId || user?._id || data.team.leaderId;
-        const assigneeLocked = editing?.status === 'done';
-        const selectedMember = orderedMembers.find(m => m._id === (assigneeLocked ? editing.assigneeId : currentAssigneeId));
-        return <form ref={taskFormRef} key={editor.key} className="grid min-w-0 scroll-mt-4 gap-3 rounded-xl border border-indigo-200 bg-white p-5 shadow-sm" onSubmit={e => {
-          e.preventDefault(); if (pending.current || !isCurrent(context)) return;
-          const input = Object.fromEntries(new FormData(e.currentTarget));
-          if (assigneeLocked) delete input.assigneeId;
-          input.dueDate = new Date(input.dueDate).toISOString();
-          if (editing && input.assigneeId && input.assigneeId !== editing.assigneeId && !window.confirm('Giao cho người khác sẽ đưa Task về Cần làm và xóa nhận xét duyệt cũ. Tiếp tục?')) return;
-          const key = editor.key;
-          act(() => teamsApi.saveTask(id, editing?._id, input), () => closeEditor(key));
-        }}><h2 className="text-lg font-bold">{editing ? 'Sửa Task' : 'Tạo Task'}</h2>
-          <label className="min-w-0 text-sm font-medium text-slate-700">Tiêu đề <Input density="standard" ref={taskTitleRef} name="title" required maxLength={200} defaultValue={editing?.title || ''} /></label>
-          <label className="min-w-0 text-sm font-medium text-slate-700">Mô tả <Input as="textarea" density="standard" className="font-normal" name="description" maxLength={10000} rows={3} defaultValue={editing?.description || ''} /></label>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="relative min-w-0" ref={assigneePickerRef}>
-              <span id="task-assignee-label" className="block text-sm font-medium text-slate-700">Người nhận nhiệm vụ</span>
-              <input type="hidden" name="assigneeId" disabled={assigneeLocked} value={selectedMember?._id || ''} />
-              <button
-                type="button"
-                disabled={assigneeLocked}
-                aria-haspopup="listbox"
-                aria-labelledby="task-assignee-label task-assignee-value"
-                aria-expanded={assigneePickerOpen}
-                onClick={() => setAssigneePickerOpen(open => !open)}
-                className="mt-1 flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-900 hover:border-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60"
-              >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  {selectedMember && <Avatar name={selectedMember.name} color={selectedMember.avatarColor} size="sm" />}
-                  <span id="task-assignee-value" className="min-w-0 truncate font-medium">
-                    {selectedMember ? selectedMember.name : assigneeLocked ? editing.formerAssigneeLabel || 'someone we used to know' : 'Chọn người nhận'}
-                    {selectedMember?._id === user?._id && <span className="ml-1.5 text-xs font-semibold text-indigo-700">(Bạn)</span>}
-                  </span>
-                </span>
-                <span aria-hidden="true" className="shrink-0 text-xs text-slate-500">{assigneePickerOpen ? '▴' : '▾'}</span>
-              </button>
-              {assigneePickerOpen && !assigneeLocked && (
-                <div
-                  role="listbox"
-                  aria-label="Bảng chọn người nhận nhiệm vụ"
-                  onKeyDown={event => {
-                    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
-                    event.preventDefault();
-                    const options = [...event.currentTarget.querySelectorAll('[role="option"]')];
-                    const index = options.indexOf(document.activeElement);
-                    const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 : (index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
-                    options[next]?.focus();
-                  }}
-                  className="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg"
-                >
-                  <div className="grid gap-1">
-                    {orderedMembers.map(member => {
-                      const selected = member._id === selectedMember?._id;
-                      const isSelf = member._id === user?._id;
-                      const isLeader = member._id === data.team.leaderId;
-                      return (
-                        <button
-                          key={member._id}
-                          type="button"
-                          role="option"
-                          aria-selected={selected}
-                          onClick={() => {
-                            setEditorAssigneeId(member._id);
-                            setAssigneePickerOpen(false);
-                            assigneePickerRef.current?.querySelector?.('[aria-haspopup="listbox"]')?.focus();
-                          }}
-                          className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm motion-safe:transition-colors ${selected ? 'bg-indigo-50 text-indigo-900 ring-1 ring-indigo-200' : 'text-slate-700 hover:bg-slate-50'}`}
-                        >
-                          <span className="flex min-w-0 items-center gap-2.5">
-                            <Avatar name={member.name} color={member.avatarColor} size="sm" />
-                            <span className="min-w-0">
-                              <span className="flex flex-wrap items-center gap-1.5 font-medium text-slate-900">
-                                <span className="truncate">{member.name}</span>
-                                {isSelf && <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-800">Bạn</span>}
-                                {isLeader && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">Trưởng nhóm</span>}
-                              </span>
-                              {member.email && <span className="block truncate text-xs text-slate-500">{member.email}</span>}
-                            </span>
-                          </span>
-                          {selected && <span aria-hidden="true" className="shrink-0 font-bold text-indigo-700">✓</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-            <label className="min-w-0 text-sm font-medium text-slate-700">Hạn hoàn thành <Input density="standard" className="font-normal" name="dueDate" type="datetime-local" required aria-describedby="task-deadline-help" onInvalid={e => e.target.setCustomValidity('Vui lòng chọn hạn hoàn thành hợp lệ.')} onInput={e => e.target.setCustomValidity('')} defaultValue={editing?.dueDate && Number.isFinite(new Date(editing.dueDate).getTime()) ? new Date(new Date(editing.dueDate).getTime() - new Date(editing.dueDate).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''} /></label>
-          </div>
-          <p id="task-deadline-help" className="text-sm text-slate-600">Mỗi công việc cần có hạn hoàn thành. Với công việc cũ chưa có thời hạn, hãy bổ sung trước khi lưu.</p>
-          <div className="flex flex-wrap gap-3 pt-1"><Button type="submit" busy={busy}>Lưu Task</Button><Button variant="secondary" onClick={() => closeEditor(editor.key)}>Hủy</Button></div>
-        </form>;
-      })()}
-      {totalTasks > 0 && <div className="grid min-w-0 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
-        <label className="min-w-0 text-sm">Tìm Task<Input density="compact" value={taskQuery} onChange={e => setTaskQuery(e.target.value)} placeholder="Theo tiêu đề…" /></label>
+      {!editing && taskEditor}
+      {totalTasks > 0 && <div className="hh-filter-toolbar sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
+        <label className="min-w-0 text-sm">Tìm Task<SearchInput value={taskQuery} onChange={e => setTaskQuery(e.target.value)} placeholder="Theo tiêu đề…" /></label>
         <label className="min-w-0 text-sm">Người được giao<Input density="compact" as="select" value={assigneeFilter} onChange={e => setAssigneeFilter(e.target.value)}><option value="">Tất cả thành viên</option>{data.team.members.some(member => member._id === user?._id) && <option value={user._id}>Việc của tôi ({user.name})</option>}{data.team.members.filter(member => member._id !== user?._id).map(member => <option key={member._id} value={member._id}>{member.name}</option>)}</Input></label>
         <label className="flex items-center gap-2 self-end py-3 text-sm"><input type="checkbox" checked={overdueOnly} onChange={e => setOverdueOnly(e.target.checked)} />Chỉ hiện quá hạn</label>
-        <div className="flex items-end">{hasFilter && <Button variant="secondary" onClick={resetFilters}>Đặt lại</Button>}</div>
+        <div className="flex items-end">{hasFilter && <ResetButton onClick={resetFilters}>Đặt lại</ResetButton>}</div>
       </div>}
-      {!totalTasks ? <EmptyState title="Đội chưa có Task." hint={leader ? 'Bấm “+ Tạo Task” để giao việc đầu tiên.' : 'Trưởng nhóm chưa tạo công việc nào.'} /> : !filteredTasks.length ? <div><EmptyState title="Không có Task nào khớp bộ lọc." /><Button variant="text" onClick={resetFilters}>Đặt lại bộ lọc</Button></div> : <>
+      {!totalTasks ? <EmptyState title="Đội chưa có Task." hint={leader ? 'Bấm “+ Tạo Task” để giao việc đầu tiên.' : 'Trưởng nhóm chưa tạo công việc nào.'} /> : !filteredTasks.length ? <div><EmptyState title="Không có Task nào khớp bộ lọc." /><ResetButton onClick={resetFilters}>Đặt lại bộ lọc</ResetButton></div> : <>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{Object.entries(statuses).map(([status, label]) => <section className="min-w-0 space-y-3 rounded-xl bg-slate-100/90 p-3.5" key={status}><h2 className="flex items-center justify-between gap-2 text-sm font-bold text-slate-800"><span className="inline-flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${statusMeta[status].dot}`} aria-hidden="true" />{label}</span><span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-700 shadow-sm">{filteredTasks.filter(task => task.status === status).length}</span></h2>{filteredTasks.filter(t => t.status === status).map(task => {
-        const isAssignee = task.assigneeId === user?._id;
-        return <article key={task._id} className="min-w-0 space-y-3 [overflow-wrap:anywhere] rounded-xl border border-slate-200 bg-white p-4 motion-safe:transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-indigo-200">
-          <h3 className="font-bold text-slate-900">{task.title}</h3>
-          {task.description && (task.description.length > 180 ? <details className="text-sm text-slate-600"><summary className="cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-indigo-700"><span className="line-clamp-3 whitespace-pre-wrap">{task.description}</span><span className="mt-1 block font-medium text-indigo-700">Đọc đầy đủ mô tả</span></summary><p className="mt-2 whitespace-pre-wrap">{task.description}</p></details> : <p className="whitespace-pre-wrap text-sm text-slate-600">{task.description}</p>)}
-          {task.status !== 'done' && task.lastReviewDecision === 'rejected' && task.reviewComment && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-800">
-              <p className="font-semibold">Nhận xét lần duyệt trước (yêu cầu chỉnh sửa):</p>
-              <p className="mt-0.5 whitespace-pre-wrap">{task.reviewComment}</p>
-            </div>
-          )}
-          {task.status === 'done' && task.reviewComment && (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-800">
-              <p className="font-semibold">Nhận xét duyệt:</p>
-              <p className="mt-0.5 whitespace-pre-wrap">{task.reviewComment}</p>
-            </div>
-          )}
-          <div className="space-y-1 text-sm">
-            {(() => {
-              const assignee = task.assigneeId ? data.team.members.find(m => m._id === task.assigneeId) : null;
-              if (assignee) return <p><ProfileLink member={assignee} appearance="assignee" /></p>;
-              return <p className="inline-flex items-center gap-1.5 text-xs italic text-slate-500">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[11px] font-bold not-italic text-slate-600" aria-hidden="true">?</span>
-                <span>{task.formerAssigneeLabel || 'someone we used to know'}</span>
-              </p>;
-            })()}
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span>{task.dueDate && Number.isFinite(new Date(task.dueDate).getTime()) ? formatTaskDeadline(new Date(task.dueDate)) : 'Chưa bổ sung thời hạn'}</span>
-              {task.status !== 'done' && task.dueDate && new Date(task.dueDate) < now && <span className="inline-flex rounded-full bg-red-50 px-2 py-0.5 font-semibold text-red-700 ring-1 ring-red-200">Quá hạn</span>}
-            </div>
-          </div>
-
+        const assignee = data.team.members.find(item => item._id === task.assigneeId);
+        return <button key={task._id} type="button" aria-haspopup="dialog" onClick={event => openDetail(task, event.currentTarget)}
+          className="kanban-card w-full min-w-0 rounded-xl border border-slate-200 bg-white text-left shadow-sm motion-safe:transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700">
+          <span className="kanban-card-title line-clamp-2 font-bold text-slate-900">{task.title}</span>
+          <span className="kanban-card-assignee flex min-w-0 items-center gap-2 text-sm text-slate-600">
+            <Avatar name={assignee?.name || '?'} color={assignee?.avatarColor} size="sm" />
+            <span className="truncate">{assignee?.name || task.formerAssigneeLabel || 'someone we used to know'}</span>
+          </span>
+          <span className="kanban-card-meta flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
+            <span className="task-deadline-row"><DeadlineIcon /><span className="sr-only">Hạn hoàn thành</span>
+              <time dateTime={task.dueDate || undefined}>{task.dueDate && Number.isFinite(new Date(task.dueDate).getTime()) ? formatTaskDeadline(new Date(task.dueDate)) : 'Chưa bổ sung thời hạn'}</time>
+              {task.status !== 'done' && task.dueDate && new Date(task.dueDate) < now && <Badge className="task-deadline-badge bg-red-50 text-red-700 ring-red-200">Quá hạn</Badge>}
+            </span>
+            {task.reviewComment && (task.status === 'done' || task.lastReviewDecision === 'rejected') && <span className="shrink-0 font-semibold text-indigo-700" aria-label={task.status === 'done' ? 'Nhận xét duyệt' : 'Yêu cầu chỉnh sửa'} title={task.status === 'done' ? 'Nhận xét duyệt' : 'Yêu cầu chỉnh sửa'}>↳</span>}
+          </span>
+        </button>;
+      })}</section>)}</div></>}
+    </>}
+    {detail && detail.context === context && detailTask && <TaskDetailModal dialogRef={detailDialogRef}
+      task={detailTask} team={data.team} asOf={now.toISOString()} closeRef={detailCloseRef} onClose={closeDetail} busy={busy} error={error}
+      assignee={(() => { const assignee = data.team.members.find(item => item._id === detailTask.assigneeId); return assignee ? <ProfileLink member={assignee} appearance="assignee" /> : detailTask.formerAssigneeLabel || 'someone we used to know'; })()}
+      showDetails={detailMode !== 'edit' && detailMode !== 'reassign'}
+      showFeedback={detailTask.status === 'done' || detailTask.lastReviewDecision === 'rejected'}
+      footer={detailMode === 'view' ? <>
+          {leader && <><Button variant="secondary" disabled={busy} onClick={event => openEditor(detailTask, event.currentTarget)}>Sửa</Button><Button variant="dangerGhost" disabled={busy} onClick={() => changeDetailMode('delete')}>Xóa Task</Button></>}
+          {(() => { const task = detailTask, isAssignee = task.assigneeId === user?._id; return <>
           {task.status === 'todo' && (
-            <div className="border-t border-slate-100 pt-2.5">
+            <div className="flex min-h-11 items-center [&>p]:text-xs [&>p]:text-slate-500">
               {isAssignee ? (
                 <Button density="compact" variant="primary"
                   type="button"
                   disabled={busy}
                   onClick={() => act(() => teamsApi.status(id, task._id, 'in_progress'), null, `Đã nhận việc “${task.title}”.`)}
-                  className="w-full"
+
                 >
                   Nhận việc
                 </Button>
@@ -666,13 +743,13 @@ export default function TeamDetail() {
           )}
 
           {task.status === 'in_progress' && (
-            <div className="border-t border-slate-100 pt-2.5">
+            <div className="flex min-h-11 items-center [&>p]:text-xs [&>p]:text-slate-500">
               {isAssignee ? (
                 <Button density="compact" variant="primary"
                   type="button"
                   disabled={busy}
                   onClick={() => act(() => teamsApi.status(id, task._id, 'in_review'), null, `Đã gửi nhắc duyệt hoàn thành cho “${task.title}”.`)}
-                  className="w-full"
+
                 >
                   Gửi duyệt
                 </Button>
@@ -683,60 +760,66 @@ export default function TeamDetail() {
           )}
 
           {task.status === 'in_review' && (
-            <div className="space-y-2 border-t border-slate-100 pt-2.5">
-              {leader ? (
-                <>
-                  <label className="block text-xs font-medium text-slate-700">
-                    Nhận xét duyệt (bắt buộc)
-                    <Input as="textarea" density="standard"
-                      rows={2}
-                      maxLength={2000}
-                      value={reviewComments[task._id] || ''}
-                      onChange={e => setReviewComments(prev => ({ ...prev, [task._id]: e.target.value }))}
-                      placeholder="Nhập nhận xét khi chấp nhận hoặc yêu cầu làm lại…"
-                      className="font-normal"
-                    />
-                  </label>
-                  <div className="flex flex-wrap gap-1.5">
-                    <Button density="compact" variant="primary"
-                      type="button"
-                      disabled={busy}
-                      onClick={() => submitReview(task, 'approve')}
-                      className="flex-1"
-                    >
-                      Chấp nhận
-                    </Button>
-                    <Button density="compact" variant="danger"
-                      type="button"
-                      disabled={busy}
-                      onClick={() => submitReview(task, 'reject')}
-                      className="flex-1"
-                    >
-                      Không chấp nhận
-                    </Button>
-                  </div>
-                </>
-              ) : (
-                <p className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
-                  Đang chờ Trưởng nhóm duyệt hoàn thành
-                </p>
-              )}
-            </div>
+            leader ? <Button  disabled={busy} onClick={() => openReview(task)}>Duyệt Task</Button>
+              : <p className="flex min-h-11 items-center text-xs text-slate-500">Đang chờ Trưởng nhóm duyệt hoàn thành</p>
           )}
 
-          {leader && task.status === 'done' && <Button variant="secondary" busy={busy} onClick={() => {
-            const isFormer = !task.assigneeId || !data.team.members.some(m => m._id === task.assigneeId);
-            const message = isFormer
-              ? 'Mở lại Task sẽ đưa về Đang thực hiện, giao lại cho Trưởng nhóm và xóa nhận xét duyệt cũ. Tiếp tục?'
-              : 'Mở lại Task sẽ đưa về Đang thực hiện và xóa nhận xét duyệt cũ. Tiếp tục?';
-            if (window.confirm(message)) {
-              act(() => teamsApi.reopenTask(id, task._id), null, `Đã mở lại công việc “${task.title}”.`);
-            }
-          }}>Mở lại</Button>}
-          {leader && <div className="flex flex-wrap gap-3 border-t border-slate-100 pt-2"><Button variant="text" onClick={event => openEditor(task, event.currentTarget)}>Sửa</Button><Button variant="text" className="text-red-700 hover:text-red-800" disabled={busy} onClick={() => { if (window.confirm(`Xóa Task “${task.title}”? Thao tác không thể hoàn tác.`)) act(() => teamsApi.deleteTask(id, task._id)); }}>Xóa Task</Button></div>}
-        </article>;
-      })}</section>)}</div></>}
-    </>}
+          {leader && task.status === 'done' && <Button variant="secondary" disabled={busy} onClick={() => changeDetailMode('reopen')}>Mở lại</Button>}
+          {task.status === 'done' && !leader && <p className="text-sm text-slate-500">Công việc đã hoàn thành</p>}
+
+          </>; })()}
+        </> : null}
+      aria-modal="true" aria-labelledby="task-detail-title" onKeyDown={event => {
+        if (event.key === 'Escape' && assigneePickerOpen) { event.preventDefault(); event.stopPropagation(); setAssigneePickerOpen(false); assigneePickerRef.current?.querySelector?.('[aria-haspopup="listbox"]')?.focus(); return; }
+      }} onCancel={event => { event.preventDefault(); closeDetail(); }}
+      >
+      {detailMode === 'edit' || detailMode === 'reassign' ? <>
+        <div hidden={detailMode !== 'edit'}>{taskEditor}</div>
+        {detailMode === 'reassign' && <div className="space-y-4">
+          <p>Giao cho người khác sẽ đưa Task về Cần làm và xóa nhận xét duyệt cũ. Tiếp tục?</p>
+          <div className="task-detail-actions"><Button variant="secondary" disabled={busy} onClick={() => changeDetailMode('edit')}>Hủy</Button>
+            <Button busy={busy} onClick={() => {
+              const draft = reassignmentRef.current;
+              if (!leader || !draft || !isCurrent(draft.context) || draft.context !== context || editorRef.current?.key !== draft.key) return;
+              act(() => teamsApi.saveTask(id, draft.taskId, draft.input), () => { closeEditor(draft.key); reassignmentRef.current = null; setReassignment(null); });
+            }}>Xác nhận giao lại</Button></div>
+          {reassignment && <p className="text-sm text-slate-500">{reassignment.input.title}</p>}
+        </div>}
+      </> : <>
+        {detailMode === 'review' && review && leader && <>
+      <form onSubmit={submitReview} className="space-y-4">
+        <h2 id="task-review-heading" className="text-lg font-bold text-slate-900">Duyệt Task</h2>
+        <fieldset disabled={busy} className="space-y-2">
+          <legend className="text-sm font-semibold text-slate-700">Kết quả duyệt</legend>
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm"><input type="radio" name="decision" value="approve" checked={reviewDecision === 'approve'} onChange={() => setReviewDecision('approve')} />Chấp nhận</label>
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm"><input type="radio" name="decision" value="reject" checked={reviewDecision === 'reject'} onChange={() => setReviewDecision('reject')} />Yêu cầu sửa</label>
+        </fieldset>
+        {reviewDecision === 'reject' && <p className="text-xs text-slate-600">Task sẽ trở về Đang thực hiện kèm nhận xét.</p>}
+        <label className="block text-sm font-medium text-slate-700">Nhận xét duyệt (bắt buộc)
+          <Input as="textarea" density="standard" rows={4} required maxLength={2000} disabled={busy}
+            value={reviewComments[review.task._id] || ''} onChange={event => setReviewComments(prev => ({ ...prev, [review.task._id]: event.target.value }))}
+            aria-describedby={reviewError ? 'task-review-error' : undefined} className="font-normal" />
+        </label>
+        {reviewError && <div id="task-review-error" role="alert"><ErrorMessage message={reviewError} /></div>}
+        <div className="task-detail-actions">
+          <Button ref={reviewCancelRef} variant="secondary" disabled={busy} onClick={closeReview}>Hủy</Button>
+          <Button type="submit" busy={busy}>Xác nhận</Button>
+        </div>
+      </form>
+
+        </>}
+        {(detailMode === 'delete' || detailMode === 'reopen') && leader && <div className="space-y-4 border-t border-slate-100 pt-4">
+          <p>{detailMode === 'delete' ? 'Xóa Task này? Thao tác không thể hoàn tác.' : (!detailTask.assigneeId || !data.team.members.some(item => item._id === detailTask.assigneeId)) ? 'Mở lại Task sẽ đưa về Đang thực hiện, giao lại cho Trưởng nhóm và xóa nhận xét duyệt cũ. Tiếp tục?' : 'Mở lại Task sẽ đưa về Đang thực hiện và xóa nhận xét duyệt cũ. Tiếp tục?'}</p>
+          <div className="task-detail-actions"><Button variant="secondary" disabled={busy} onClick={() => changeDetailMode('view')}>Hủy</Button>
+            <Button variant={detailMode === 'delete' ? 'danger' : 'primary'} busy={busy} onClick={() => {
+              if (!leader || !isCurrent(context) || detailRef.current !== detail) return;
+              if (detailMode === 'delete') act(() => teamsApi.deleteTask(id, detailTask._id), () => { detailRef.current = null; setDetail(null); }, 'Đã xóa công việc.');
+              else if (detailTask.status === 'done') act(() => teamsApi.reopenTask(id, detailTask._id), () => setDetailMode('view'), `Đã mở lại công việc “${detailTask.title}”.`);
+            }}>{detailMode === 'delete' ? 'Xác nhận xóa' : 'Xác nhận mở lại'}</Button></div>
+        </div>}
+
+      </>}
+    </TaskDetailModal>}
     {memberAction && data && (() => {
       const targetId = memberAction.member?._id;
       const isLeave = memberAction.type === 'leave';

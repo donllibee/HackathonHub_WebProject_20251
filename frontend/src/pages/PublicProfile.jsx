@@ -29,13 +29,13 @@ export default function PublicProfile({ preview = false }) {
       <ProfileHeader name={data.name} profile={p} />
       <ProfilePortfolio profile={p} email={data.email} />
       <ProfileSection title="Đội nhóm chung">
-        {data.mutualTeams.length ? <ul className="grid gap-3 sm:grid-cols-2">{data.mutualTeams.map(team => <li key={team._id}><Link className="profile-entity" to={`/teams/${team._id}`}><span>{team.name}</span><span aria-hidden="true">↗</span></Link></li>)}</ul> : <EmptyState title="Không có đội chung trong ngữ cảnh này" />}
+        {data.mutualTeams.length ? <ul className="grid gap-3 sm:grid-cols-2">{data.mutualTeams.map(team => <li key={team._id}><Link className="hh-link profile-entity" to={`/teams/${team._id}`}><span>{team.name}</span><span aria-hidden="true">›</span></Link></li>)}</ul> : <EmptyState title="Không có đội chung trong ngữ cảnh này" />}
         {data.hasMoreMutualTeams && <p className="mt-3 text-sm text-slate-600">Đang hiển thị tối đa 10 đội chung.</p>}
       </ProfileSection>
       {data.sharedStatistics && <ProfileSection title="Cộng tác trong đội chung">
         <dl className="profile-metrics">{[['Đội chung', data.sharedStatistics.teamCount], ['Công việc được giao', data.sharedStatistics.assignedCount], ['Công việc hoàn thành', data.sharedStatistics.doneCount]].map(([label, count]) => <div className="profile-metric" key={label}><dt className="text-sm text-slate-600">{label}</dt><dd className="mt-2 text-3xl font-bold text-indigo-800">{count}</dd></div>)}</dl>
         <h3 className="mb-3 mt-6 font-semibold">Công việc hiện tại</h3>
-        {data.sharedActivity.length ? <ul className="space-y-3">{data.sharedActivity.map(task => <li key={task._id} className="rounded-xl border border-slate-200 p-4"><div className="flex flex-wrap items-start justify-between gap-2"><Link to={`/teams/${task.team._id}`} className="font-semibold text-indigo-700 underline decoration-indigo-200 underline-offset-4 hover:decoration-indigo-700">{task.title}</Link><Badge className={taskStatusMeta[task.status]?.badge || 'bg-slate-100 text-slate-700 ring-slate-200'}>{taskStatuses[task.status] || 'Chưa xác định'}</Badge></div><p className="mt-2 text-sm text-slate-600">Cập nhật: {new Date(task.updatedAt).toLocaleString('vi-VN')}</p></li>)}</ul> : <EmptyState title="Chưa có công việc được giao trong đội chung" />}
+        {data.sharedActivity.length ? <ul className="space-y-3">{data.sharedActivity.map(task => <li key={task._id} className="rounded-xl border border-slate-200 p-4"><div className="flex flex-wrap items-start justify-between gap-2"><Link to={`/teams/${task.team._id}`} className="hh-link ">{task.title}</Link><Badge className={taskStatusMeta[task.status]?.badge || 'bg-slate-100 text-slate-700 ring-slate-200'}>{taskStatuses[task.status] || 'Chưa xác định'}</Badge></div><p className="mt-2 text-sm text-slate-600">Cập nhật: {new Date(task.updatedAt).toLocaleString('vi-VN')}</p></li>)}</ul> : <EmptyState title="Chưa có công việc được giao trong đội chung" />}
       </ProfileSection>}
     </>}
   </section>;

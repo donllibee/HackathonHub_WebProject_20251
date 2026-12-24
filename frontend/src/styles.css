@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./assets/brand/brand-tokens.css";
 @import "./product-tokens.css";
+@import "./components/navigationLinks.css";
+@import "./components/formControls.css";
 
 @font-face {
   font-family: "Inter";

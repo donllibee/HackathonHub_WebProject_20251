@@ -18,7 +18,7 @@ export default function SaveButton({ hackathonId, compact = false }) {
   }
   const bookmark = <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M6 4h12v17l-6-4-6 4z" /></svg>;
   if (!user && compact) return <Link className="event-bookmark" aria-label="Đăng nhập để lưu cuộc thi" to="/login" state={{ from: location.pathname + location.search }}>{bookmark}</Link>;
-  if (!user) return <Link to="/login" state={{ from: location.pathname }} className="font-medium text-indigo-700 underline underline-offset-4">Đăng nhập để lưu</Link>;
+  if (!user) return <Link to="/login" state={{ from: location.pathname }} className="hh-link">Đăng nhập để lưu</Link>;
   const saved = savedIds.has(hackathonId);
   const registered = items.some(item => item.hackathonId === hackathonId && item.status === 'registered');
   async function saveHackathon() {
@@ -36,7 +36,7 @@ export default function SaveButton({ hackathonId, compact = false }) {
     <button type="button" aria-busy={state.busy || undefined} aria-pressed={compact ? saved : undefined} aria-label={compact ? (saved ? 'Bỏ lưu cuộc thi' : 'Lưu cuộc thi') : undefined} className={compact ? `event-bookmark ${saved ? 'is-saved' : ''}` : "rounded-lg border border-indigo-700 px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 disabled:cursor-wait disabled:opacity-50"} disabled={state.busy || loading || (saved && !compact)} onClick={saveHackathon}>
       {compact ? bookmark : state.busy ? 'Đang lưu…' : saved ? registered ? 'Đã đăng ký' : 'Đã lưu' : 'Lưu cuộc thi'}
     </button>
-    {saved && !compact && <Link to="/my-hackathons" className="ml-3 text-sm font-medium underline underline-offset-4">Xem cuộc thi đã lưu</Link>}
+    {saved && !compact && <Link to="/my-hackathons" className="hh-link ml-3 text-sm">Xem cuộc thi đã lưu</Link>}
     {state.error && <p role="alert" className="mt-2 text-sm text-red-700">{state.error}</p>}
   </div>;
 }

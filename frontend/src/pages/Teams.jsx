@@ -1,3 +1,4 @@
+import { DropdownIcon } from '../components/FilterControls.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import Button, { buttonClassName } from '../components/Button.jsx';
 import Badge from '../components/Badge.jsx';
@@ -204,7 +205,7 @@ export default function Teams() {
                   ×
                 </button>
               ) : (
-                <span aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">▾</span>
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500"><DropdownIcon expanded={dropdownOpen} /></span>
               )}
             </div>
             <input type="hidden" name="hackathonId" value={selectedHackathonId} />

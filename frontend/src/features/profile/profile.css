@@ -13,7 +13,7 @@
 .profile-portfolio { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .profile-bio { white-space: pre-wrap; line-height: 1.85; color: var(--color-slate-600); }
 .profile-skill { max-width: 100%; border: 1px solid var(--color-indigo-100); border-radius: .5rem; background: var(--color-indigo-50); padding: .4rem .75rem; font-size: .875rem; font-weight: 500; color: var(--color-indigo-800); }
-.profile-social { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-radius: .5rem; padding: .75rem; color: var(--color-indigo-700); background: var(--color-slate-50); font-size: .875rem; font-weight: 600; }
+.profile-social { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-radius: .5rem; padding: .75rem; background: var(--color-slate-50); font-size: .875rem; }
 .profile-social:hover { background: var(--color-indigo-50); }
 .profile-details { display: grid; gap: 1rem; }
 .profile-details dt { color: var(--color-slate-500); font-size: .875rem; }
@@ -36,7 +36,7 @@
 .profile-form-actions { display: flex; flex-wrap: wrap; gap: .75rem; border-top: 1px solid var(--hh-border); padding-top: 1.25rem; }
 .profile-metrics { display: grid; gap: 1rem; grid-template-columns: repeat(3,minmax(0,1fr)); }
 .profile-metric { min-width: 0; border: 1px solid var(--hh-border); background: var(--color-slate-50); border-radius: var(--hh-radius-medium); padding: var(--hh-spacing-16); }
-.profile-entity { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; border: 1px solid var(--hh-border); border-radius: .75rem; color: var(--color-indigo-700); font-weight: 600; }
+.profile-entity { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; border: 1px solid var(--hh-border); border-radius: .75rem; }
 .profile-entity:hover { background: var(--color-slate-50); border-color: var(--color-indigo-200); }
 .profile-page .profile-empty { border: 0; background: var(--color-slate-50); text-align: left; padding: 1.25rem; }
 @media (max-width: 639px) {

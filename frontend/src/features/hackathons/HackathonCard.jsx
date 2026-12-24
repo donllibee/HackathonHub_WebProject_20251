@@ -10,7 +10,7 @@ export default function HackathonCard({ item }) {
     <div className="discovery-card-identity"><span className="event-monogram" aria-hidden="true">{(item.topic || item.title).slice(0, 2).toUpperCase()}</span><span className="event-topic">{item.topic || 'Hackathon'}</span><SaveButton hackathonId={item._id} compact /></div>
     <div className="discovery-card-body">
       <p className="event-eyebrow">{eventFormat(item.format)}<span aria-hidden="true"> · </span>{eventStage(item)}</p>
-      <h2><Link className="event-card-link" to={`/hackathons/${item._id}`} state={detailState}>{item.title}</Link></h2>
+      <h2><Link className="hh-link event-card-link" to={`/hackathons/${item._id}`} state={detailState}>{item.title}</Link></h2>
       {item.organizer && <p className="event-organizer">{item.organizer}</p>}
       {item.location && <p className="event-location">{item.location}</p>}
     </div>
