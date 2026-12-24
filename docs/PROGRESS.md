@@ -1,5 +1,12 @@
 # Tiến độ dự án
 
+## Checkpoint — Lightweight repository cleanup (2026-12-24)
+
+- Theo yêu cầu cleanup: xóa `.vite/deps_temp_9dffbbfa/package.json` (cache tạm), `tmp/phase2-paths.txt` (danh sách đường dẫn cũ), `debug.log`. Git ban đầu sạch; kiểm tra references tracked và nội dung trước khi xóa, không có reference tới các file này. `.gitignore` thêm `.vite/` và tên archive `/HackathonHub_cleaned.zip`; `tmp/` và `*.log` đã được ignore. Các thư mục `.vite/`, `tmp/` còn rỗng: Windows từ chối xóa directory cache, automatic approval review chặn lệnh thử xóa empty directories tiếp theo; không tiếp tục xóa.
+- Giữ toàn bộ `submission/`, source/branding/tests/config/deployment, required docs và evidence. Giữ `FEATURE_REFINEMENT_REPORT.md`, `UI_UX_REDESIGN_REPORT.md`, CQ1/CQ2, UI audit/verification và final-review theo references và phân loại tại `FINAL_PROJECT_VERIFICATION.md` §9. Không có báo cáo trung gian còn lại được xác nhận là dư thừa.
+- Candidate chưa xóa: `HackathonHub_cleaned.zip` là snapshot cũ có nội dung khác cây hiện tại; chưa rõ có cần giữ bản bàn giao này, nên chờ quyết định riêng. Archive vẫn tracked; ignore rule không tự untrack. Giữ dependencies/build output và local state hiện có.
+- Kiểm tra giới hạn ở references, danh sách file/Git diff và ignore rules; không chạy audit, refactor, build hoặc tests ứng dụng vì không đổi mã. Không commit/push/deploy hoặc mở Phase; dừng sau cleanup, các gate và giới hạn nghiệm thu trước đó giữ nguyên.
+
 ## Checkpoint — Search, form controls & status filters (2026-12-24)
 
 - Theo yêu cầu frontend-only: kiểm kê control các pages/features; chuẩn hóa Discovery, Saved, MyTasks, Teams/TeamDetail, Schedule, Admin Hackathons/Users. Tái sử dụng Input/Button/tokens và ManagementIcon qua `components/FilterControls.jsx`, `formControls.css`: mặc định44px/radius8/padding12, white/border/placeholder, search/dropdown/reset icons, toolbar labels/gap/wrapping, segmented status presentation. Giữ URL/keyboard semantics MyTasks và các navigation tabs thật; giữ handlers/API/validation/sort/pagination. Explicit48px forms giữ nguyên, auth/password explicit50px; sửa margin mặc định Input để mt-0 trong search/combobox thực sự hoạt động. Xóa CSS Discovery/Saved/status trùng hoặc hết reference; giữ local changes trước lượt.

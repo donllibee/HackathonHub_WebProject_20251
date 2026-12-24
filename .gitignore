@@ -3,7 +3,11 @@ node_modules/
 dist/
 build/
 coverage/
+.vite/
 *.log
+
+# Generated local repository archive (keep submission materials versioned)
+/HackathonHub_cleaned.zip
 
 # Local secrets; keep templates versioned
 .env

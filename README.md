@@ -1,54 +1,52 @@
 ![HackathonHub — Connect. Build. Achieve.](branding/applications/github-readme-banner.png)
 
-# HackathonHub_WebProject_20251
+# Hackathon Hub
+
 A web platform for discovering hackathons, tracking registrations, managing teams and organizing project tasks.
 
-Ứng dụng Web hỗ trợ sinh viên khám phá Hackathon, tự theo dõi đăng ký và quản lý công việc đội thi. Bài tập lớn môn Công nghệ Web và dịch vụ trực tuyến, nhóm 4 sinh viên Đại học Bách khoa Hà Nội.
+Ứng dụng hỗ trợ sinh viên khám phá Hackathon, theo dõi đăng ký và phối hợp công việc đội thi. Bài tập lớn môn **Công nghệ Web và dịch vụ trực tuyến**, nhóm 4 sinh viên Đại học Bách khoa Hà Nội.
 
-## Trạng thái và baseline MVP
+## Live demo
 
-**Đã dừng phát triển để bàn giao ngày 2026-12-16.** Người kế thừa bắt đầu tại [HANDOVER](docs/HANDOVER.md): setup máy mới, quyền truy cập, gate còn mở và cách tiếp tục với Codex. Product Enhancement vẫn do thành viên khác tiếp nhận; owner đã chọn gói U01–U04 + F01 và gói này đang ở PR #10 (`feature/enhancements-p1`), chưa chuyển Phase 7. HEAD khi bắt đầu bàn giao là `ef53c87`; phân biệt với baseline mã MVP bên dưới.
+- **Website:** [Hackathon Hub trên Vercel](https://hackathon-hub-web-project-20251.vercel.app/)
+- **Backend:** [API trên Render](https://hackathonhub-api.onrender.com/api/health), prefix `/api`.
+- **Database:** MongoDB Atlas.
 
-Ngày 2026-12-16, người dùng xác nhận đã triển khai và nghiệm thu website online:
+Website và endpoint health đều trả HTTP 200 khi kiểm tra ngày **2026-12-24**. Kiểm tra này chỉ xác nhận khả năng truy cập; chưa xác minh deployed commit, cấu hình hosting hoặc toàn bộ luồng online khớp mã hiện tại. Render free có thể cần thời gian khởi động khi không hoạt động.
 
-- [Frontend Vercel](https://hackathon-hub-web-project-20251.vercel.app/)
-- [Backend Render](https://hackathonhub-api.onrender.com), API prefix `/api`, health `/api/health`.
-- Database MongoDB Atlas; deployment branch `main`.
+## Chức năng đã triển khai
 
-URL do người dùng cung cấp, không kiểm thử online lại trong Phase 6D. Baseline mã nguồn trước Product Enhancement: main `743ec04` (đã merge 6A/6B), chưa xác nhận trùng deployed commit. Tổng hợp T01–T08 và giới hạn tại [PHASE_6C_TEST_REPORT](docs/PHASE_6C_TEST_REPORT.md). Q13 browser/console và Q14 Node/npm hosting còn thiếu xác nhận chi tiết.
+- **Khám phá:** tìm kiếm, lọc, phân trang, chi tiết cuộc thi, hạn đăng ký, liên kết nguồn và website ban tổ chức. Backend có 13 adapter nguồn công khai, đồng bộ khi khởi động và mỗi 12 giờ, chống trùng và cô lập lỗi từng nguồn; không bảo đảm mọi nguồn luôn truy cập được.
+- **Tài khoản và hồ sơ:** đăng ký/đăng nhập, onboarding, sửa hồ sơ, kỹ năng/liên kết và quyền hiển thị với thành viên hoặc đồng đội. Đổi mật khẩu, đăng xuất mọi phiên; khôi phục mật khẩu và xác minh đổi email cần cấu hình Brevo riêng.
+- **Cuộc thi đã lưu:** theo dõi trạng thái đăng ký thủ công, lọc và bỏ lưu. Người dùng đăng ký dự thi thật tại website ban tổ chức.
+- **Đội thi:** tạo đội, danh sách thành viên, tuyển thành viên công khai, yêu cầu tham gia và mã mời; Leader duyệt yêu cầu và quản lý thành viên theo quyền.
+- **Công việc:** Kanban theo đội, giao việc, deadline, tiến độ và luồng `todo → in_progress → in_review → done` có duyệt/từ chối của Leader. My Tasks tổng hợp công việc được giao cùng tìm kiếm, lọc và phân trang.
+- **Lịch:** tổng hợp hạn đăng ký và hạn công việc từ dữ liệu của người dùng, kèm bộ lọc và các chế độ xem lịch.
+- **Quản trị:** thống kê, tìm kiếm người dùng, tạo/sửa/lưu trữ/khôi phục cuộc thi. Admin không mặc nhiên có quyền truy cập đội.
 
-MVP hiện có Auth/Profile, Discovery/Admin, Team/Task Kanban, Registration thủ công, Dashboard và lịch cuộc thi đã theo dõi. Public: `/`, `/hackathons/:id`, `/register`, `/login`. Sau đăng nhập: `/profile`, `/teams`, `/teams/:id`, `/teams/:id/board`, `/my-hackathons`, `/schedule`, `/dashboard`. Admin: `/admin/hackathons`. Backend kiểm tra quyền; Admin không mặc nhiên có quyền đội.
+Các màn chính: `/`, `/hackathons/:id`, `/profile`, `/account/security`, `/teams`, `/teams/:id`, `/my-tasks`, `/my-hackathons`, `/schedule` và `/admin/*`. `/dashboard` hiện chuyển về trang khám phá; không có Dashboard cá nhân riêng. Backend quyết định quyền theo tài khoản, ownership và membership.
 
-Backend tự động đồng bộ Hackathon công khai từ 13 nguồn khi khởi động và mỗi 12 giờ: Devpost, Major League Hacking, Devfolio, Hack Club, Unstop, DoraHacks, ETHGlobal, TAIKAI, HackQuest, All Hackathons, Eventbrite, Hack2skill và HackHQ. Mỗi nguồn có adapter riêng, giới hạn số trang/số bản ghi, lọc sự kiện còn hiệu lực; chống trùng theo `(source, sourceId)`/`sourceUrl` và chống trùng chéo theo tiêu đề chuẩn hóa + ngày gần nhau (cửa sổ 3 ngày); lỗi một nguồn không chặn nguồn khác và giữ nguyên dữ liệu cũ. Record đồng bộ dùng `sourceUrl` nguồn và xuất hiện ở danh sách/chi tiết/lịch hiện có; API create/PATCH không nhận `source`/`sourceId`.
+## Giao diện
 
-JWT HS256 hết hạn sau 2 giờ, lưu sessionStorage của tab; reload khôi phục qua `/api/auth/me`; logout xóa token phía client, không thu hồi token đã cấp phía server. Đăng ký cuộc thi là theo dõi thủ công, người dùng đăng ký thật tại website ban tổ chức.
+Ảnh có sẵn được chụp trong lượt UI ngày 2026-12-23; một số chi tiết control đã được điều chỉnh sau đó, nên đây là minh họa, không phải xác nhận giao diện deployed hiện tại.
 
-Nguồn yêu cầu: [PDF v1.0, 13 trang](HackathonHub_Phan_cong_va_huong_dan_trien_khai.pdf), baseline thiết kế theo yêu cầu người dùng, chưa phải rubric giảng viên. Hai tài liệu PDF dẫn chiếu chưa được cung cấp. Hậu tố 20251/20261 cần xác nhận; giữ tên repo hiện tại.
+| Khám phá | Chi tiết Hackathon |
+| --- | --- |
+| ![Danh sách và bộ lọc Hackathon](docs/ui-redesign/discovery-after.png) | ![Chi tiết Hackathon và timeline](docs/ui-redesign/detail-v2/codegeist-after.jpg) |
 
-## Tài liệu
+[Xem thêm giao diện bảo mật](docs/ui-redesign/security-after.png) · [Chi tiết trên mobile](docs/ui-redesign/detail-v2/codegeist-390-header.jpg)
 
-- [Technical Handover](docs/HANDOVER.md)
-- [Kiểm chứng online Phase 6E](docs/PHASE_6E_LIVE_VERIFICATION.md)
-- [Báo cáo BTL (bản nháp)](docs/BAO_CAO_BTL.md)
-- [Slide và kịch bản demo](docs/SLIDES_DEMO.md)
-- [Đề xuất Product Enhancement](docs/PRODUCT_ENHANCEMENT_PLAN.md)
-- [Quy tắc Codex](AGENTS.md)
-- [Yêu cầu và phạm vi MVP](docs/PROJECT_SPEC.md)
-- [Kiến trúc](docs/ARCHITECTURE.md)
-- [Database](docs/DATABASE.md)
-- [API contract và phân quyền](docs/API_SPEC.md)
-- [Kế hoạch Phase và nghiệm thu](docs/IMPLEMENTATION_PLAN.md)
-- [Phân công và lộ trình 4 tuần](docs/TEAM_ASSIGNMENT.md)
-- [Tiến độ, quyết định và vấn đề](docs/PROGRESS.md)
-- [Chuẩn bị deployment Vercel / Render / Atlas](docs/DEPLOYMENT_GUIDE.md)
+## Công nghệ và kiến trúc
 
-## Phạm vi và stack
+Monorepo gồm một React SPA, một Express REST API và một MongoDB. Frontend gọi API bằng Axios; backend xác thực JWT và kiểm tra quyền trước khi đọc/ghi dữ liệu qua Mongoose. Bộ đồng bộ nguồn và dịch vụ email chạy ở backend.
 
-MVP: Auth/Profile, Hackathon Discovery/Admin, Registration thủ công, Team, Task Kanban và Dashboard. Admin không mặc nhiên có quyền đội. Ngoài MVP tối đa một mở rộng sau nghiệm thu; không chat/AI/đăng ký tự động website ngoài/microservices.
+```text
+React SPA (Vercel) ── HTTPS /api ── Express (Render) ── MongoDB Atlas
+                                      ├── Nguồn Hackathon công khai
+                                      └── Brevo (tùy cấu hình)
+```
 
-Frontend React + JavaScript/Vite/Tailwind/React Router/Axios; backend Node.js/Express/Mongoose/dotenv/cors, CommonJS; MongoDB Atlas theo lựa chọn người dùng. bcrypt/jsonwebtoken đã triển khai cho Auth. npm và GitHub; hosting Vercel/Render.
-
-| Công cụ/package | Phiên bản đã chốt |
+| Thành phần | Phiên bản pin trong manifest |
 | --- | --- |
 | Node.js / npm | 24.24.0 / 11.21.3 |
 | React / React DOM | 19.3.1 |
@@ -56,66 +54,30 @@ Frontend React + JavaScript/Vite/Tailwind/React Router/Axios; backend Node.js/Ex
 | Tailwind CSS / plugin Vite | 4.3.5 |
 | React Router DOM / Axios | 7.18.7 / 1.22.0 |
 | Express / Mongoose | 5.3.0 / 9.13.5 |
-| dotenv / cors / nodemon | 18.0.10 / 2.8.6 / 3.1.11 |
+| bcrypt / jsonwebtoken | 6.0.0 / 9.0.3 |
 
-Hai manifest pin phiên bản trực tiếp và có package-lock.json. Backend CommonJS; frontend ESM. Tailwind 4 dùng @tailwindcss/vite và `@import "tailwindcss"`, không cần cấu hình Tailwind 3.
+Frontend dùng JavaScript/ESM, Tailwind 4 qua `@tailwindcss/vite`; backend dùng CommonJS, dotenv và cors. Hai module có lockfile riêng. JWT HS256 có hạn 2 giờ, lưu trong `sessionStorage`; backend kiểm tra `authVersion` để vô hiệu hóa phiên qua các luồng bảo mật. Đăng xuất tab thông thường xóa token phía client.
 
-## Cấu trúc
+## Cấu trúc dự án
 
 ```text
 HackathonHub_WebProject_20251/
-├── AGENTS.md
-├── README.md
-├── HackathonHub_Phan_cong_va_huong_dan_trien_khai.pdf
-├── .gitignore
-├── .node-version
-├── docs/
-│   ├── PROJECT_SPEC.md
-│   ├── ARCHITECTURE.md
-│   ├── DATABASE.md
-│   ├── API_SPEC.md
-│   ├── IMPLEMENTATION_PLAN.md
-│   ├── TEAM_ASSIGNMENT.md
-│   └── PROGRESS.md
-│   # Hướng dẫn bổ sung: ATLAS_SETUP.md, PHASE_1_TEST_REPORT.md
-├── frontend/
-│   ├── .env.example
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── vite.config.js
-│   ├── index.html
-│   └── src/
-│       ├── App.jsx
-│       ├── main.jsx
-│       ├── styles.css
-│       ├── components/
-│       ├── layouts/
-│       ├── pages/
-│       ├── features/{hackathons,teams,tasks,registrations,dashboard,schedule}/
-│       ├── api/
-│       └── context/
-└── backend/
-    ├── .env.example
-    ├── package.json
-    ├── package-lock.json
-    ├── test/foundation.test.js
-    ├── scripts/check-atlas.js
-    └── src/
-        ├── app.js
-        ├── server.js
-        ├── config/
-        ├── models/
-        ├── middleware/
-        ├── routes/
-        ├── controllers/
-        └── utils/
+├── frontend/          # React SPA; src/{pages,features,components,api,context,layouts}
+├── backend/           # Express; src/{routes,controllers,models,middleware,services,config,utils}
+│   ├── test/          # Node test runner
+│   └── scripts/       # Seed và kiểm thử tích hợp
+├── branding/          # Logo, nhận diện và tài nguyên trình bày
+├── docs/              # Yêu cầu, API/DB, triển khai, checkpoint và bằng chứng
+├── submission/        # Catalog, thiết kế, sơ đồ và hồ sơ kiểm chứng
+├── render.yaml        # Render backend blueprint
+└── .node-version      # Node runtime đã chọn
 ```
 
-## Chạy MVP ở local
+Frontend tests nằm cạnh module trong `frontend/src/**/*.test.js`. Cấu hình Vercel tại [`frontend/vercel.json`](frontend/vercel.json).
 
-Yêu cầu Node/npm theo bảng trên. Máy khởi tạo đã cài Node portable tại `%LOCALAPPDATA%\Programs\HackathonHub\node-v24.24.0-win-x64` và thêm vào PATH người dùng. Đóng mở lại toàn bộ VS Code/terminal nếu terminal cũ chưa nhận PATH. Dùng `npm.cmd` trên PowerShell để tránh vấn đề execution policy của npm.ps1; không cần đổi policy.
+## Chạy local
 
-Sau khi clone, chạy tại thư mục repo (máy khởi tạo hiện đã cài dependencies):
+Cài Node.js **24.24.0** và npm **11.21.3**, clone repository và mở terminal ở thư mục gốc. Các lệnh dưới dùng PowerShell; có thể dùng `npm` thay `npm.cmd` trên hệ điều hành khác.
 
 ```powershell
 node --version
@@ -124,48 +86,93 @@ cd backend
 npm.cmd ci
 cd ../frontend
 npm.cmd ci
+cd ..
+# Chỉ copy nếu chưa có .env; không ghi đè cấu hình đang dùng.
+if (!(Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+if (!(Test-Path frontend/.env)) { Copy-Item frontend/.env.example frontend/.env }
 ```
 
-Nếu `.env` chưa tồn tại, copy từng `.env.example` thành `.env` trong cùng thư mục; không ghi đè `.env` đã có. Máy khởi tạo đã có cấu hình Atlas cục bộ do người dùng tự điền, không có trong Git. Máy clone khác cần tự điền theo [ATLAS_SETUP](docs/ATLAS_SETUP.md). MVP hiện tại bắt buộc JWT_SECRET ngẫu nhiên ít nhất 32 byte; backend NODE_ENV=development, URI DB development riêng. Không dùng prod credential/data để test.
+Điền các biến bắt buộc trước khi chạy. Dùng Atlas development database/user riêng theo [hướng dẫn Atlas](docs/ATLAS_SETUP.md); các luồng transaction cần MongoDB replica set, không dùng standalone MongoDB cho nghiệm thu tích hợp.
 
-Hai terminal từ thư mục repo:
+| File | Biến | Thiết lập |
+| --- | --- | --- |
+| `frontend/.env` | `VITE_API_URL` | `http://localhost:5000/api`; giá trị công khai trong browser bundle |
+| `backend/.env` | `MONGODB_URI` | URI database development riêng, chỉ lưu cục bộ |
+| `backend/.env` | `JWT_SECRET`, `AUTH_RATE_KEY_SECRET` | Hai secret ngẫu nhiên độc lập, mỗi secret ít nhất 32 byte; đều bắt buộc |
+| `backend/.env` | `PORT`, `NODE_ENV` | `5000`, `development` |
+| `backend/.env` | `CLIENT_ORIGIN` | `http://localhost:5173`, không path hoặc dấu `/` cuối |
+| `backend/.env` | `AUTH_TRUST_PROXY` | Giữ `false`; cấu hình hiện tại chỉ hỗ trợ giá trị này |
+| `backend/.env` | `PASSWORD_RECOVERY_ENABLED`, `EMAIL_CHANGE_ENABLED` | Mặc định `false`; bật riêng khi có Brevo/sender/origin hợp lệ |
+
+Danh sách đầy đủ và các giới hạn rate/TTL có trong [`backend/.env.example`](backend/.env.example) và [`frontend/.env.example`](frontend/.env.example). Email cần `BREVO_API_KEY`, sender đã xác minh, `EMAIL_FROM_ADDRESS` và origin tương ứng `PASSWORD_RESET_ORIGIN`/`EMAIL_CHANGE_ORIGIN`. Các biến `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` chỉ phục vụ seed admin có chủ đích. Không đưa `.env`, tài khoản demo, URI thật hoặc secret vào Git; không đặt secret trong `VITE_*`.
+
+Chạy hai terminal riêng từ thư mục gốc:
 
 ```powershell
-# Terminal backend: chỉ khởi động được khi Atlas URI đúng và kết nối thành công
+# Terminal 1
 cd backend
 npm.cmd run dev
 ```
 
 ```powershell
-# Terminal frontend
+# Terminal 2
 cd frontend
 npm.cmd run dev
 ```
 
-Mở http://localhost:5173 để xem cuộc thi và đăng nhập sử dụng các module. Backend mặc định :5000; `/api/health` chỉ trả 200 `{"status":"ok"}` khi Mongoose đang connected; mất kết nối trả 503 `{message:...}`. Thiếu/sai cấu hình hoặc kết nối DB thất bại thì không mở cổng. serverSelectionTimeoutMS=5000 giới hạn chọn server; phân giải DNS/SRV có thể mất thêm thời gian. Không log URI/secret. Frontend kết nối thất bại trước khi Atlas sẵn sàng là hành vi đúng, không có server giả.
+Mở **http://localhost:5173**. Backend mặc định **http://localhost:5000**; chỉ listen sau khi kết nối DB và khởi tạo indexes thành công. `/api/health` trả 200 khi DB connected, 503 khi mất kết nối. Khởi động server cũng kích hoạt đồng bộ nguồn vào database đã chọn. Sau khi đổi env cần restart tiến trình liên quan.
 
-VITE_API_URL công khai, không chứa secret. CLIENT_ORIGIN là origin chính xác, không dấu `/` cuối; mặc định http://localhost:5173. Không dùng 127.0.0.1 thay localhost mà chưa đổi origin tương ứng. Sau sửa env, khởi động lại tiến trình liên quan. Frontend strictPort để tránh tự đổi cổng gây sai CORS. Routes nghiệp vụ hiện đã triển khai và được bảo vệ theo vai trò/membership như mô tả ở trên.
+Seed tùy chọn từ `backend/`: `npm.cmd run seed:admin`, `npm.cmd run seed:hackathons`. Chỉ dùng database development đã chọn; không tự seed production hoặc dùng dữ liệu mẫu như cuộc thi thật.
 
-```powershell
-# Kiểm thử không cần Atlas URI, từ backend
-npm.cmd test
-# Integration test thật, chỉ ping, HTTP health và ngắt connection riêng của test
-npm.cmd run test:atlas
-# Build và preview, từ frontend
-npm.cmd run build
-npm.cmd run preview
-```
+## Kiểm thử và build
 
-Preview chạy http://localhost:4173. Nếu muốn gọi backend từ preview, tạm đổi CLIENT_ORIGIN thành http://localhost:4173 và restart backend; trả lại :5173 khi dùng dev. Backend production command là `npm start`; cấu hình hosting theo [DEPLOYMENT_GUIDE](docs/DEPLOYMENT_GUIDE.md). DevTools Network dùng kiểm tra URL/status/JSON; tổng hợp T01–T08 tại báo cáo 6C.
+Các lệnh được đối chiếu với scripts/test files; lượt cập nhật README này không cài dependencies, chạy lại tests hoặc build.
 
-Bằng chứng local/build/Atlas/browser được giữ tại các báo cáo Phase 1–6B; xem tổng hợp trong báo cáo 6C. Không chạy lại tests đã PASS chỉ vì cập nhật tài liệu.
+| Thư mục | Lệnh | Mục đích |
+| --- | --- | --- |
+| `backend/` | `npm.cmd test` | Bộ `node:test` hiện có |
+| `backend/` | `npm.cmd run test:atlas` | Kiểm tra kết nối Atlas và health |
+| `backend/` | `npm.cmd run test:auth` | Tích hợp Auth với DB thật |
+| `backend/` | `npm.cmd run test:hackathons` | Tích hợp Hackathon |
+| `backend/` | `npm.cmd run test:teams` | Tích hợp Team/Task |
+| `backend/` | `npm.cmd run test:registration-dashboard` | Tích hợp Registration/Dashboard API |
+| `backend/` | `node scripts/check-mvp-integration.js` | Tích hợp xuyên module |
+| `frontend/` | `node --test src/components/navigation.test.js` | Ví dụ chạy một frontend test file bằng Node |
+| `frontend/` | `npm.cmd run build` | Tạo production bundle trong `dist/` |
+| `frontend/` | `npm.cmd run preview` | Xem bundle đã build tại `http://localhost:4173` |
 
-## Nhóm, kiểm thử và bàn giao
+Frontend chưa có script `npm test` hoặc lint; chạy các file `.test.js` cần thiết bằng Node từ `frontend/`. Integration scripts có thể tạo/xóa fixtures: đọc điều kiện từng script và chỉ dùng database test riêng, không dùng production. Preview cần đổi `CLIENT_ORIGIN` sang `http://localhost:4173` và restart backend; trả lại origin khi chạy dev.
 
-Tên thành viên chưa cung cấp. TV1 UI/Hackathon/Admin; TV2 nền tảng/DB/Auth; TV3 Team/Task; TV4 Registration/Dashboard/tích hợp/deploy. Mỗi người làm cả FE/BE và test/tài liệu module mình.
+Bằng chứng đã ghi: [CQ3 Lite ngày 2026-12-23](docs/FINAL_PROJECT_VERIFICATION.md) có automated tests/build trong phạm vi báo cáo; [checkpoint ngày 2026-12-24](docs/PROGRESS.md) ghi 84/84 targeted frontend tests và build PASS sau chuẩn hóa controls. Đây là kết quả của các lượt đã ghi, không thay thế nghiệm thu DB/E2E/online đầy đủ hoặc kết quả chạy mới.
 
-Kế hoạch tại [IMPLEMENTATION_PLAN](docs/IMPLEMENTATION_PLAN.md); kết quả T01–T08 và baseline tại [PHASE_6C_TEST_REPORT](docs/PHASE_6C_TEST_REPORT.md). T01–T07 có bằng chứng kỹ thuật, online được người dùng nghiệm thu tổng quát; chưa xác nhận chi tiết mọi gate T08.
+## Triển khai
 
-Backend: `npm.cmd test`; integration DB test riêng: `npm.cmd run test:atlas`, `test:auth`, `test:hackathons`, `test:teams`, `test:registration-dashboard`; xuyên module: `node scripts/check-mvp-integration.js`. Không đưa prod credential cho integration scripts. Seed có chủ đích: `npm.cmd run seed:admin` (ADMIN_NAME/EMAIL/PASSWORD riêng, không promote user đã có), `npm.cmd run seed:hackathons` chỉ vào DB development đã chọn; không tự seed prod. URL minh họa không phải cuộc thi thật.
+Vercel dùng root `frontend`, `npm ci`, `npm run build`, output `dist` và SPA rewrites trong `frontend/vercel.json`; đặt `VITE_API_URL` thành HTTPS backend URL kết thúc bằng `/api`. Render dùng root `backend`, `npm ci --omit=dev`, `npm start`, health `/api/health` theo [`render.yaml`](render.yaml). Render cấp `PORT`; cấu hình backend secrets, `CLIENT_ORIGIN` HTTPS và Atlas access riêng trên host. Blueprint tắt auto-deploy; trạng thái host thực tế chưa được xác minh. Chi tiết tại [DEPLOYMENT_GUIDE](docs/DEPLOYMENT_GUIDE.md).
 
-Phase 6D chỉ tài liệu và baseline. Chưa thu thập minh chứng chính thức, viết báo cáo BTL, slide hoặc chuẩn bị demo; chưa bắt đầu Product Enhancement. Không tự commit/push/deploy hoặc thay đổi gate mở rộng MVP. Tài khoản demo/secret không ghi vào Git.
+## Tài liệu dự án
+
+- [Hồ sơ submission](submission/README.md): catalogs, thiết kế kỹ thuật, sơ đồ, kiểm chứng và evidence.
+- [Yêu cầu MVP](docs/PROJECT_SPEC.md) · [PDF baseline](HackathonHub_Phan_cong_va_huong_dan_trien_khai.pdf) · [Kế hoạch triển khai](docs/IMPLEMENTATION_PLAN.md).
+- [Kiến trúc](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [API và phân quyền](docs/API_SPEC.md).
+- [Kết quả tổng hợp và giới hạn CQ3](docs/FINAL_PROJECT_VERIFICATION.md) · [Ma trận nghiệm thu](submission/verification/ACCEPTANCE_REPORT.md) · [Tiến độ hiện tại](docs/PROGRESS.md).
+- [Báo cáo BTL bản nháp](docs/BAO_CAO_BTL.md) · [Slide/kịch bản demo](docs/SLIDES_DEMO.md) · [Bàn giao kỹ thuật](docs/HANDOVER.md).
+
+Các tài liệu có ngày/baseline khác nhau; dùng checkpoint hiện tại và source để phân biệt trạng thái mới với lịch sử. PDF là baseline thiết kế của nhóm, chưa phải rubric chính thức của giảng viên.
+
+## Thành viên
+
+Tên và mã số sinh viên chưa được cung cấp trong [phân công nhóm](docs/TEAM_ASSIGNMENT.md); cần bổ sung trước khi nộp chính thức.
+
+| Thành viên | Phụ trách theo phân công |
+| --- | --- |
+| TV1 | Frontend shell, Hackathon Discovery/Admin |
+| TV2 | Backend nền tảng, database, Auth/Profile và bảo mật |
+| TV3 | Team, Task và Kanban |
+| TV4 | Registration, Dashboard API, tích hợp, kiểm thử và triển khai |
+
+## Giới hạn đã biết
+
+- Chưa xác nhận nghiệm thu đầy đủ T01–T08, browser/keyboard/responsive, email provider và hosting runtime/proxy; HTTP 200 không chứng minh hoàn tất các gate này.
+- Đồng bộ nguồn còn có thể ghi đè trường Admin chỉnh sửa; một số ngày suy luận thiếu provenance rõ ràng. Concurrent partial PATCH ngày có thể tạo dữ liệu ngày không hợp lệ; các sửa đổi policy/schema/migration liên quan còn chờ quyết định. Chi tiết tại [CQ3 §8](docs/FINAL_PROJECT_VERIFICATION.md#8-known-limitations-and-remaining-blockers).
+- Production bundle còn cảnh báo JavaScript chunk trên 500 kB; chưa khẳng định tối ưu hiệu năng hoặc đạt WCAG đầy đủ.
+- Xóa tài khoản chưa triển khai (FR-05.3 đang chờ policy); khôi phục mật khẩu/đổi email phụ thuộc cấu hình provider. Không có chat, AI hoặc tự đăng ký tại website ban tổ chức.
