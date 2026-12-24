@@ -79,13 +79,13 @@ export default function HackathonDetail() {
   }
 
   if (state.loading) return <div role="status" aria-label="Đang tải chi tiết Hackathon" className="space-y-5"><p className="text-sm text-slate-600">Đang tải chi tiết…</p><div aria-hidden="true" className="h-36 rounded-xl bg-slate-100 motion-safe:animate-pulse" /><div aria-hidden="true" className="h-64 rounded-xl bg-slate-100 motion-safe:animate-pulse" /></div>;
-  if (state.error) return <section className="hd-page hd-error"><ErrorMessage message={state.error} onRetry={() => setRevision(value => value + 1)} /><Link to={backTo}>{tasksReturn ? 'Về Công việc' : 'Về danh sách'}</Link></section>;
+  if (state.error) return <section className="hd-page hd-error"><ErrorMessage message={state.error} onRetry={() => setRevision(value => value + 1)} /><Link className="hh-link" to={backTo}>{tasksReturn ? 'Về Công việc' : 'Về danh sách'}</Link></section>;
   const item = state.item;
   const isOpen = new Date(item.registrationDeadline) >= new Date();
   const stage = item.endDate && new Date(item.endDate) < new Date() ? 'Đã kết thúc' : new Date(item.startDate) <= new Date() ? 'Đang diễn ra' : 'Sắp diễn ra';
 
   return <article className="hd-page">
-    <nav className="hd-breadcrumb" aria-label="Điều hướng đường dẫn"><Link to={backTo}><DetailIcon name="arrow" />{tasksReturn ? 'Công việc' : 'Khám phá'}</Link><span aria-hidden="true">/</span><span aria-current="page">Chi tiết cuộc thi</span></nav>
+    <nav className="hd-breadcrumb" aria-label="Điều hướng đường dẫn"><Link className="hh-link" to={backTo}><DetailIcon name="arrow" />{tasksReturn ? 'Công việc' : 'Khám phá'}</Link><span aria-hidden="true">/</span><span aria-current="page">Chi tiết cuộc thi</span></nav>
     <EventHeader item={item} isOpen={isOpen} stage={stage} />
     <div className="hd-main-grid">
       <div className="hd-main-content">

@@ -1,0 +1,14 @@
+/* Opt-in navigation styling; prose and action links keep their own semantics. */
+.hh-link {
+  color: var(--hh-brand-indigo);
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 3px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.hh-link:hover { color: var(--hh-brand-deepIndigo); }
+.hh-link:focus-visible { outline: 2px solid var(--hh-brand-indigo); outline-offset: 4px; }
+.hh-link--prose { text-decoration: underline; text-underline-offset: 3px; }
+.hh-link svg { flex-shrink: 0; }

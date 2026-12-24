@@ -172,7 +172,7 @@ export default function Navbar() {
             {user ? (
               <AccountDropdown key={`${user._id}:${sessionId.current}:mobile`} user={user} logout={logout} placement="bottom" />
             ) : (
-              <NavLink to="/login" className="rounded-lg px-3 py-2 text-indigo-700 hover:bg-indigo-50">Đăng nhập</NavLink>
+              <NavLink to="/login" className="hh-link rounded-lg px-3 py-2 hover:bg-indigo-50">Đăng nhập</NavLink>
             )}
           </div>
         </div>

@@ -1,0 +1,11 @@
+.task-deadline-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.task-deadline-row > * { min-width: 0; }
+.task-deadline-row time { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.task-deadline-icon { width: 16px; height: 16px; flex-shrink: 0; }
+.task-deadline-row--card { gap: 8px; }
+.task-deadline-row--card time { flex-basis: 100%; }
+.kanban-card-meta { gap: 8px; }
+.kanban-card-meta .task-deadline-row { flex: 1; flex-wrap: nowrap; }
+.kanban-card-meta time { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.kanban-card-meta .task-deadline-icon { width: 12px; height: 12px; }
+.kanban-card-meta .task-deadline-badge { padding: 0 4px; font-size: 10px; line-height: 14px; flex-shrink: 0; }

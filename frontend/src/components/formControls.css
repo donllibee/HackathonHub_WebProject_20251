@@ -1,0 +1,30 @@
+@layer components {
+  .hh-input {
+    margin-top: 8px;
+    border-color: var(--hh-border);
+    color: var(--hh-text-primary);
+  }
+  .hh-input::placeholder { color: var(--hh-text-muted); opacity: 1; }
+  select.hh-input {
+    appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+  }
+  textarea.hh-input { height: auto; }
+  .hh-search { position: relative; display: block; margin-top: 8px; min-width: 0; }
+  .hh-search > svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--hh-text-muted); pointer-events: none; }
+  .hh-filter-toolbar { display: grid; min-width: 0; align-items: end; gap: 12px; padding: 16px; border: 1px solid var(--hh-border); border-radius: var(--hh-radius-medium); background: var(--hh-surface-panel); }
+  .hh-filter-toolbar > label { min-width: 0; color: var(--hh-text-secondary); font-size: 14px; font-weight: 500; }
+  .hh-filter-toolbar .hh-button { min-height: var(--hh-control-compact); }
+  .hh-segments { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; gap: 4px; padding: 4px; border: 1px solid var(--hh-border); border-radius: var(--hh-radius-medium); background: var(--hh-neutral-slate100); }
+  .hh-segments > button { display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 8px; min-height: var(--hh-control-compact); max-width: 100%; padding: 8px 12px; border: 0; border-radius: var(--hh-radius-small); background: transparent; color: var(--hh-text-muted); font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+  .hh-segments > button:hover { background: var(--hh-surface-panel); color: var(--hh-brand-indigo); }
+  .hh-segments > button:is([aria-pressed="true"], [aria-selected="true"]) { background: var(--hh-surface-panel); color: var(--hh-brand-indigo); box-shadow: var(--hh-shadow-small); }
+  .hh-segments > button > span { border-radius: 6px; padding: 1px 6px; background: var(--hh-neutral-slate100); font-size: 12px; font-variant-numeric: tabular-nums; }
+  @media (forced-colors: active) {
+    select.hh-input { appearance: auto; background-image: none; }
+    .hh-segments > button:is([aria-pressed="true"], [aria-selected="true"]) { outline: 2px solid Highlight; outline-offset: -2px; }
+  }
+}

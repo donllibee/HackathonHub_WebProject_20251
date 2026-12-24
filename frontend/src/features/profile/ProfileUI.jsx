@@ -44,7 +44,7 @@ function SocialIcon({ type }) {
 
 export function ProfileLinks({ links = {}, owner = false }) {
   const items = Object.entries(links).filter(([, url]) => url);
-  return items.length ? <ul className="grid gap-2">{items.map(([key, url]) => <li key={key}><a className="profile-social" href={url} target="_blank" rel="noopener noreferrer"><span>{labels[key] || key}</span><SocialIcon type={key} /><span className="sr-only"> (mở trong tab mới)</span></a></li>)}</ul> : owner ? <EmptyState className="profile-empty" title="Chưa có liên kết" hint="Bổ sung GitHub, LinkedIn hoặc portfolio của bạn." /> : null;
+  return items.length ? <ul className="grid gap-2">{items.map(([key, url]) => <li key={key}><a className="hh-link profile-social" href={url} target="_blank" rel="noopener noreferrer"><span>{labels[key] || key}</span><SocialIcon type={key} /><span className="sr-only"> (mở trong tab mới)</span></a></li>)}</ul> : owner ? <EmptyState className="profile-empty" title="Chưa có liên kết" hint="Bổ sung GitHub, LinkedIn hoặc portfolio của bạn." /> : null;
 }
 
 export function ProfileDetails({ profile, email }) {

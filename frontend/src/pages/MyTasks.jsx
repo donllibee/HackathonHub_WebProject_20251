@@ -1,3 +1,4 @@
+import { SearchInput, ResetButton } from '../components/FilterControls.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import '../features/tasks/myTasks.css';
 import { useEffect, useRef, useState } from 'react';
@@ -215,7 +216,7 @@ function PersonalTaskWorkspace() {
         <p className="mt-2 text-sm text-slate-600">{doneCount.toLocaleString('vi-VN')}/{totalAssigned.toLocaleString('vi-VN')} công việc hoàn thành</p>
       </section>
 
-      <div role="tablist" aria-label="Trạng thái công việc" onKeyDown={navigateStatusTabs} className="flex min-w-0 flex-wrap gap-x-2 gap-y-1 border-b border-slate-200">
+      <div role="tablist" aria-label="Trạng thái công việc" onKeyDown={navigateStatusTabs} className="hh-segments">
         {statusTabs.map(([key, label]) => <button
           key={key}
           id={`mytasks-tab-${key || 'all'}`}
@@ -225,13 +226,13 @@ function PersonalTaskWorkspace() {
           aria-controls="mytasks-results"
           tabIndex={statusFilter === key ? 0 : -1}
           onClick={() => changeStatusFilter(key)}
-          className={`min-h-11 max-w-full rounded-t-lg border-b-2 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ${statusFilter === key ? 'border-indigo-700 bg-indigo-50 font-semibold text-indigo-700' : 'border-transparent text-slate-600 hover:border-indigo-200 hover:bg-slate-100 hover:text-indigo-700'}`}
+          className="hh-motion focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
         >{label}</button>)}
       </div>
 
       <div id="mytasks-results" role="tabpanel" aria-labelledby={`mytasks-tab-${statusFilter || 'all'}`} tabIndex={0} aria-busy={loading || undefined} className="min-w-0 space-y-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-700">
-      <div className="grid min-w-0 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
-        <label className="min-w-0 text-sm font-medium text-slate-700">Tìm Task<Input density="compact" maxLength={200} value={query} onChange={e => setDraft({ value: e.target.value, baseQ: filters.q, popKey: location.key })} placeholder="Theo tiêu đề, đội, cuộc thi…" /></label>
+      <div className="hh-filter-toolbar sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <label className="min-w-0 text-sm font-medium text-slate-700">Tìm Task<SearchInput maxLength={200} value={query} onChange={e => setDraft({ value: e.target.value, baseQ: filters.q, popKey: location.key })} placeholder="Theo tiêu đề, đội, cuộc thi…" /></label>
         <label className="min-w-0 text-sm font-medium text-slate-700">Đội thi<Input density="compact" as="select" value={teamFilter} onChange={e => updateFilters({ teamId: e.target.value })}><option value="">Tất cả đội ({teams.length})</option>{teams.map(team => <option key={team._id} value={team._id}>{team.name}</option>)}</Input></label>
         <label className="min-w-0 text-sm font-medium text-slate-700">Thời hạn<Input density="compact" as="select" value={deadlineFilter} onChange={e => updateFilters({ deadline: e.target.value })}>
           <option value="">Tất cả thời hạn</option><option value="overdue">Quá hạn</option><option value="due_soon">Sắp đến hạn</option>
@@ -239,7 +240,7 @@ function PersonalTaskWorkspace() {
         <label className="min-w-0 text-sm font-medium text-slate-700">Sắp xếp<Input density="compact" as="select" value={sort} onChange={e => updateFilters({ sort: e.target.value })}>
           <option value="priority">Ưu tiên deadline</option><option value="due_asc">Hạn gần nhất</option><option value="due_desc">Hạn xa nhất</option><option value="updated_desc">Cập nhật gần nhất</option>
         </Input></label>
-        <div className="flex items-end"><Button variant="secondary" disabled={!hasToolbarFilter} onClick={resetFilters}>Đặt lại</Button></div>
+        <div className="flex items-end"><ResetButton disabled={!hasToolbarFilter} onClick={resetFilters}>Đặt lại</ResetButton></div>
       </div>
 
       <p role="status" aria-live={loading || stale ? "off" : "polite"} aria-atomic="true" className="text-sm text-slate-600">
@@ -251,16 +252,16 @@ function PersonalTaskWorkspace() {
       ) : !tasks.length ? (
         <div className="rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
           <p className="font-semibold">{hasFilter ? 'Không có công việc nào khớp bộ lọc.' : 'Chưa có công việc trên trang này.'}</p>
-          {hasToolbarFilter && <Button variant="text" className="mt-2" onClick={resetFilters}>Đặt lại bộ lọc</Button>}
+          {hasToolbarFilter && <ResetButton className="mt-2" onClick={resetFilters}>Đặt lại bộ lọc</ResetButton>}
         </div>
       ) : (
         <div className="task-list">
-          {tasks.map(task => <PersonalTaskItem key={task._id} task={task} asOf={data.asOf} busyId={busyId} disabled={loading || stale} onStatus={updateStatus} onDetails={setDetailId} />)}
+          {tasks.map(task => <PersonalTaskItem key={task._id} task={task} asOf={data.asOf} busyId={busyId} disabled={loading || stale} onDetails={setDetailId} />)}
         </div>
       )}
       {data.total > 0 && <ManagementPagination page={data.page} totalPages={Math.max(1, Math.ceil(data.total / data.limit))} onPrevious={() => setPage(data.page > Math.max(1, Math.ceil(data.total / data.limit)) ? 1 : data.page - 1)} onNext={() => setPage(data.page + 1)} loading={loading} disabled={stale} label="Phân trang công việc cá nhân" />}
       </div>
     </>}
-    {detailTask && <PersonalTaskDetail task={detailTask} asOf={data.asOf} onClose={() => setDetailId(null)} fallbackFocus={detailFallback} />}
+    {detailTask && <PersonalTaskDetail task={detailTask} asOf={data.asOf} onClose={() => { if (!pending.current) setDetailId(null); }} fallbackFocus={detailFallback} busyId={busyId} disabled={loading || stale} onStatus={updateStatus} error={mutationError} />}
   </section>;
 }

@@ -1,0 +1,13 @@
+.kanban-card {
+  display: grid;
+  grid-template-rows: 2.5rem 2rem 1rem;
+  gap: .5rem;
+  height: 8.5rem;
+  padding: .875rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.kanban-card > * { min-width: 0; }
+.kanban-card-title { font-size: .875rem; line-height: 1.25rem; }
+.kanban-card-assignee > span:first-child { width: 2rem; height: 2rem; }
+.kanban-card-meta { line-height: 1rem; }

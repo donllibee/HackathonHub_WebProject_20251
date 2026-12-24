@@ -7,9 +7,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { readMyTasksFilters, myTasksReturn } from './myTasksNavigation.js';
 
-let server; let Item; let Detail;
+let server; let Item; let Detail; let Modal;
 before(async () => {
   server = await createServer({ root: fileURLToPath(new URL('../../../', import.meta.url)), server: { middlewareMode: true, hmr: false }, appType: 'custom' });
+  Modal = (await server.ssrLoadModule('/src/features/tasks/TaskDetailModal.jsx')).default;
   Item = (await server.ssrLoadModule('/src/features/tasks/PersonalTaskItem.jsx')).default;
   Detail = (await server.ssrLoadModule('/src/features/tasks/PersonalTaskItem.jsx')).PersonalTaskDetail;
 });
@@ -23,7 +24,7 @@ test('FR01/03 task card escapes long data, retains details/status action and rem
   const html = render(base);
   assert.ok(html.includes('&lt;script&gt;')); assert.ok(!html.includes('<script>'));
   assert.ok(html.includes('line-clamp-2')); assert.ok(html.includes('overflow-wrap:anywhere'));
-  assert.ok(html.includes('Xem chi tiết')); assert.ok(html.includes('Nhận việc'));
+  assert.ok(html.includes('aria-haspopup="dialog"')); assert.ok(!html.includes('Nhận việc')); assert.ok(!html.includes(base.description));
   assert.ok(!html.includes('/board')); assert.ok(!html.includes('Xem bảng công việc'));
 });
 test('FR02/03 overdue, upcoming, completed and legacy missing dates render safely', () => {
@@ -47,31 +48,22 @@ test('Task footer preserves the 72-hour boundary, timestamp and independent stat
   const later = render({ ...base, dueDate: '2026-12-26T10:00:01Z' });
   assert.ok(!later.includes('Sắp đến hạn')); assert.ok(!later.includes('Quá hạn'));
   assert.ok(!boundary.includes('lg:grid-cols-'));
-  assert.ok(boundary.indexOf('task-deadline') > boundary.indexOf('<footer'));
+  assert.ok(!boundary.includes('<footer'));
 });
 
-test('Task actions preserve busy/disabled states and context navigation restrictions', () => {
-  const team = { _id: '000000000000000000000002', name: 'Đội', hackathon: { _id: '000000000000000000000003', title: 'Hackathon dài '.repeat(30), archived: false } };
-  const task = { ...base, team };
-  const html = render(task);
-  assert.ok(html.includes(`href="/teams/${team._id}"`));
-  assert.ok(html.includes(`href="/hackathons/${team.hackathon._id}"`));
-  assert.ok(!render(task, { disabled: true }).includes('href='));
-  assert.ok(!render({ ...task, team: { ...team, hackathon: { ...team.hackathon, archived: true } } }).includes('href="/hackathons/'));
-  assert.ok(render(task, { busyId: task._id }).includes('aria-busy="true"'));
+test('Compact card has no links or inline actions and disables during stale reads/mutations', () => {
+  const task = { ...base, team: { _id: '000000000000000000000002', name: 'Team', hackathon: { title: 'Hackathon', archived: true } } };
+  const html = render(task); assert.ok(html.includes('Đã lưu trữ')); assert.ok(!html.includes('href='));
+  assert.ok(render(task, { disabled: true }).includes('disabled=""'));
   assert.ok(render(task, { busyId: 'other' }).includes('disabled=""'));
-  assert.ok(render({ ...base, status: 'in_progress' }).includes('Gửi duyệt'));
-  for (const status of ['in_review', 'done']) {
-    assert.ok(!render({ ...base, status }).includes('Nhận việc'));
-    assert.ok(!render({ ...base, status }).includes('Gửi duyệt'));
-  }
+  for (const status of ['todo', 'in_progress', 'in_review', 'done']) assert.ok(!render({ ...task, status }).includes('Gửi duyệt'));
 });
 
 test('Compact review summary keeps full feedback available in details', () => {
   const task = { ...base, status: 'done', lastReviewDecision: 'approved', reviewComment: 'Phản hồi đầy đủ '.repeat(80) };
   const card = render(task);
-  assert.ok(card.includes('task-review-summary'));
-  assert.ok(card.includes('Phản hồi: Đã chấp nhận'));
+  assert.ok(!card.includes(task.reviewComment));
+  assert.ok(card.includes('Đã chấp nhận'));
   assert.ok(!render(base).includes('task-review-summary'));
   const detail = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(Detail, {
     task, asOf: '2026-12-23T10:00:00Z', onClose() {}, fallbackFocus: { current: null },
@@ -79,4 +71,25 @@ test('Compact review summary keeps full feedback available in details', () => {
   assert.ok(detail.includes(task.reviewComment));
   assert.ok(detail.includes(task.description));
   assert.ok(detail.includes(task.title.replaceAll('<', '&lt;').replaceAll('>', '&gt;')));
+});
+
+test('MyTasks modal exposes only assigned task transitions and context links', () => {
+  for (const [status, action] of [['todo', 'Nhận việc'], ['in_progress', 'Gửi duyệt'], ['in_review', null], ['done', null]]) {
+    const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(Detail, { task: { ...base, status }, fallbackFocus: { current: null }, onClose() {}, onStatus() {} })));
+    if (action) assert.ok(html.includes(action)); else { assert.ok(!html.includes('Nhận việc')); assert.ok(!html.includes('Gửi duyệt')); }
+    assert.ok(html.includes('task-detail-modal')); assert.ok(html.includes('aria-modal="true"'));
+    for (const forbidden of ['Xóa Task', 'Duyệt Task', 'Mở lại', 'Sửa Task']) assert.ok(!html.includes(forbidden));
+  }
+});
+
+test('Shared modal standardizes headers, metadata, feedback, dates and conditional context links', () => {
+  const task = { ...base, reviewComment: '<feedback>', lastReviewDecision: 'rejected', createdAt: '2026-12-24T00:00:00Z', team: { _id: '000000000000000000000002', name: 'Team', hackathon: { _id: '000000000000000000000003', title: 'Hackathon', archived: false } } };
+  const renderModal = props => renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(Modal, { task, assignee: 'Bạn', asOf: '2026-12-24T00:00:00Z', 'aria-labelledby': 'title', onClose() {}, ...props })));
+  const html = renderModal({ allowNavigation: true, footer: React.createElement('button', null, 'Action') });
+  for (const label of ['Người nhận nhiệm vụ', 'Đội thi', 'Hackathon', 'Hạn hoàn thành', 'Mô tả', 'Phản hồi duyệt gần nhất', 'Quá hạn', 'task-detail-actions', 'Đóng chi tiết Task']) assert.ok(html.includes(label));
+  assert.ok(html.includes('&lt;feedback&gt;')); assert.ok(html.includes('dateTime="2026-12-24T00:00:00.000Z"'));
+  assert.ok(html.includes('href="/teams/')); assert.ok(!renderModal({ busy: true, allowNavigation: true }).includes('href='));
+  assert.ok(renderModal({ busy: true }).includes('disabled=""'));
+  assert.ok(!renderModal({ showDetails: false }).includes('task-detail-metadata'));
+  assert.ok(!renderModal({ showFeedback: false }).includes('&lt;feedback&gt;'));
 });

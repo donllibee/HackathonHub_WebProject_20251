@@ -1,3 +1,4 @@
+import { SearchInput, ResetButton } from '../components/FilterControls.jsx';
 import Badge from '../components/Badge.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import '../features/registrations/savedHackathons.css';
@@ -90,20 +91,20 @@ export default function MyHackathons() {
       <span className={`sh-metric-icon sh-tone-${color}`}>{icon === 'calendar' ? <ManagementIcon name="calendar" /> : <SavedIcon name={icon} />}</span>
       <div className="min-w-0"><p className="text-sm text-slate-500">{label}</p><p className="mt-1 text-3xl font-semibold tabular-nums">{reliable ? count : '—'}</p></div>
     </div>)}</div>
-    <div className="sh-segments" role="group" aria-label="Trạng thái Hackathon">{[['', 'Tất cả'], ...Object.entries(statuses)].map(([value, label]) => <button
+    <div className="hh-segments" role="group" aria-label="Trạng thái Hackathon">{[['', 'Tất cả'], ...Object.entries(statuses)].map(([value, label]) => <button
       key={value} type="button" aria-pressed={status === value}
       onClick={() => { const next = new URLSearchParams(params); if (value) next.set('status', value); else next.delete('status'); setParams(next, { replace: true }); }}
     >{label}<span>{reliable ? value ? counts[value] : total : '—'}</span></button>)}</div>
-    <div className="sh-toolbar">
-      <label className="sh-search"><span className="sr-only">Tên Hackathon</span><ManagementIcon name="search" /><Input density="compact" value={search} onChange={event => setSearch(event.target.value)} placeholder="Tìm kiếm Hackathon..." /></label>
-      <label><span className="sr-only">Lọc hạn đăng ký</span><Input density="compact" as="select" value={deadline} onChange={event => setDeadline(event.target.value)}><option value="all">Tất cả hạn đăng ký</option><option value="open">Còn hạn</option><option value="overdue">Quá hạn</option></Input></label>
-      <label><span className="sr-only">Sắp xếp</span><Input density="compact" as="select" value={sort} onChange={event => setSort(event.target.value)}><option value="nearest">Hạn đăng ký gần nhất</option><option value="farthest">Hạn đăng ký xa nhất</option><option value="newest">Mới lưu nhất</option></Input></label>
-      <Button variant="text" className="sh-reset" onClick={reset}><ManagementIcon name="reset" />Đặt lại</Button>
+    <div className="hh-filter-toolbar sh-toolbar">
+      <label>Tên Hackathon<SearchInput value={search} onChange={event => setSearch(event.target.value)} placeholder="Tìm kiếm Hackathon..." /></label>
+      <label>Hạn đăng ký<Input as="select" value={deadline} onChange={event => setDeadline(event.target.value)}><option value="all">Tất cả hạn đăng ký</option><option value="open">Còn hạn</option><option value="overdue">Quá hạn</option></Input></label>
+      <label>Sắp xếp<Input as="select" value={sort} onChange={event => setSort(event.target.value)}><option value="nearest">Hạn đăng ký gần nhất</option><option value="farthest">Hạn đăng ký xa nhất</option><option value="newest">Mới lưu nhất</option></Input></label>
+      <ResetButton className="justify-self-start" onClick={reset} />
     </div>
     {loading && <div role="status"><Loading />{loaded && <p className="text-sm text-slate-500">Đang làm mới danh sách…</p>}</div>}
     {loadError ? <ErrorMessage message={loadError} onRetry={reload} /> : loaded && <>
       <p role="status" className="text-sm text-slate-500">Hiển thị {filtered.length ? offset + 1 : 0}–{Math.min(offset + PAGE_SIZE, filtered.length)} trên {filtered.length} Hackathon</p>
-      {!items.length ? <EmptyState artwork title="Bạn chưa lưu Hackathon nào." to="/" cta="Khám phá Hackathon" /> : !filtered.length ? <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center"><p>Không tìm thấy Hackathon phù hợp.</p><Button variant="text" onClick={reset}>Đặt lại bộ lọc</Button></div> : <div className="sh-grid">{pageItems.map(item => {
+      {!items.length ? <EmptyState artwork title="Bạn chưa lưu Hackathon nào." to="/" cta="Khám phá Hackathon" /> : !filtered.length ? <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center"><p>Không tìm thấy Hackathon phù hợp.</p><ResetButton onClick={reset}>Đặt lại bộ lọc</ResetButton></div> : <div className="sh-grid">{pageItems.map(item => {
         const hackathon = item.hackathon;
         const time = deadlineOf(item);
         const isOverdue = isRegistrationOverdue(item, now);
@@ -132,7 +133,7 @@ export default function MyHackathons() {
                 {item.status === 'registered' ? 'Chuyển về Đã lưu' : 'Đánh dấu đã đăng ký'}
               </Button>
             </div>
-            {hackathon?.registrationUrl && <a className="sh-external" href={hackathon.registrationUrl} target="_blank" rel="noopener noreferrer">Trang đăng ký chính thức<SavedIcon name="external" /></a>}
+            {hackathon?.registrationUrl && <a className="hh-link sh-external" href={hackathon.registrationUrl} target="_blank" rel="noopener noreferrer">Trang đăng ký chính thức<SavedIcon name="external" /></a>}
           </div>
         </article>;
       })}</div>}

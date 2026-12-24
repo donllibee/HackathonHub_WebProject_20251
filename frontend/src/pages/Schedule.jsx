@@ -50,7 +50,7 @@ function Agenda({ events, hasEvents }) {
     {events.map(event => <li key={event.key} className="grid min-h-[64px] grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 py-3 text-sm sm:grid-cols-[4rem_minmax(0,1fr)_minmax(0,auto)]">
       <time dateTime={event.date.toISOString()} className="font-medium tabular-nums text-slate-600">{formatTime(event.date)}</time>
       <div className={`min-w-0 border-l-[3px] pl-3 ${typeStyles[event.type].bar}`}>
-        {event.href ? <Link to={event.href} className="break-words [overflow-wrap:anywhere] font-semibold text-slate-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-indigo-700" aria-label={`${event.typeLabel}: ${event.title}, ${formatTime(event.date)}, ${event.statusLabel || ''}${isOverdue(event) ? ', Quá hạn' : ''}`}>{event.title}</Link> : <span className="break-words [overflow-wrap:anywhere] font-semibold text-slate-800">{event.title}</span>}
+        {event.href ? <Link to={event.href} className="hh-link break-words [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-indigo-700" aria-label={`${event.typeLabel}: ${event.title}, ${formatTime(event.date)}, ${event.statusLabel || ''}${isOverdue(event) ? ', Quá hạn' : ''}`}>{event.title}</Link> : <span className="break-words [overflow-wrap:anywhere] font-semibold text-slate-800">{event.title}</span>}
         <p className="mt-1 break-words [overflow-wrap:anywhere] text-xs text-slate-500">{event.category === 'task' ? `Công việc · ${event.teamName}` : 'Hackathon · Hạn đăng ký'}</p>
       </div>
       <div className="col-start-2 min-w-0 sm:col-start-3 sm:max-w-56"><StatusBadges event={event} /></div>
@@ -136,8 +136,8 @@ function CalendarWorkspace() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 p-4" role="group" aria-label="Loại sự kiện">
-        {[['all', 'Tất cả'], ['hackathon', 'Hackathon'], ['task', 'Công việc']].map(([value, label]) => <Button key={value} variant={filter === value ? 'primary' : 'secondary'} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</Button>)}
+      <div className="hh-segments m-4" role="group" aria-label="Loại sự kiện">
+        {[['all', 'Tất cả'], ['hackathon', 'Hackathon'], ['task', 'Công việc']].map(([value, label]) => <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
       </div>
       <div className="flex flex-wrap gap-x-6 gap-y-2 px-4 pb-3 text-xs text-slate-600" aria-label="Chú thích sự kiện">
         <div className="flex flex-wrap items-center gap-3"><span className="font-semibold">Phân loại:</span><span className="inline-flex items-center gap-1"><span className="h-3 w-[3px] bg-[#4F46E5]" aria-hidden="true" />Hackathon</span><span className="inline-flex items-center gap-1"><span className="h-3 w-[3px] bg-[#D97706]" aria-hidden="true" />Công việc</span></div>

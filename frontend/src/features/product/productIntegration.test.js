@@ -40,6 +40,7 @@ const hooks = globalThis.__productHooks = {
 };
 function nodes(tree) {
   if (tree == null || typeof tree === 'boolean') return [];
+  if (tree?.type?.name === 'TaskDetailModal') return nodes(tree.type(tree.props));
   if (Array.isArray(tree)) return tree.flatMap(nodes);
   return typeof tree === 'object' ? [tree, ...nodes(tree.props?.children), ...nodes(tree.props?.actions)] : [];
 }
@@ -53,7 +54,7 @@ const button = (tree, label) => find(tree, n => typeof n.props?.onClick === 'fun
 const form = tree => find(tree, n => n.type === 'form' && n.props.ref);
 const memberDialog = tree => find(tree, n => n.type === 'dialog' && n.props['aria-labelledby'] === 'member-action-title');
 const event = values => ({ preventDefault() {}, currentTarget: values });
-const trigger = { isConnected: true, showModal() { fixture.modal = true; }, close() { fixture.modal = false; }, focus(value) { fixture.focus = value; fixture.focusCount = (fixture.focusCount || 0) + 1; }, scrollIntoView(value) { fixture.scroll = value; } };
+const trigger = { isConnected: true, closest() { return { open: true, querySelector: () => trigger }; }, showModal() { fixture.modal = true; }, close() { fixture.modal = false; }, focus(value) { fixture.focus = value; fixture.focusCount = (fixture.focusCount || 0) + 1; }, scrollIntoView(value) { fixture.scroll = value; } };
 const click = node => node.props.onClick({ currentTarget: trigger });
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 class Runner {
@@ -74,13 +75,15 @@ class Runner {
   dispose() { for (const slot of this.slots) slot?.cleanup?.(); }
 }
 before(async () => {
-  const names = ['TeamDetail', 'ProfileLink', 'PublicProfile', 'MyHackathons', 'Teams', 'HackathonDetail', 'HackathonCard', 'HackathonForm', 'Filters', 'SaveButton', 'RegistrationsContext'];
+  const names = ['MyTasks', 'TeamDetail', 'ProfileLink', 'PublicProfile', 'MyHackathons', 'Teams', 'HackathonDetail', 'HackathonCard', 'HackathonForm', 'Filters', 'SaveButton', 'RegistrationsContext'];
   server = await createServer({
     root: fileURLToPath(new URL('../../../', import.meta.url)), appType: 'custom',
     server: { middlewareMode: true, hmr: false },
     plugins: [{ name: 'product-test-boundaries', enforce: 'pre', transform(code, id) {
       if (!names.some(name => id.replaceAll('\\', '/').endsWith(`/${name}.jsx`))) return;
       return code
+        .replace('function PersonalTaskWorkspace()', 'export function PersonalTaskWorkspace()')
+        .replace(/import \{ getMyTasks \} from '[^']+';/, 'const getMyTasks = (...args) => globalThis.__productTest.getMyTasks(...args);')
         .replace(/import \{ ([^}]+) \} from 'react';/, 'const { $1 } = globalThis.__productHooks;')
         .replace(/import \{ ([^}]+) \} from 'react-router-dom';/, (_, imports) => {
           const names = imports.split(', '), mocked = names.filter(n => n.startsWith('use'));
@@ -96,7 +99,7 @@ before(async () => {
   });
   for (const name of names) {
     const loaded = await server.ssrLoadModule(`/src/${name === 'ProfileLink' ? 'components' : ['SaveButton', 'RegistrationsContext'].includes(name) ? 'features/registrations' : ['HackathonCard', 'HackathonForm', 'Filters'].includes(name) ? 'features/hackathons' : 'pages'}/${name}.jsx`);
-    modules[name] = name === 'RegistrationsContext' ? loaded.RegistrationsProvider : loaded.default;
+    modules[name] = name === 'MyTasks' ? loaded.PersonalTaskWorkspace : name === 'RegistrationsContext' ? loaded.RegistrationsProvider : loaded.default;
   }
   globalThis.FormData = class { constructor(values) { this.values = values; } *[Symbol.iterator]() { yield* Object.entries(this.values); } get(key) { return this.values[key]; } };
   globalThis.window = { matchMedia: () => ({ matches: true }), confirm: () => true };
@@ -107,6 +110,7 @@ after(async () => { await server?.close(); globalThis.FormData = realFormData; g
 function reset() {
   fixture.token = 'test-session';
   fixture.auth = { user: { _id: 'leader', name: 'Leader' }, sessionId: { current: 1 } };
+  fixture.useNavigationType = () => 'PUSH';
   fixture.useParams = () => ({ id: 'team' });
   fixture.useNavigate = () => () => {};
   fixture.useLocation = () => ({ pathname: '/', search: '?q=AI&page=3', state: null });
@@ -127,6 +131,166 @@ function reset() {
 }
 async function teamRunner() { reset(); const runner = new Runner(modules.TeamDetail); runner.render(); await runner.flush(); return runner; }
 const payload = { title: 'Draft', description: '', assigneeId: 'leader', status: 'todo', dueDate: '2030-01-01T12:00' };
+
+const detailDialog = tree => find(tree, n => n.type === 'dialog' && n.props['aria-labelledby'] === 'task-detail-title');
+const reviewDialog = tree => find(detailDialog(tree), n => n.props?.id === 'task-review-heading') ? detailDialog(tree) : undefined;
+const cards = tree => nodes(tree).filter(n => n.type === 'button' && n.props.className?.includes('kanban-card '));
+function openCard(r, title = 'Alpha') { click(cards(r.tree).find(n => text(n).startsWith(title))); r.render(); }
+function editCard(r, title = 'Alpha') { openCard(r, title); click(button(detailDialog(r.tree), 'Sửa')); r.render(); }
+function closeCard(r) { click(find(detailDialog(r.tree), n => n.props?.['aria-label'] === 'Đóng chi tiết Task')); r.render(); }
+async function reviewRunner() {
+  const r = await teamRunner();
+  fixture.tasks.push({ _id: 'review', title: 'Review task', status: 'in_review', assigneeId: 'member', dueDate: '2099-01-01' });
+  fixture.useParams = () => ({ id: 'review-team' }); r.render(); await r.flush();
+  openCard(r, 'Review task'); click(button(r.tree, 'Duyệt Task')); r.render(); return r;
+}
+const reviewForm = r => find(reviewDialog(r.tree), n => n.type === 'form');
+const reviewComment = r => find(reviewDialog(r.tree), n => n.props?.as === 'textarea');
+
+test('Kanban review requires a comment, blocks duplicates and retains failed drafts before approve/reject', async () => {
+  for (const decision of ['approve', 'reject']) {
+    const r = await reviewRunner(); let calls = 0, sent;
+    const request = deferred(); fixture.teamsApi.reviewTask = (...args) => { calls++; sent = args; return request.promise; };
+    assert.equal(reviewComment(r).props.required, true);
+    reviewComment(r).props.onChange({ target: { value: '   ' } }); r.render();
+    await reviewForm(r).props.onSubmit(event()); r.render(); assert.equal(calls, 0);
+    assert.ok(find(reviewDialog(r.tree), n => n.props?.role === 'alert'));
+    find(reviewDialog(r.tree), n => n.props?.type === 'radio' && n.props.value === decision).props.onChange();
+    reviewComment(r).props.onChange({ target: { value: ' Draft comment ' } }); r.render();
+    const submit = reviewForm(r).props.onSubmit;
+    const first = submit(event()); submit(event()); r.render(); assert.equal(calls, 1);
+    assert.equal(reviewComment(r).props.disabled, true);
+    reviewDialog(r.tree).props.onCancel(event()); r.render(); assert.ok(reviewDialog(r.tree));
+    request.reject({ response: { data: { message: 'Review failed' } } }); await first; await r.flush();
+    assert.equal(reviewComment(r).props.value, ' Draft comment ');
+    assert.equal(find(reviewDialog(r.tree), n => n.props?.type === 'radio' && n.props.value === decision).props.checked, true);
+    assert.ok(find(reviewDialog(r.tree), n => n.props?.message === 'Review failed'));
+    fixture.teamsApi.reviewTask = async (...args) => { sent = args; };
+    await reviewForm(r).props.onSubmit(event()); await r.flush();
+    assert.deepEqual(sent, ['review-team', 'review', decision, 'Draft comment']);
+    assert.equal(reviewDialog(r.tree), undefined); r.dispose();
+  }
+});
+
+test('Kanban review ignores stale success/failure and handlers after route/session/user changes or disposal', async () => {
+  for (const change of ['route', 'session', 'user', 'unmount']) for (const fail of [false, true]) {
+    const r = await reviewRunner(), request = deferred(); let calls = 0;
+    fixture.teamsApi.reviewTask = () => { calls++; return request.promise; };
+    reviewComment(r).props.onChange({ target: { value: 'Draft' } }); r.render();
+    const submit = reviewForm(r).props.onSubmit, running = submit(event());
+    if (change === 'route') fixture.useParams = () => ({ id: 'new-team' });
+    if (change === 'session') fixture.auth.sessionId.current++;
+    if (change === 'user') fixture.auth.user = { _id: 'member' };
+    if (change === 'unmount') r.dispose(); else { r.render(); await r.flush(); }
+    await submit(event()); assert.equal(calls, 1);
+    if (fail) request.reject({ response: { data: { message: 'Stale review' } } }); else request.resolve();
+    await running;
+    if (change !== 'unmount') {
+      await r.flush(); assert.equal(reviewDialog(r.tree), undefined);
+      assert.ok(!find(r.tree, n => n.props?.message === 'Stale review'));
+      assert.ok(!text(r.tree).includes('Đã duyệt hoàn thành công việc')); r.dispose();
+    }
+  }
+});
+
+test('Kanban review cancel/Escape restores focus and preserves draft on reopening', async () => {
+  const r = await reviewRunner(); reviewComment(r).props.onChange({ target: { value: 'Unsent draft' } }); r.render();
+  const focused = fixture.focusCount; reviewDialog(r.tree).props.onCancel(event()); r.render();
+  assert.equal(reviewDialog(r.tree), undefined); assert.ok(fixture.focusCount > focused);
+  openCard(r, 'Review task'); click(button(r.tree, 'Duyệt Task')); r.render(); assert.equal(reviewComment(r).props.value, 'Unsent draft');
+  click(button(reviewDialog(r.tree), 'Hủy')); r.render(); assert.equal(reviewDialog(r.tree), undefined); r.dispose();
+});
+
+test('Kanban compact cards expose only summaries; one dialog retains full escaped content and permissions', async () => {
+  const r = await reviewRunner(); closeCard(r);
+  const long = '<script>long</script>' + 'x'.repeat(500);
+  fixture.tasks[0] = { ...fixture.tasks[0], title: long, description: 'Full description ' + long, lastReviewDecision: 'rejected', reviewComment: 'Feedback ' + long };
+  fixture.tasks[1] = { ...fixture.tasks[1], assigneeId: null, formerAssigneeLabel: 'Former member', reviewComment: long };
+  fixture.tasks[2] = { ...fixture.tasks[2], reviewComment: 'Hidden without rejected decision' };
+  fixture.useParams = () => ({ id: 'long-team' }); r.render(); await r.flush();
+  assert.equal(cards(r.tree).length, 4);
+  for (const card of cards(r.tree)) {
+    assert.equal(card.props['aria-haspopup'], 'dialog');
+    assert.equal(nodes(card).filter(n => ['details', 'article', 'footer'].includes(n.type) || n.props?.variant).length, 0);
+    assert.ok(!text(card).includes('Full description')); assert.ok(!text(card).includes('Feedback '));
+  }
+  openCard(r, long);
+  assert.equal(nodes(r.tree).filter(n => n.type === 'dialog').length, 1);
+  assert.ok(text(detailDialog(r.tree)).includes('Full description ' + long));
+  assert.ok(text(detailDialog(r.tree)).includes('Feedback ' + long));
+  const html = renderToStaticMarkup(React.createElement(MemoryRouter, null, r.tree));
+  assert.ok(html.includes('&lt;script&gt;long&lt;/script&gt;')); assert.ok(!html.includes('<script>long</script>'));
+  let claimed, deleted = 0, reopened = 0;
+  fixture.teamsApi.status = async (...args) => { claimed = args; };
+  await click(button(r.tree, 'Nhận việc')); await r.flush(); assert.equal(claimed[2], 'in_progress'); closeCard(r);
+  fixture.teamsApi.deleteTask = async () => { deleted++; }; fixture.teamsApi.reopenTask = async () => { reopened++; };
+  openCard(r, 'Beta'); click(button(r.tree, 'Mở lại')); r.render();
+  assert.match(text(detailDialog(r.tree)), /giao lại cho Trưởng nhóm/);
+  click(button(detailDialog(r.tree), 'Hủy')); r.render(); assert.equal(reopened, 0);
+  click(button(r.tree, 'Mở lại')); r.render(); await click(button(r.tree, 'Xác nhận mở lại')); await r.flush(); assert.equal(reopened, 1);
+  click(button(r.tree, 'Xóa Task')); r.render(); click(button(detailDialog(r.tree), 'Hủy')); r.render(); assert.equal(deleted, 0);
+  click(button(r.tree, 'Xóa Task')); r.render(); await click(button(r.tree, 'Xác nhận xóa')); await r.flush(); assert.equal(deleted, 1); assert.equal(detailDialog(r.tree), undefined);
+  fixture.auth.user = { _id: 'member' }; r.render(); await r.flush(); openCard(r, 'Alpha future');
+  for (const label of ['Sửa', 'Xóa Task', 'Duyệt Task', 'Mở lại']) assert.equal(button(r.tree, label), undefined);
+  assert.ok(!text(detailDialog(r.tree)).includes('Hidden without rejected decision'));
+  await click(button(r.tree, 'Gửi duyệt')); await r.flush(); assert.equal(claimed[2], 'in_review');
+  fixture.auth.user = { _id: 'outside-admin', role: 'admin' }; r.render(); await r.flush(); openCard(r, long);
+  for (const label of ['Sửa', 'Xóa Task', 'Duyệt Task', 'Mở lại', 'Nhận việc', 'Gửi duyệt']) assert.equal(button(r.tree, label), undefined);
+  r.dispose();
+});
+
+test('Kanban dialog traps keyboard focus, Escape closes and restores card focus', async () => {
+  const r = await teamRunner(); openCard(r);
+  let focused;
+  const controls = ['first', 'last'].map(name => ({ tabIndex: 0, matches: () => false, getClientRects: () => [1], focus() { focused = name; } }));
+  const dom = { querySelectorAll: () => controls, contains: () => true, ownerDocument: { activeElement: controls[1] } };
+  detailDialog(r.tree).props.onKeyDown({ key: 'Tab', currentTarget: dom, preventDefault() {} }); assert.equal(focused, 'first');
+  dom.ownerDocument.activeElement = controls[0];
+  detailDialog(r.tree).props.onKeyDown({ key: 'Tab', shiftKey: true, currentTarget: dom, preventDefault() {} }); assert.equal(focused, 'last');
+  const before = fixture.focusCount; detailDialog(r.tree).props.onCancel(event()); r.render();
+  assert.equal(detailDialog(r.tree), undefined); assert.ok(fixture.focusCount > before);
+  r.dispose();
+});
+
+test('Kanban delete confirmation retains errors, blocks duplicate submissions and ignores stale completion', async () => {
+  for (const stale of [false, true]) {
+    const r = await teamRunner(); openCard(r);
+    click(button(r.tree, 'Xóa Task')); r.render();
+    const request = deferred(); let calls = 0;
+    fixture.teamsApi.deleteTask = () => { calls++; return request.promise; };
+    const confirm = button(r.tree, 'Xác nhận xóa').props.onClick;
+    const running = confirm(); confirm(); r.render(); assert.equal(calls, 1);
+    detailDialog(r.tree).props.onCancel(event()); r.render(); assert.ok(detailDialog(r.tree));
+    if (stale) { fixture.useParams = () => ({ id: 'different-team' }); r.render(); await r.flush(); await confirm(); assert.equal(calls, 1); }
+    request.reject({ response: { data: { message: 'Delete failed' } } }); await running; await r.flush();
+    if (stale) { assert.equal(detailDialog(r.tree), undefined); assert.ok(!find(r.tree, n => n.props?.message === 'Delete failed')); }
+    else { assert.ok(button(detailDialog(r.tree), 'Xác nhận xóa')); assert.ok(find(detailDialog(r.tree), n => n.props?.message === 'Delete failed')); }
+    r.dispose();
+  }
+});
+
+test('Kanban edit confirms reassignment in the same dialog and retains drafts on cancellation/failure', async () => {
+  const r = await teamRunner(); editCard(r);
+  const key = form(r.tree).key, title = find(form(r.tree), n => n.props?.name === 'title');
+  assert.equal(title.props.required, true); assert.equal(title.props.maxLength, 200);
+  assert.equal(find(form(r.tree), n => n.props?.name === 'dueDate').props.required, true);
+  form(r.tree).props.onSubmit(event({ ...payload, assigneeId: 'member' })); r.render();
+  assert.equal(nodes(r.tree).filter(n => n.type === 'dialog').length, 1);
+  assert.ok(find(detailDialog(r.tree), n => n.props?.hidden === true));
+  click(nodes(detailDialog(r.tree)).filter(n => n.props?.onClick && text(n) === 'Hủy').at(-1)); r.render(); assert.equal(form(r.tree).key, key);
+  form(r.tree).props.onSubmit(event({ ...payload, assigneeId: 'member' })); r.render();
+  let calls = 0, sent; const request = deferred();
+  fixture.teamsApi.saveTask = (...args) => { calls++; sent = args; return request.promise; };
+  const confirm = button(r.tree, 'Xác nhận giao lại').props.onClick;
+  const running = confirm(); confirm(); r.render(); assert.equal(calls, 1);
+  request.reject(new Error('offline')); await running; await r.flush();
+  assert.ok(find(detailDialog(r.tree), n => n.props?.message?.includes('Không kết nối')));
+  assert.equal(form(r.tree).key, key);
+  fixture.teamsApi.saveTask = async (...args) => { sent = args; };
+  await button(r.tree, 'Xác nhận giao lại').props.onClick(); await r.flush();
+  assert.equal(sent[1], 'a'); assert.equal(sent[2].assigneeId, 'member');
+  assert.equal(form(r.tree), undefined); assert.ok(detailDialog(r.tree)); r.dispose();
+});
 
 test('MR1.1 member presentation preserves private fields, profile destinations and role actions with long content', async () => {
   const r = await teamRunner();
@@ -152,12 +316,13 @@ test('MR1.1 member presentation preserves private fields, profile destinations a
   assert.equal(button(section(), 'Xóa đội').props.variant, 'dangerOutline');
   assert.equal(button(section(), 'Xóa thành viên').props.variant, 'dangerGhost');
   const profile = appearance => renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(modules.ProfileLink, { member: fixture.team.members[0], appearance })));
-  assert.ok(profile().includes('text-indigo-800 underline'), 'other profile links retain their default appearance');
+  assert.ok(profile().includes('hh-link'), 'profile navigation uses shared link styling');
   assert.ok(profile().includes('h-9 w-9'));
   const assigneeHtml = profile('assignee');
-  assert.ok(assigneeHtml.includes('no-underline')); assert.ok(assigneeHtml.includes('focus-visible:outline-2'));
+  assert.ok(assigneeHtml.includes('hh-link')); assert.ok(assigneeHtml.includes('focus-visible:outline-2'));
   assert.ok(assigneeHtml.includes('h-9 w-9')); assert.ok(assigneeHtml.includes('href="/profile"'));
-  assert.equal(nodes(r.tree).filter(n => n.type?.name === 'ProfileLink' && n.props.appearance === 'assignee').length, 3);
+  assert.equal(nodes(r.tree).filter(n => n.type?.name === 'ProfileLink' && n.props.appearance === 'assignee').length, 0);
+  openCard(r); assert.equal(nodes(detailDialog(r.tree)).filter(n => n.type?.name === 'ProfileLink').length, 1); closeCard(r);
   fixture.auth.user = { _id: 'member' }; r.render(); await r.flush();
   assert.equal(button(section(), 'Xóa thành viên'), undefined);
   assert.equal(button(section(), 'Xóa đội'), undefined);
@@ -256,14 +421,13 @@ test('MR1 current leave/delete errors remain actionable and a changed context re
 test('MR1 assignee picker preserves done/former assignment, deadlines and keyboard selection', async () => {
   const r = await teamRunner(); fixture.tasks[1] = { ...fixture.tasks[1], assigneeId: null, formerAssigneeLabel: 'someone we used to know' };
   fixture.useParams = () => ({ id: 'fresh' }); r.render(); await r.flush();
-  const done = nodes(r.tree).find(n => n.type === 'article' && text(n).includes('Beta'));
-  click(button(done, 'Sửa')); r.render();
+  editCard(r, 'Beta');
   assert.match(text(form(r.tree)), /someone we used to know/);
   assert.equal(find(form(r.tree), n => n.props?.['aria-haspopup'] === 'listbox').props.disabled, true);
   let sent; fixture.teamsApi.saveTask = async (...args) => { sent = args[2]; };
   form(r.tree).props.onSubmit(event({ ...payload, status: undefined })); await r.flush();
   assert.equal(Object.hasOwn(sent, 'assigneeId'), false);
-  click(button(r.tree, '+ Tạo Task')); r.render();
+  closeCard(r); click(button(r.tree, '+ Tạo Task')); r.render();
   click(find(form(r.tree), n => n.props?.['aria-haspopup'] === 'listbox')); r.render();
   const picker = find(form(r.tree), n => n.props?.role === 'listbox');
   let focused = ''; const options = ['first', 'last'].map(name => ({ focus() { focused = name; } }));
@@ -318,27 +482,30 @@ test('MB-T04 save success closes matching editor, duplicate submit sends once; f
   fixture.teamsApi.saveTask = async () => {}; form(r.tree).props.onSubmit(event(payload)); await r.flush(); await r.flush(); assert.equal(form(r.tree), undefined); r.dispose();
 });
 test('MB-T04 status refresh and filters preserve mounted editor; counts filtered, progress global', async () => {
-  const r = await teamRunner(); click(button(r.tree, 'Sửa')); r.render(); const key = form(r.tree).key;
-  const status = button(r.tree, 'Nhận việc');
-  status.props.onClick(); await r.flush(); await r.flush();
+  const r = await teamRunner(); editCard(r); const key = form(r.tree).key;
+  fixture.tasks = fixture.tasks.map(t => t._id === 'a' ? { ...t, status: 'in_progress' } : t);
+  click(button(r.tree, 'Công khai')); await r.flush(); await r.flush();
   assert.equal(form(r.tree).key, key); assert.equal(find(r.tree, n => n.props?.name === 'title').props.defaultValue, 'Alpha');
   find(r.tree, n => n.props?.placeholder === 'Theo tiêu đề…').props.onChange({ target: { value: 'alpha' } }); r.render();
   find(r.tree, n => n.props?.type === 'checkbox').props.onChange({ target: { checked: true } }); r.render();
-  assert.equal(form(r.tree).key, key); assert.equal(nodes(r.tree).filter(n => n.type === 'article').length, 1); assert.match(text(r.tree), /1\/3 hoàn thành \(33%\)/);
-  assert.deepEqual(nodes(r.tree).filter(n => n.type === 'h2' && n.props.className.includes('justify-between')).map(n => text(n)), ['Cần làm1', 'Đang thực hiện0', 'Chờ duyệt0', 'Hoàn thành0']);
-  click(button(r.tree, 'Đặt lại')); r.render(); assert.equal(nodes(r.tree).filter(n => n.type === 'article').length, 3);
+  assert.equal(form(r.tree).key, key); assert.equal(cards(r.tree).length, 1); assert.match(text(r.tree), /1\/3 hoàn thành \(33%\)/);
+  assert.deepEqual(nodes(r.tree).filter(n => n.type === 'h2' && n.props.className?.includes('justify-between')).map(n => text(n)), ['Cần làm0', 'Đang thực hiện1', 'Chờ duyệt0', 'Hoàn thành0']);
+  click(button(r.tree, 'Đặt lại')); r.render(); assert.equal(cards(r.tree).length, 3);
   click(button(r.tree, 'Hủy')); r.render(); assert.equal(form(r.tree), undefined); r.dispose();
 });
-test('MB-T04 old save cannot close replacement editor, including cancel/reopen same task', async () => {
-  const r = await teamRunner(); click(button(r.tree, 'Sửa')); r.render();
-  const request = deferred(); fixture.teamsApi.saveTask = () => request.promise;
-  form(r.tree).props.onSubmit(event(payload)); click(button(r.tree, 'Hủy')); r.render(); click(button(r.tree, 'Sửa')); r.render(); const key = form(r.tree).key;
-  request.resolve(); await r.flush(); await r.flush(); assert.equal(form(r.tree).key, key); r.dispose();
+test('MB-T04 pending edit blocks replacement, mode changes and close, and duplicate save submits once', async () => {
+  const r = await teamRunner(); editCard(r);
+  const request = deferred(); let calls = 0; fixture.teamsApi.saveTask = () => { calls++; return request.promise; };
+  const key = form(r.tree).key;
+  form(r.tree).props.onSubmit(event(payload)); form(r.tree).props.onSubmit(event(payload)); r.render();
+  assert.equal(calls, 1); detailDialog(r.tree).props.onCancel(event()); r.render(); assert.ok(detailDialog(r.tree));
+  click(button(r.tree, '+ Tạo Task')); r.render(); assert.equal(form(r.tree).key, key);
+  request.resolve(); await r.flush(); await r.flush(); assert.equal(form(r.tree), undefined); assert.ok(detailDialog(r.tree)); r.dispose();
 });
 test('MB-T04 failed refresh retains editor; old mutation cannot affect a different team', async () => {
-  const r = await teamRunner(); click(button(r.tree, 'Sửa')); r.render(); const key = form(r.tree).key;
+  const r = await teamRunner(); editCard(r); const key = form(r.tree).key;
   fixture.teamsApi.tasks = async () => { throw new Error('offline'); };
-  button(r.tree, 'Nhận việc').props.onClick(); await r.flush(); await r.flush();
+  click(button(r.tree, 'Công khai')); await r.flush(); await r.flush();
   assert.equal(form(r.tree).key, key); assert.ok(find(r.tree, n => n.props?.message?.includes('Không tải được đội')));
   const request = deferred(); fixture.teamsApi.saveTask = () => request.promise;
   form(r.tree).props.onSubmit(event(payload)); fixture.useParams = () => ({ id: 'other-team' }); r.render();
@@ -356,16 +523,16 @@ test('MB-T04 Task focus respects motion preference and failed load aborts on dis
 test('MB-T04 filters combine assignee/my work/overdue, done excluded, no-match/reset/empty', async () => {
   const r = await teamRunner();
   find(r.tree, n => n.props?.as === 'select' && n.props.value === '').props.onChange({ target: { value: 'member' } }); r.render();
-  assert.equal(nodes(r.tree).filter(n => n.type === 'article').length, 2);
+  assert.equal(cards(r.tree).length, 2);
   find(r.tree, n => n.props?.type === 'checkbox').props.onChange({ target: { checked: true } }); r.render(); assert.match(text(r.tree), /Không có Task/);
   click(button(r.tree, 'Đặt lại bộ lọc')); r.render(); fixture.tasks = []; button(r.tree, 'Đặt lại');
   fixture.useParams = () => ({ id: 'empty' }); r.render(); await r.flush(); assert.match(text(r.tree), /Đội chưa có Task/); r.dispose();
 });
 test('MB-T05 member/assignee ProfileLink and optional email survive; member UI limits', async () => {
-  const r = await teamRunner(); assert.equal(nodes(r.tree).filter(n => n.type?.name === 'ProfileLink').length, 5);
+  const r = await teamRunner(); assert.equal(nodes(r.tree).filter(n => n.type?.name === 'ProfileLink').length, 2);
   assert.ok(!text(r.tree).includes('undefined')); assert.ok(nodes(r.tree).some(n => n.props?.member?.avatarColor === 'emerald'));
   fixture.auth.user = { _id: 'member' }; r.render(); await r.flush(); assert.equal(button(r.tree, '+ Tạo Task'), undefined); assert.equal(button(r.tree, 'Sửa'), undefined);
-  assert.equal(nodes(r.tree).filter(n => typeof n.props?.onClick === 'function' && text(n) === 'Gửi duyệt').length, 1); r.dispose();
+  openCard(r, 'Alpha future'); assert.equal(nodes(r.tree).filter(n => typeof n.props?.onClick === 'function' && text(n) === 'Gửi duyệt').length, 1); r.dispose();
 });
 test('CQ1-06 invite ignores A→B→A success/error/finally and blocks immediate double submit', async () => {
   const r = await teamRunner();
@@ -637,4 +804,22 @@ test('MB-T02 Admin form reduced motion/focus, validation, failure, edit save and
   fixture.saveHackathon = async (...args) => calls.push(args); await form(r.tree).props.onSubmit(event(input)); r.render();
   assert.equal(saved, 1); assert.equal(calls[0][1], 'h'); assert.equal(calls[0][0].sourceUrl, null);
   click(button(r.tree, 'Hủy')); assert.equal(cancelled, 1); r.dispose();
+});
+
+
+test('MyTasks modal status action refreshes filtered results, preserves queries and blocks duplicates', async () => {
+  reset(); fixture.query = new URLSearchParams('status=todo');
+  let status = 'todo', reads = 0, writes = 0;
+  fixture.getMyTasks = async params => { reads++; return { items: params.status && params.status !== status ? [] : [{ ...fixture.tasks[0], status, teamId: 'team' }], teams: [], total: status === 'todo' ? 1 : 0, page: 1, limit: 20, asOf: '2026-12-24T00:00:00Z', summary: { total: 1, todo: status === 'todo' ? 1 : 0, in_progress: status === 'in_progress' ? 1 : 0, in_review: 0, done: 0, completionRate: 0 } }; };
+  const r = new Runner(modules.MyTasks); r.render(); await r.flush();
+  const card = find(r.tree, n => n.type?.name === 'PersonalTaskItem');
+  card.props.onDetails('a'); r.render();
+  const detail = find(r.tree, n => n.type?.name === 'PersonalTaskDetail'); assert.ok(detail);
+  const request = deferred(); fixture.teamsApi.status = () => { writes++; return request.promise; };
+  const running = detail.props.onStatus(card.props.task, 'in_progress', 'Updated');
+  detail.props.onStatus(card.props.task, 'in_progress', 'Updated'); assert.equal(writes, 1);
+  status = 'in_progress'; request.resolve(); await running; await r.flush(); await r.flush();
+  assert.ok(reads >= 2); assert.equal(fixture.query.get('status'), 'todo');
+  assert.equal(find(r.tree, n => n.type?.name === 'PersonalTaskItem'), undefined);
+  assert.equal(find(r.tree, n => n.type?.name === 'PersonalTaskDetail'), undefined); r.dispose();
 });
