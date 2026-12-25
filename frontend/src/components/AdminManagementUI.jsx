@@ -9,6 +9,11 @@ export function ManagementIcon({ name }) {
     edit: 'M12 20H4V12M14 4l6 6M8 16l3-1L21 5l-4-4L7 11l-1 5h2',
     archive: 'M3 3h18v5H3zM5 8v13h14V8M10 12h4',
     restore: 'M3 11a9 9 0 1 1 2 7M3 4v7h7',
+    security: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10ZM9 12l2 2 4-4',
+    logout: 'M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M16 17l5-5-5-5M21 12H9',
+    check: 'm5 12 4 4L19 6',
+    arrowLeft: 'm12 5-7 7 7 7M5 12h14',
+    arrowRight: 'm12 5 7 7-7 7M19 12H5',
   };
   return <svg aria-hidden="true" className="hh-icon-action shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
 }

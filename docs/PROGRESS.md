@@ -1,5 +1,20 @@
 # Tiến độ dự án
 
+## Checkpoint — Onboarding UI/UX refinement (2026-12-26)
+
+- Theo yêu cầu frontend-only: `Onboarding.jsx` đồng bộ header/logo/security/logout, dùng chung Button/PageHeader/BrandLogo/ManagementIcon và tokens; thêm icons vào shared map, Stepper ngang có số/checkmark/đường nối và trạng thái completed/active/upcoming, căn container/heading/nút responsive. Bỏ logo lặp, nhãn “Bước X/4” và đoạn giải thích owner preview. `features/profile/onboarding.css` chỉ scope layout mới; đã kiểm references, bỏ utility styles của navigation cũ, không có stylesheet onboarding cũ riêng cần xóa. Không đổi handlers/validation/API/privacy/auth/submission/backend/dependencies.
+- Kiểm tra: 20/20 frontend tests liên quan PASS (`profile-g`, `profile-polish`, `navigation`, `authValidation`); production build PASS186 modules, còn warning bundle >500kB và test Vite WebSocket24678 in-use. `git diff --check` PASS; không full-system/DB suite.
+- Native Edge preview cô lập dùng component thật + API/auth trong bộ nhớ: quan sát1440/768/390/320px, document không tràn ngang; required validation, chuyển1→2→3→4, privacy selection, quay4→3 giữ dữ liệu, completion navigation PASS. Đây là fixture smoke, không phải live auth/DB E2E hay nghiệm thu giao diện đầy đủ. Preview file/server/tab đã dọn.
+- Giữ thay đổi `PROGRESS.md` có sẵn trước lượt và toàn bộ gate cũ; không báo cáo mới/commit/push/deploy/mở Phase. Hoàn tất phạm vi chỉnh UI; chờ owner nghiệm thu visual chi tiết.
+
+## Checkpoint — Báo cáo Word IT4409 theo mẫu (2026-12-25)
+
+- Theo yêu cầu tạo báo cáo, không triển khai Phase: dùng mẫu DOCX gốc và source HEAD `f6f9c19` (Git sạch khi bắt đầu), tái sử dụng SP1–SP3/CQ2/CQ3/UI/TAP; đối chiếu delta hiện tại về leave/delete Team, bàn giao Task, privacy visibility-only, deadline, batching/index readiness. Báo cáo nêu source 56 HTTP operations so với OpenAPI cũ 54; không sửa contract/source.
+- Đầu ra ngoài repo: [báo cáo Word](<../../Báo cáo Project/HackathonHub_Final_Report/HackathonHub_Final_Report.docx>) và [hướng dẫn hoàn thiện](<../../Báo cáo Project/HackathonHub_Final_Report/MANUAL_COMPLETION_GUIDE.md>). 170 trang, đủ 10 chương/7 phụ lục, 12 sơ đồ, 115 bảng, dictionary 7 model và ledger 169 TC lịch sử. Theo 87 mục cấp 2: 46 không có marker, 41 còn xác nhận; đây là mức hoàn thiện văn bản, không nghiệm thu ứng dụng.
+- Kiểm tra: mở/export bằng Microsoft Word, cập nhật fields/TOC/caption, rà toàn bộ trang qua contact sheets và phóng lớn chọn lọc; kiểm XML/ZIP, giữ 7 section geometry và 33 package parts gốc (styles/numbering/header/footer/theme/customXml...), SHA256 mẫu không đổi. Đọc metadata `schema.paths` của 7 model bằng Node24.24.0, không kết nối DB. Không chạy lại application tests/build; các PASS cũ giữ rõ snapshot/phạm vi. Browser access host hiện unavailable; ảnh sạch đúng bản nộp để M05, không dùng ảnh tạo sinh.
+- Còn M01–M11: danh tính/chữ ký/đóng góp/AI/biên bản, ảnh và tài liệu API đồng nhất, bằng chứng host/mail/role/state/performance, checklist/slide/video và peer review. Giữ các lỗi CQ1-01/02/03 cùng T01–T08/Q13/Q14/Final/migration gates theo evidence; không tự chốt hoặc sửa. Không app/test/config/DB change, commit/push/deploy. Chỉ thêm checkpoint này trong repo; dừng sau bàn giao hai tệp.
+- Cleanup tạm: automatic approval review chặn xóa thư mục dựng riêng `../Báo cáo Project/.report-work` (`blocked by policy`); giữ nguyên, không thử cơ chế khác. Hai đầu ra đã xác minh, DOCX SHA256 `6e41267d26a27c7d1c32282a05aaeb114d4fd5d7e041df7b69ffe12182106183`; guide ghi rõ giới hạn cleanup.
+
 ## Checkpoint — Lightweight repository cleanup (2026-12-24)
 
 - Theo yêu cầu cleanup: xóa `.vite/deps_temp_9dffbbfa/package.json` (cache tạm), `tmp/phase2-paths.txt` (danh sách đường dẫn cũ), `debug.log`. Git ban đầu sạch; kiểm tra references tracked và nội dung trước khi xóa, không có reference tới các file này. `.gitignore` thêm `.vite/` và tên archive `/HackathonHub_cleaned.zip`; `tmp/` và `*.log` đã được ignore. Các thư mục `.vite/`, `tmp/` còn rỗng: Windows từ chối xóa directory cache, automatic approval review chặn lệnh thử xóa empty directories tiếp theo; không tiếp tục xóa.
