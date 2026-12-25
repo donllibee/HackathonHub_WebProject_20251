@@ -2,8 +2,9 @@ import { SearchInput, ResetButton } from '../components/FilterControls.jsx';
 import Badge from '../components/Badge.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import '../features/registrations/savedHackathons.css';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import SaveButton from '../features/registrations/SaveButton.jsx';
 import { useRegistrations } from '../features/registrations/RegistrationsContext.jsx';
 import { registrationStatuses as statuses } from '../features/registrations/registrationStatus.js';
 import { deadlineOf, isRegistrationOverdue, selectRegistrations } from '../features/registrations/savedHackathons.js';
@@ -23,7 +24,6 @@ function SavedIcon({ name }) {
     check: 'm5 12 4 4L19 6',
     warning: 'm12 3 10 18H2L12 3Zm0 6v5m0 3h.01',
     external: 'M14 3h7v7m0-7L10 14M10 3H3v18h18v-7',
-    close: 'm6 6 12 12M6 18 18 6',
   };
   return <svg aria-hidden="true" className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
 }
@@ -33,31 +33,15 @@ function formatDeadline(time) {
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} · ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 export default function MyHackathons() {
-  const { items, loaded, loading, error: loadError, reload, updateStatus, remove, owner } = useRegistrations();
+  const { items, loaded, loading, error: loadError, reload, updateStatus, isPending, owner } = useRegistrations();
   const [params, setParams] = useSearchParams();
   const status = Object.hasOwn(statuses, params.get('status')) ? params.get('status') : '';
   const [search, setSearch] = useState(''), [deadline, setDeadline] = useState('all'), [sort, setSort] = useState('nearest');
   const [pagination, setPagination] = useState({ key: '', page: 1 });
-  const [feedback, setFeedback] = useState({}), [busy, setBusy] = useState(false);
-  const pending = useRef(false), activeOwner = useRef(owner); activeOwner.current = owner;
-  const mounted = useRef(true);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
-  useEffect(() => { setFeedback({}); setSearch(''); setDeadline('all'); setSort('nearest'); }, [owner]);
-  useEffect(() => {
-    if (!feedback.success) return;
-    const timer = setTimeout(() => setFeedback({}), 3500);
-    return () => clearTimeout(timer);
-  }, [feedback]);
-  async function mutate(action, message) {
-    if (pending.current) return;
-    pending.current = true; setBusy(true); setFeedback({});
-    const startedOwner = owner;
-    try {
-      const accepted = await action();
-      if (accepted && mounted.current && activeOwner.current === startedOwner) setFeedback({ success: message });
-    } catch (error) {
-      if (mounted.current && activeOwner.current === startedOwner) setFeedback({ error: error.response?.data?.message || 'Không thể cập nhật. Hãy thử lại.' });
-    } finally { pending.current = false; if (mounted.current) setBusy(false); }
+  useEffect(() => { setSearch(''); setDeadline('all'); setSort('nearest'); }, [owner]);
+  async function changeStatus(item) {
+    try { await updateStatus(item._id, item.status === 'registered' ? 'saved' : 'registered'); }
+    catch { /* Shared registration toast reports the failure. */ }
   }
   function reset() { setSearch(''); setDeadline('all'); setSort('nearest'); setPagination({ key: '', page: 1 }); }
   const now = Date.now();
@@ -80,10 +64,6 @@ export default function MyHackathons() {
 
   return <section className="saved-hackathons space-y-6">
     <PageHeader title="Hackathon đã lưu" description="Quản lý và theo dõi các Hackathon bạn quan tâm." />
-    {(feedback.success || feedback.error) && <div className={`sh-feedback ${feedback.error ? 'sh-feedback-error' : ''}`}>
-      <p role={feedback.error ? 'alert' : 'status'}>{feedback.success || feedback.error}</p>
-      <button type="button" className="sh-icon-button" aria-label="Đóng thông báo" onClick={() => setFeedback({})}><SavedIcon name="close" /></button>
-    </div>}
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[
       ['Tổng số', total, 'indigo', 'calendar'], ['Đã lưu', counts.saved, 'slate', 'bookmark'],
       ['Đã đăng ký', counts.registered, 'emerald', 'check'], ['Quá hạn', overdue, 'red', 'warning'],
@@ -114,7 +94,7 @@ export default function MyHackathons() {
           <div className="sh-card-header">
             <span className="sh-event-icon"><ManagementIcon name="calendar" /></span>
             <div className="sh-badges"><Badge className={`${badge[item.status] || badge.saved} ring-inset ring-black/5`}>{statuses[item.status]}</Badge>{isOverdue && <Badge className="bg-red-100 text-red-700 ring-red-200">Quá hạn</Badge>}{hackathon?.archived && <Badge className="bg-slate-100 text-slate-600 ring-slate-200">Đã lưu trữ</Badge>}</div>
-            <button type="button" className="sh-icon-button sh-bookmark" title="Bỏ lưu" aria-label={`Bỏ lưu ${hackathon?.title || 'Hackathon này'}`} disabled={busy} onClick={() => { if (window.confirm(`Bỏ lưu “${hackathon?.title || 'Hackathon này'}”?`)) mutate(() => remove(item._id), 'Đã bỏ lưu Hackathon.'); }}><SavedIcon name="bookmark" /></button>
+            <SaveButton hackathonId={item.hackathonId} compact />
           </div>
           <div>
             <h2 className="sh-card-title">{hackathon?.title || 'Hackathon không còn khả dụng'}</h2>
@@ -129,7 +109,7 @@ export default function MyHackathons() {
           <div className="sh-card-footer">
             <div className="sh-card-actions">
               {hackathon && !hackathon.archived && <Link className={buttonClassName('secondary', 'compact')} to={`/hackathons/${item.hackathonId}`}>Xem chi tiết</Link>}
-              <Button variant={item.status === 'registered' ? 'secondary' : 'primary'} density="compact" disabled={busy} onClick={() => mutate(() => updateStatus(item._id, item.status === 'registered' ? 'saved' : 'registered'), 'Đã cập nhật trạng thái.')}>
+              <Button variant={item.status === 'registered' ? 'secondary' : 'primary'} density="compact" disabled={isPending(item.hackathonId) || loading} onClick={() => changeStatus(item)}>
                 {item.status === 'registered' ? 'Chuyển về Đã lưu' : 'Đánh dấu đã đăng ký'}
               </Button>
             </div>

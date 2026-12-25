@@ -75,7 +75,7 @@ class Runner {
   dispose() { for (const slot of this.slots) slot?.cleanup?.(); }
 }
 before(async () => {
-  const names = ['MyTasks', 'TeamDetail', 'ProfileLink', 'PublicProfile', 'MyHackathons', 'Teams', 'HackathonDetail', 'HackathonCard', 'HackathonForm', 'Filters', 'SaveButton', 'RegistrationsContext'];
+  const names = ['MyTasks', 'TeamDetail', 'ProfileLink', 'PublicProfile', 'MyHackathons', 'Teams', 'HackathonDetail', 'HackathonCard', 'HackathonForm', 'Filters', 'SaveButton', 'RegistrationsContext', 'Schedule'];
   server = await createServer({
     root: fileURLToPath(new URL('../../../', import.meta.url)), appType: 'custom',
     server: { middlewareMode: true, hmr: false },
@@ -83,6 +83,8 @@ before(async () => {
       if (!names.some(name => id.replaceAll('\\', '/').endsWith(`/${name}.jsx`))) return;
       return code
         .replace('function PersonalTaskWorkspace()', 'export function PersonalTaskWorkspace()')
+        .replace('function CalendarWorkspace()', 'export function CalendarWorkspace()')
+        .replace(/import loadCalendar from '[^']+';/, 'const loadCalendar = (...args) => globalThis.__productTest.loadCalendar(...args);')
         .replace(/import \{ getMyTasks \} from '[^']+';/, 'const getMyTasks = (...args) => globalThis.__productTest.getMyTasks(...args);')
         .replace(/import \{ ([^}]+) \} from 'react';/, 'const { $1 } = globalThis.__productHooks;')
         .replace(/import \{ ([^}]+) \} from 'react-router-dom';/, (_, imports) => {
@@ -99,7 +101,7 @@ before(async () => {
   });
   for (const name of names) {
     const loaded = await server.ssrLoadModule(`/src/${name === 'ProfileLink' ? 'components' : ['SaveButton', 'RegistrationsContext'].includes(name) ? 'features/registrations' : ['HackathonCard', 'HackathonForm', 'Filters'].includes(name) ? 'features/hackathons' : 'pages'}/${name}.jsx`);
-    modules[name] = name === 'MyTasks' ? loaded.PersonalTaskWorkspace : name === 'RegistrationsContext' ? loaded.RegistrationsProvider : loaded.default;
+    modules[name] = name === 'MyTasks' ? loaded.PersonalTaskWorkspace : name === 'RegistrationsContext' ? loaded.RegistrationsProvider : name === 'Schedule' ? loaded.CalendarWorkspace : loaded.default;
   }
   globalThis.FormData = class { constructor(values) { this.values = values; } *[Symbol.iterator]() { yield* Object.entries(this.values); } get(key) { return this.values[key]; } };
   globalThis.window = { matchMedia: () => ({ matches: true }), confirm: () => true };
@@ -108,6 +110,7 @@ before(async () => {
 });
 after(async () => { await server?.close(); globalThis.FormData = realFormData; globalThis.window = realWindow; globalThis.document = realDocument; globalThis.sessionStorage = realStorage; delete globalThis.__productTest; delete globalThis.__productHooks; });
 function reset() {
+  window.confirm = () => true;
   fixture.token = 'test-session';
   fixture.auth = { user: { _id: 'leader', name: 'Leader' }, sessionId: { current: 1 } };
   fixture.useNavigationType = () => 'PUSH';
@@ -123,7 +126,7 @@ function reset() {
     { _id: 'c', title: 'Alpha future', status: 'in_progress', assigneeId: 'member', dueDate: '2099-01-01' },
   ];
   fixture.teamsApi = { detail: async () => fixture.team, tasks: async () => fixture.tasks, status: async () => {}, reviewTask: async () => {}, saveTask: async () => {}, list: async () => [], create: async () => {}, publicByHackathon: async () => [], updateVisibility: async () => fixture.team, requestJoin: async () => {}, joinRequests: async () => [], reviewJoinRequest: async () => {}, join: async () => fixture.team, leave: async () => {}, remove: async () => {}, inviteStatus: async () => ({ hasActiveCode: false, expiresAt: null }), createInvite: async () => ({ inviteCode: 'A1B2C3', expiresAt: new Date(Date.now() + 600000).toISOString() }), revokeInvite: async () => {} };
-  fixture.registrations = { items: [], loading: false, error: '', reload() {} };
+  fixture.registrations = { items: [], savedIds: new Set(), isPending: () => false, loading: false, error: '', reload() {} };
   fixture.registrationsApi = { status: async () => {}, remove: async () => {} };
   fixture.item = { _id: 'h', title: 'AI', registrationDeadline: '2099-01-01', startDate: '2099-02-01', registrationUrl: 'https://example.com' };
   fixture.getHackathon = async () => fixture.item;
@@ -452,24 +455,44 @@ test('MR1 public activity uses team route and shared Badge without bypassing sha
   r.render(); await r.flush(); assert.equal(find(r.tree, n => text(n) === 'Shared task' && n.props?.to), undefined); r.dispose();
 });
 
-test('Redesign bookmark: guest return URL, duplicate protection, confirmation and failed unsave', async () => {
+test('Bookmark uses outline/filled icons, preserves guest return URL and never confirms ordinary unsave', async () => {
   reset(); fixture.auth.user = null;
-  const guest = new Runner(modules.SaveButton, { hackathonId: 'h', compact: true });
-  fixture.registrations.savedIds = new Set(); guest.render();
-  assert.equal(guest.tree.props.to, '/login');
-  assert.equal(guest.tree.props.state.from, '/?q=AI&page=3'); guest.dispose();
-  fixture.auth.user = { _id: 'leader' };
-  let saves = 0, removes = 0; const request = deferred();
-  Object.assign(fixture.registrations, { owner: 'leader', save: () => { saves++; return request.promise; }, remove: async () => { removes++; throw new Error('offline'); } });
   const r = new Runner(modules.SaveButton, { hackathonId: 'h', compact: true }); r.render();
+  assert.equal(r.tree.props.to, '/login'); assert.equal(r.tree.props.state.from, '/?q=AI&page=3');
+  fixture.auth.user = { _id: 'leader' };
+  let saves = 0, removes = 0;
+  Object.assign(fixture.registrations, { owner: 'leader', save: async () => { saves++; }, remove: async () => { removes++; } });
+  window.confirm = () => { throw new Error('Native confirmation must not run'); };
+  r.render();
   const control = () => find(r.tree, n => n.type === 'button');
-  control().props.onClick(); control().props.onClick(); assert.equal(saves, 1);
-  r.render(); assert.equal(control().props.disabled, true); request.resolve(); await r.flush();
-  fixture.registrations.savedIds.add('h'); fixture.registrations.items = [{ _id: 'record', hackathonId: 'h' }]; r.render();
+  assert.equal(find(r.tree, n => n.type === 'svg').props.fill, 'none');
+  await control().props.onClick(); assert.equal(saves, 1);
+  fixture.registrations.savedIds.add('h');
+  fixture.registrations.items = [{ _id: 'record', hackathonId: 'h', status: 'saved', hackathon: fixture.item }]; r.render();
   assert.equal(control().props['aria-pressed'], true);
-  window.confirm = () => false; await control().props.onClick(); assert.equal(removes, 0);
-  window.confirm = () => true; await control().props.onClick(); await r.flush();
-  assert.equal(removes, 1); assert.ok(find(r.tree, n => n.props?.role === 'alert')); r.dispose();
+  assert.equal(find(r.tree, n => n.type === 'svg').props.fill, 'currentColor');
+  assert.match(control().props.className, /is-saved/);
+  await control().props.onClick(); assert.equal(removes, 1);
+  fixture.registrations.isPending = () => true; r.render();
+  assert.equal(control().props.disabled, true); await control().props.onClick(); assert.equal(removes, 1);
+  r.dispose();
+});
+
+test('Bookmark uses styled modal only for registered, archived or missing references; cancel and failure preserve data', async () => {
+  for (const patch of [{ status: 'registered' }, { hackathon: { archived: true } }, { hackathon: null }]) {
+    reset(); let removes = 0;
+    Object.assign(fixture.registrations, { owner: 'leader', savedIds: new Set(['h']), items: [{ _id: 'r', hackathonId: 'h', status: 'saved', hackathon: fixture.item, ...patch }], remove: async () => { removes++; throw new Error('offline'); } });
+    const r = new Runner(modules.SaveButton, { hackathonId: 'h', compact: true }); r.render();
+    const control = () => find(r.tree, n => n.type === 'button');
+    await control().props.onClick(); r.render(); assert.equal(removes, 0);
+    let modal = find(r.tree, n => n.type === 'dialog'); assert.ok(modal); assert.equal(modal.props.onKeyDown.name, 'containDialogFocus');
+    assert.match(text(modal), /Không thể hoàn tác/);
+    if (patch.status) assert.match(text(modal), /không hủy đăng ký tại ban tổ chức/);
+    modal.props.onCancel(event()); r.render(); assert.equal(find(r.tree, n => n.type === 'dialog'), undefined);
+    await control().props.onClick(); r.render(); await button(find(r.tree, n => n.type === 'dialog'), 'Bỏ lưu').props.onClick(); await r.flush();
+    assert.equal(removes, 1); assert.equal(find(r.tree, n => n.type === 'dialog'), undefined); assert.equal(control().props['aria-pressed'], true);
+    fixture.registrations.owner = 'other'; r.render(); assert.equal(find(r.tree, n => n.type === 'dialog'), undefined); r.dispose();
+  }
 });
 
 test('MB-T04 save success closes matching editor, duplicate submit sends once; failure preserves key', async () => {
@@ -659,10 +682,10 @@ test('Detail V2 recruitment retains permissions, messages and failed request fee
   assert.equal(button(r.tree, 'Gửi yêu cầu tham gia'), undefined);
   assert.ok(find(r.tree, n => n.props?.to === '/login')); r.dispose();
 });
-test('MB-T06 title/status combine and reset; mutation/remove retain shared reload behavior', async () => {
+test('MB-T06 Saved filters/status and shared Bookmark retain registration workflow', async () => {
   reset(); let reloads = 0, mutations = [];
   fixture.query = new URLSearchParams();
-  fixture.registrations = { owner: 'leader:1', loaded: true, loading: false, error: '', items: [{ _id: 'r1', status: 'saved', hackathonId: 'h', hackathon: fixture.item }, { _id: 'r2', status: 'registered', hackathonId: 'old', hackathon: { ...fixture.item, title: 'Web', archived: true } }], reload() { reloads++; },
+  fixture.registrations = { isPending: () => false, owner: 'leader:1', loaded: true, loading: false, error: '', items: [{ _id: 'r1', status: 'saved', hackathonId: 'h', hackathon: fixture.item }, { _id: 'r2', status: 'registered', hackathonId: 'old', hackathon: { ...fixture.item, title: 'Web', archived: true } }], reload() { reloads++; },
     async remove(id) { mutations.push(id); fixture.registrations.reload(); return true; } };
   // Context functions are destructured by the page, as they are in production.
   fixture.registrations.updateStatus = async (...args) => { mutations.push(args); fixture.registrations.reload(); return true; };
@@ -676,15 +699,13 @@ test('MB-T06 title/status combine and reset; mutation/remove retain shared reloa
   click(find(r.tree, n => n.type === 'button' && text(n).startsWith('Tất cả'))); r.render();
   assert.equal(nodes(r.tree).filter(n => n.type === 'article').length, 2);
   await click(button(r.tree, 'Đánh dấu đã đăng ký')); await r.flush();
-  window.confirm = () => false;
-  click(find(r.tree, n => n.props?.['aria-label'] === 'Bỏ lưu AI')); await r.flush(); assert.equal(mutations.length, 1);
-  window.confirm = () => true;
-  click(find(r.tree, n => n.props?.['aria-label'] === 'Bỏ lưu AI')); await r.flush();
-  assert.equal(reloads, 2); assert.deepEqual(mutations, [['r1', 'registered'], 'r1']); r.dispose();
+  const bookmark = find(r.tree, n => n.type?.name === 'SaveButton' && n.props.hackathonId === 'h');
+  assert.ok(bookmark); assert.equal(bookmark.props.compact, true);
+  assert.equal(reloads, 1); assert.deepEqual(mutations, [['r1', 'registered']]); r.dispose();
 });
 test('CQ1-07 Saved handles 0/1/N pages, filter reset, mutation error/double-submit and owner change', async () => {
   reset(); fixture.query = new URLSearchParams();
-  fixture.registrations = { owner: 'owner:1', items: [], loaded: true, loading: false, error: '' };
+  fixture.registrations = { isPending: () => false, owner: 'owner:1', items: [], loaded: true, loading: false, error: '' };
   const r = new Runner(modules.MyHackathons); r.render();
   assert.ok(find(r.tree, n => n.props?.title === 'Bạn chưa lưu Hackathon nào.'));
   fixture.registrations.items = [{ _id: 'r1', status: 'saved', hackathonId: 'h', hackathon: fixture.item }]; r.render();
@@ -700,8 +721,9 @@ test('CQ1-07 Saved handles 0/1/N pages, filter reset, mutation error/double-subm
   assert.equal(pagination().props.page, 1);
   const pending = deferred(); let calls = 0;
   fixture.registrations.updateStatus = () => { calls++; return pending.promise; }; r.render();
-  const action = button(r.tree, 'Đánh dấu đã đăng ký'); const updating = click(action); click(action); assert.equal(calls, 1);
-  pending.reject(new Error('offline')); await updating; await r.flush(); assert.match(text(r.tree), /Không thể cập nhật/);
+  const action = button(r.tree, 'Đánh dấu đã đăng ký'); const updating = click(action); assert.equal(calls, 1);
+  pending.reject(new Error('offline')); await updating; await r.flush();
+  assert.equal(nodes(r.tree).filter(n => n.type === 'article').length, 1); // Context owns error/rollback/duplicate protection.
   const old = deferred(); fixture.registrations.updateStatus = () => old.promise; r.render();
   const changing = click(button(r.tree, 'Đánh dấu đã đăng ký'));
   fixture.registrations = { ...fixture.registrations, owner: 'other:2', items: [] }; r.render();
@@ -734,6 +756,128 @@ test('CQ1-07 RegistrationsProvider eligibility, session identity, list cancellat
   const before = r.slots.slice(); last.resolve([{ _id: 'late', hackathonId: 'h' }]); await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(r.slots, before);
 });
+test('Bookmark provider synchronizes optimistic save/unsave and Undo across views, blocks duplicates and stale lists', async () => {
+  reset();
+  const initial = { _id: 'r', hackathonId: 'h', status: 'saved', hackathon: fixture.item };
+  const lists = [];
+  fixture.registrationsApi.list = () => { const value = deferred(); lists.push(value); return value.promise; };
+  const r = new Runner(modules.RegistrationsContext); r.render(); lists[0].resolve([initial]); await r.flush();
+  const context = () => r.tree.props.value;
+  const notices = () => nodes(r.tree).filter(n => n.type?.name === 'RegistrationNotice');
+  let removes = 0, creates = 0;
+  const deleting = deferred(); fixture.registrationsApi.remove = () => { removes++; return deleting.promise; };
+  context().reload(); r.render(); const staleList = lists.at(-1);
+  const oldRemove = context().remove;
+  const pending = oldRemove('r'); oldRemove('r'); context().updateStatus('r', 'registered'); r.render();
+  assert.equal(removes, 1); assert.equal(context().isPending('h'), true);
+  assert.equal(context().items.length, 0); assert.equal(context().savedIds.has('h'), false);
+  fixture.registrations = context();
+  const page = new Runner(modules.MyHackathons); page.render();
+  assert.ok(find(page.tree, n => n.props?.title === 'Bạn chưa lưu Hackathon nào.'));
+  const bookmark = new Runner(modules.SaveButton, { hackathonId: 'h', compact: true }); bookmark.render();
+  assert.equal(find(bookmark.tree, n => n.type === 'button').props['aria-pressed'], false);
+  assert.equal(find(bookmark.tree, n => n.type === 'button').props.disabled, true);
+  staleList.resolve([initial]); await r.flush(); assert.equal(context().items.length, 0);
+  deleting.resolve(); assert.equal(await pending, true); await r.flush();
+  assert.equal(context().isPending('h'), false);
+  const undoNotice = notices().find(n => n.props.canUndo); assert.ok(undoNotice);
+  fixture.useLocation = () => ({ pathname: '/schedule', search: '' }); r.render(); // Undo survives navigation.
+  const restoring = deferred(); fixture.registrationsApi.create = id => { creates++; assert.equal(id, 'h'); return restoring.promise; };
+  const undo = undoNotice.props.onUndo(); undoNotice.props.onUndo(); r.render();
+  assert.equal(creates, 1); assert.equal(context().savedIds.has('h'), true); assert.equal(context().items[0].status, 'saved');
+  assert.equal(context().items[0].hackathon.title, initial.hackathon.title);
+  lists.at(-1).resolve([]); await r.flush(); assert.equal(context().items.length, 1);
+  restoring.resolve({ data: { data: { ...initial, _id: 'restored' } } }); await undo; await r.flush();
+  assert.equal(context().items[0]._id, 'restored'); assert.equal(notices().some(n => n.props.canUndo), false);
+  fixture.registrations = context(); page.render(); bookmark.render();
+  assert.equal(nodes(page.tree).filter(n => n.type === 'article').length, 1);
+  assert.equal(find(bookmark.tree, n => n.type === 'button').props['aria-pressed'], true);
+  page.dispose(); bookmark.dispose(); r.dispose();
+});
+
+test('Bookmark provider rolls back failures independently, keeps registered status and ignores stale owners/unmount', async () => {
+  reset();
+  const a = { _id: 'a', hackathonId: 'h', status: 'registered', hackathon: fixture.item };
+  const b = { _id: 'b', hackathonId: 'other', status: 'saved', hackathon: { ...fixture.item, _id: 'other' } };
+  fixture.registrationsApi.list = async () => [a, b];
+  const r = new Runner(modules.RegistrationsContext); r.render(); await r.flush();
+  const context = () => r.tree.props.value;
+  const notices = () => nodes(r.tree).filter(n => n.type?.name === 'RegistrationNotice');
+  const removed = deferred(), status = deferred();
+  fixture.registrationsApi.remove = () => removed.promise; fixture.registrationsApi.status = () => status.promise;
+  const removing = context().remove('a').catch(() => {});
+  const updating = context().updateStatus('b', 'registered'); r.render();
+  assert.equal(context().items.length, 1); assert.equal(context().items[0].status, 'registered');
+  removed.reject({ response: { data: { message: 'Unsave failed' } } }); await removing; await r.flush();
+  assert.equal(context().items.find(i => i._id === 'a').status, 'registered');
+  assert.equal(context().items.find(i => i._id === 'b').status, 'registered');
+  assert.ok(notices().find(n => n.props.notice.error && n.props.notice.message === 'Unsave failed'));
+  assert.equal(notices().some(n => n.props.canUndo), false);
+  status.resolve({ data: { data: { ...b, status: 'registered' } } }); await updating; r.render();
+  // A stale component handler cannot mutate the next account's resources.
+  const oldRemove = context().remove;
+  fixture.auth.sessionId.current++; r.render(); await r.flush();
+  assert.equal(await oldRemove('a'), false);
+  const late = deferred(); fixture.registrationsApi.remove = () => late.promise;
+  const changing = context().remove('a'); fixture.auth.sessionId.current++; r.render();
+  late.reject(new Error('previous session')); assert.equal(await changing, false); await r.flush();
+  assert.equal(notices().length, 0);
+  const unmounted = deferred(); fixture.registrationsApi.remove = () => unmounted.promise;
+  const leaving = context().remove('a'); r.dispose(); const before = r.slots.slice();
+  unmounted.resolve(); assert.equal(await leaving, false); assert.deepEqual(r.slots, before);
+  let calls = 0; fixture.registrationsApi.create = async () => { calls++; };
+  assert.equal(await context().save('new'), false); assert.equal(calls, 0);
+});
+
+test('Bookmark provider handles failed save/Undo, 409 reconciliation, obsolete Undo and irreversible records', async () => {
+  reset(); let serverItems = [], creates = 0, reads = 0;
+  fixture.registrationsApi.list = async () => { reads++; return serverItems; };
+  const r = new Runner(modules.RegistrationsContext); r.render(); await r.flush();
+  const context = () => r.tree.props.value;
+  const notices = () => nodes(r.tree).filter(n => n.type?.name === 'RegistrationNotice');
+  const failed = deferred(); fixture.registrationsApi.create = () => { creates++; return failed.promise; };
+  const first = context().save('h').catch(() => {}); context().save('h'); r.render();
+  assert.equal(creates, 1); assert.equal(context().savedIds.has('h'), true);
+  serverItems = [{ _id: 'r', hackathonId: 'h', status: 'saved', hackathon: fixture.item }];
+  failed.reject({ response: { status: 409, data: { message: 'Already saved' } } }); await first;
+  r.render(); assert.equal(context().savedIds.has('h'), false); await r.flush();
+  assert.equal(context().savedIds.has('h'), true); assert.ok(notices().find(n => n.props.notice.error));
+  fixture.registrationsApi.remove = async () => { serverItems = []; };
+  await context().remove('r'); await r.flush(); const undo = notices().find(n => n.props.canUndo);
+  fixture.registrationsApi.create = async () => { throw new Error('offline'); };
+  const readsBeforeFailure = reads;
+  await undo.props.onUndo(); r.render(); assert.equal(context().savedIds.has('h'), false);
+  assert.ok(notices().find(n => n.props.canUndo)); await r.flush();
+  assert.equal(reads, readsBeforeFailure); assert.equal(context().error, '');
+  fixture.registrationsApi.create = async () => {
+    creates++; serverItems = [{ _id: 'new', hackathonId: 'h', status: 'saved', hackathon: fixture.item }];
+    return { data: { data: serverItems[0] } };
+  };
+  await context().save('h'); await r.flush(); const count = creates;
+  await undo.props.onUndo(); assert.equal(creates, count); // Old Undo cannot overwrite a newer action.
+  for (const item of [{ ...serverItems[0], status: 'registered' }, { ...serverItems[0], hackathon: { archived: true } }, { ...serverItems[0], hackathon: null }]) {
+    serverItems = [item]; context().reload(); r.render(); await r.flush(); await context().remove(item._id); await r.flush();
+    assert.equal(notices().some(n => n.props.canUndo), false);
+  }
+  r.dispose();
+});
+
+test('Bookmark state updates an open Calendar after unsave, rollback, Undo and registration status changes', async () => {
+  reset();
+  const hackathon = { ...fixture.item, registrationDeadline: new Date().toISOString() };
+  const item = { _id: 'r', hackathonId: 'h', status: 'saved', hackathon };
+  fixture.registrations = { loaded: true, items: [item] };
+  fixture.loadCalendar = async () => ({ saved: [{ registrationId: 'stale', status: 'saved', hackathon }], teams: [], tasks: [] });
+  const r = new Runner(modules.Schedule); r.render(); await r.flush();
+  const eventLinks = () => nodes(r.tree).filter(n => n.props?.event?.hackathonId === 'h');
+  assert.ok(eventLinks().length > 0);
+  fixture.registrations.items = []; r.render(); assert.equal(eventLinks().length, 0);
+  fixture.registrations.items = [item]; r.render(); assert.ok(eventLinks().length > 0);
+  fixture.registrations.items = [{ ...item, status: 'registered' }]; r.render();
+  assert.ok(nodes(r.tree).some(n => n.props?.event?.status === 'registered'));
+  r.dispose();
+});
+
 test('MB-T03 Teams combobox filters saved/registered hackathons, excludes archived, removes pagination', async () => {
   reset();
   fixture.registrations = {

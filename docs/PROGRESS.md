@@ -1,5 +1,11 @@
 # Tiến độ dự án
 
+## Checkpoint — Save/unsave interaction (2026-12-26)
+
+- Theo yêu cầu frontend-only: dùng chung `SaveButton`/`bookmark.css` cho Discovery, Detail và Saved; icon outline/filled Indigo, bỏ native confirm thông thường. `RegistrationsContext` quản lý optimistic state, khóa từng Hackathon, rollback, toast xuyên route và Undo; đồng bộ Saved/counters/Teams/Lịch. Modal dùng Button và `containDialogFocus` cho Đã đăng ký hoặc reference archived/mất (API không cho lưu lại), không Undo các trường hợp này. Giữ API/status/quyền/backend/dependencies; bỏ confirmation/styles/feedback lặp.
+- Kiểm tra: **25/25 distinct focused frontend tests PASS** (productIntegration 10, Detail 5, Calendar 5, loader 4, dialogFocus 1); 3 provider tests chạy lại sau guard unmount và assertion rollback/offline cũng PASS. Production build PASS187 modules, còn warning bundle >500kB; test Detail có warning WebSocket24678 in-use. `git diff --check` PASS; không full-system/DB/backend tests.
+- Native Edge fixture dùng component thật và API/auth trong bộ nhớ: khung desktop1440/tablet768/mobile390/320, quan sát icon/toast/modal không tràn ngang; bỏ lưu → chuyển Saved → Undo cập nhật list/counters, registered modal và lỗi API → rollback/toast. Không phải live auth/DB E2E hoặc nghiệm thu visual toàn diện. Fixture/server/tab tạm đã dọn. Không blocker implementation; chờ owner review visual. Không báo cáo riêng/commit/push/deploy/mở Phase; giữ mọi gate cũ.
+
 ## Checkpoint — Onboarding UI/UX refinement (2026-12-26)
 
 - Theo yêu cầu frontend-only: `Onboarding.jsx` đồng bộ header/logo/security/logout, dùng chung Button/PageHeader/BrandLogo/ManagementIcon và tokens; thêm icons vào shared map, Stepper ngang có số/checkmark/đường nối và trạng thái completed/active/upcoming, căn container/heading/nút responsive. Bỏ logo lặp, nhãn “Bước X/4” và đoạn giải thích owner preview. `features/profile/onboarding.css` chỉ scope layout mới; đã kiểm references, bỏ utility styles của navigation cũ, không có stylesheet onboarding cũ riêng cần xóa. Không đổi handlers/validation/API/privacy/auth/submission/backend/dependencies.

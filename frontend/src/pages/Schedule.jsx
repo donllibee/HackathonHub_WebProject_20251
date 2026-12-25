@@ -3,6 +3,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useRegistrations } from '../features/registrations/RegistrationsContext.jsx';
 import loadCalendar from '../features/schedule/loadCalendar.js';
 import {
   addMonths, buildEvents, buildMonthCells, currentMonth, dateKey, eventsByDay, formatDayHeading,
@@ -63,6 +64,7 @@ export default function Schedule() {
 }
 
 function CalendarWorkspace() {
+  const registrations = useRegistrations();
   const { sessionId } = useAuth();
   const generation = useRef(sessionId.current).current;
   const token = useRef(sessionStorage.getItem('authToken')).current;
@@ -98,7 +100,11 @@ function CalendarWorkspace() {
   if (sessionId.current !== generation || sessionStorage.getItem('authToken') !== token
     || state.loading || state.key !== requestKey) return <Loading>Đang tải lịch cuộc thi…</Loading>;
   if (state.error) return <section><ErrorMessage message={state.error} onRetry={reload} /></section>;
-  const { saved: items, teams, tasks } = state.data;
+  const { teams, tasks } = state.data;
+  // Use the shared snapshot so Undo from a toast also updates an open calendar.
+  const items = registrations?.loaded
+    ? registrations.items.map(item => ({ registrationId: item._id, status: item.status, hackathon: item.hackathon }))
+    : state.data.saved;
 
   const events = buildEvents(items, teams, tasks);
   const cells = buildMonthCells(cursor.year, cursor.month);

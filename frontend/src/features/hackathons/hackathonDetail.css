@@ -25,11 +25,7 @@
 .hd-registration.is-open i { background:#6ee7b7; }
 .hd-stage { color:#c5bee5; border-left:1px solid #ffffff33; padding-left:16px; }
 .hd-header-bookmark { flex-shrink:0; }
-.hd-header .event-bookmark { display:grid; place-items:center; min-height:44px; min-width:44px; border:1px solid #ffffff33; border-radius:9px; color:#fff; background:#ffffff0a; text-decoration:none; }
-.hd-header .event-bookmark:hover { background:#ffffff20; }
-.hd-header .event-bookmark.is-saved svg { fill:#b9aef3; }
-.hd-header .event-bookmark:disabled { opacity:.6; }
-.hd-header-bookmark [role=alert] { max-width:220px; color:#fecaca; }
+
 .hd-main-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(280px,1fr); align-items:start; gap:24px; }
 .hd-main-content { min-width:0; padding:24px 28px; border:1px solid var(--hd-line); border-radius:12px; background:#fff; }
 .hd-page h2 { font-size:18px; font-weight:700; line-height:1.4; letter-spacing:-.02em; }

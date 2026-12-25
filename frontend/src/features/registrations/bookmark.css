@@ -1,0 +1,41 @@
+﻿.hh-bookmark {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hh-spacing-8);
+  min-width: var(--hh-control-compact);
+  min-height: var(--hh-control-compact);
+  padding: 8px;
+  border-radius: var(--hh-radius-small);
+  color: var(--hh-text-muted);
+  background: var(--hh-surface-panel);
+  text-decoration: none;
+}
+.hh-bookmark:hover { background: var(--hh-neutral-slate100); }
+.hh-bookmark.is-saved { color: var(--hh-brand-indigo); }
+.hh-bookmark:focus-visible { outline: 2px solid var(--hh-brand-indigo); outline-offset: 3px; }
+.hh-bookmark:disabled { cursor: wait; opacity: .65; }
+.registration-toasts {
+  position: fixed;
+  z-index: 60;
+  right: 16px;
+  bottom: 20px;
+  display: grid;
+  gap: 8px;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+}
+.registration-toast {
+  padding: var(--hh-spacing-16);
+  border: 1px solid var(--hh-border);
+  border-radius: var(--hh-radius-medium);
+  color: var(--hh-text-primary);
+  background: var(--hh-surface-panel);
+  box-shadow: 0 3px 12px rgb(15 23 42 / 12%);
+  overflow-wrap: anywhere;
+}
+.registration-toast-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; }
