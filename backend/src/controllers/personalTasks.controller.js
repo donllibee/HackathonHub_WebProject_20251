@@ -13,11 +13,13 @@ exports.list = async (req, res) => {
   const filter = {};
   if (query.status) filter.status = query.status;
   if (query.teamId) filter.teamId = { $in: teams.filter(team => String(team._id) === query.teamId).map(team => team._id) };
+  const overdueFilter = { status: { $ne: 'done' }, dueDate: { $type: 'date', $lt: now } };
   const conditions = [];
   if (query.deadline === 'overdue' || query.deadline === 'due_soon') {
-    conditions.push({ status: { $ne: 'done' } });
-    const bounds = query.deadline === 'overdue' ? { $lt: now } : { $gte: now, $lte: new Date(now.getTime() + 72 * 60 * 60 * 1000) };
-    conditions.push({ dueDate: { $type: 'date', ...bounds } });
+    conditions.push(query.deadline === 'overdue' ? overdueFilter : {
+      status: { $ne: 'done' },
+      dueDate: { $type: 'date', $gte: now, $lte: new Date(now.getTime() + 72 * 60 * 60 * 1000) },
+    });
   }
   if (query.dueFrom || query.dueTo) {
     const bounds = { $type: 'date' };
@@ -55,6 +57,7 @@ exports.list = async (req, res) => {
   const [result] = await Task.aggregate([
     { $match: { assigneeId: req.user._id, teamId: { $in: teams.map(team => team._id) } } },
     { $facet: {
+      overdue: [{ $match: overdueFilter }, { $count: 'count' }],
       summary: [{ $group: { _id: '$status', count: { $sum: 1 } } }],
       total: [{ $match: filter }, { $count: 'count' }],
       items: [
@@ -68,6 +71,7 @@ exports.list = async (req, res) => {
     summary.total += group.count;
     if (Object.hasOwn(summary, group._id) && group._id !== 'total' && group._id !== 'completionRate') summary[group._id] = group.count;
   }
+  summary.overdue = result.overdue[0]?.count || 0;
   summary.completionRate = summary.total ? Math.round(summary.done / summary.total * 100) : 0;
   const items = result.items.map(task => {
     const team = teamMap.get(String(task.teamId));

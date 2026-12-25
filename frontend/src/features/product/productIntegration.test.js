@@ -150,6 +150,69 @@ async function reviewRunner() {
 const reviewForm = r => find(reviewDialog(r.tree), n => n.type === 'form');
 const reviewComment = r => find(reviewDialog(r.tree), n => n.props?.as === 'textarea');
 
+test('TeamDetail tabs default to tasks, preserve URL/state and do not reload APIs on navigation', async () => {
+  reset(); fixture.team.visibility = 'public';
+  const calls = { detail: 0, tasks: 0, invite: 0, requests: 0 };
+  fixture.teamsApi.detail = async () => { calls.detail++; return fixture.team; };
+  fixture.teamsApi.tasks = async () => { calls.tasks++; return fixture.tasks; };
+  fixture.teamsApi.inviteStatus = async () => { calls.invite++; return { hasActiveCode: false }; };
+  fixture.teamsApi.joinRequests = async () => { calls.requests++; return []; };
+  const state = { fromMyTasks: '/my-tasks?status=todo' }; const navigations = [];
+  fixture.useLocation = () => ({ pathname: '/teams/team', search: `?${fixture.query}`, state });
+  fixture.useSearchParams = () => [fixture.query, (value, options) => { fixture.query = new URLSearchParams(value); navigations.push(options); }];
+  const r = new Runner(modules.TeamDetail); r.render(); await r.flush(); await r.flush();
+  const panel = key => find(r.tree, n => n.props?.id === `team-panel-${key}`);
+  assert.equal(panel('tasks').props.hidden, false); assert.equal(panel('team').props.hidden, true);
+  const baseline = { ...calls };
+  click(button(r.tree, 'Quản lý đội')); r.render(); await r.flush();
+  assert.equal(fixture.query.get('tab'), 'team'); assert.equal(fixture.query.get('q'), 'AI'); assert.equal(fixture.query.get('page'), '3');
+  assert.deepEqual(navigations, [{ state, preventScrollReset: true }]);
+  assert.equal(panel('team').props.hidden, false); assert.equal(panel('tasks').props.hidden, true);
+  assert.ok(button(panel('team'), 'Xóa đội')); assert.equal(button(panel('tasks'), 'Xóa đội'), undefined);
+  assert.equal(nodes(panel('team')).filter(n => n.props?.onClick).at(-1).props.children, 'Xóa đội');
+  click(button(r.tree, 'Công việc')); r.render(); await r.flush();
+  assert.equal(fixture.query.get('tab'), 'tasks'); assert.deepEqual(calls, baseline);
+  for (const value of ['team', 'tasks', 'invalid', '']) {
+    fixture.query = new URLSearchParams(value ? `tab=${value}` : ''); r.render(); await r.flush();
+    assert.equal(panel('team').props.hidden, value !== 'team');
+    assert.equal(panel('tasks').props.hidden, value === 'team');
+  }
+  assert.deepEqual(calls, baseline); r.dispose();
+});
+
+test('TeamDetail tabs retain filters, editor identity, invite and modal state', async () => {
+  const r = await teamRunner();
+  try {
+  click(button(r.tree, '+ Tạo Task')); r.render(); const key = form(r.tree).key;
+  find(r.tree, n => n.props?.placeholder === 'Theo tiêu đề…').props.onChange({ target: { value: 'Alpha' } }); r.render();
+  click(button(r.tree, 'Quản lý đội')); r.render();
+  await click(button(r.tree, 'Tạo mã mời')); await r.flush();
+  click(button(r.tree, 'Công việc')); r.render();
+  assert.equal(form(r.tree).key, key);
+  assert.equal(find(r.tree, n => n.props?.placeholder === 'Theo tiêu đề…').props.value, 'Alpha');
+  assert.match(text(r.tree), /A1B2C3/);
+  openCard(r); const dialogText = text(detailDialog(r.tree));
+  fixture.query = new URLSearchParams('tab=team'); r.render();
+  assert.equal(text(detailDialog(r.tree)), dialogText);
+  fixture.query = new URLSearchParams('tab=tasks'); r.render();
+  assert.ok(detailDialog(r.tree)); closeCard(r);
+  } finally { r.dispose(); }
+});
+
+test('TeamDetail tabs support arrow, Home and End keyboard navigation', async () => {
+  const r = await teamRunner();
+  const tabs = nodes(r.tree).filter(n => n.props?.role === 'tab'); let focused = 1;
+  const controls = tabs.map((node, index) => ({ focus() { focused = index; }, click() { node.props.onClick(); } }));
+  const list = find(r.tree, n => n.props?.role === 'tablist');
+  try {
+    for (const [key, expected] of [['ArrowRight', 0], ['ArrowLeft', 1], ['Home', 0], ['End', 1]]) {
+      document.activeElement = controls[focused]; let prevented = false;
+      list.props.onKeyDown({ key, currentTarget: { querySelectorAll: () => controls }, preventDefault() { prevented = true; } });
+      assert.equal(focused, expected); assert.equal(prevented, true);
+    }
+  } finally { delete document.activeElement; r.dispose(); }
+});
+
 test('Kanban review requires a comment, blocks duplicates and retains failed drafts before approve/reject', async () => {
   for (const decision of ['approve', 'reject']) {
     const r = await reviewRunner(); let calls = 0, sent;
@@ -316,7 +379,8 @@ test('MR1.1 member presentation preserves private fields, profile destinations a
   assert.ok(leaderHtml.includes('href="/profile"')); assert.ok(leaderHtml.includes('href="/users/member"'));
   assert.ok(leaderHtml.includes('>Bạn</span>')); assert.ok(!leaderHtml.includes('(Trưởng nhóm)'));
   assert.equal(nodes(section()).filter(n => n.type?.name === 'Badge').length, 4, 'count and all member roles use Badge');
-  assert.equal(button(section(), 'Xóa đội').props.variant, 'dangerOutline');
+  assert.equal(button(r.tree, 'Xóa đội').props.variant, 'dangerOutline');
+  assert.equal(button(section(), 'Xóa đội'), undefined, 'destructive action moved below management content');
   assert.equal(button(section(), 'Xóa thành viên').props.variant, 'dangerGhost');
   const profile = appearance => renderToStaticMarkup(React.createElement(MemoryRouter, null, React.createElement(modules.ProfileLink, { member: fixture.team.members[0], appearance })));
   assert.ok(profile().includes('hh-link'), 'profile navigation uses shared link styling');
@@ -329,8 +393,8 @@ test('MR1.1 member presentation preserves private fields, profile destinations a
   fixture.auth.user = { _id: 'member' }; r.render(); await r.flush();
   assert.equal(button(section(), 'Xóa thành viên'), undefined);
   assert.equal(button(section(), 'Xóa đội'), undefined);
-  assert.equal(button(section(), 'Rời khỏi nhóm').props.variant, 'dangerOutline');
-  click(button(section(), 'Rời khỏi nhóm')); r.render();
+  assert.equal(button(r.tree, 'Rời khỏi nhóm').props.variant, 'dangerOutline');
+  click(button(r.tree, 'Rời khỏi nhóm')); r.render();
   assert.equal(find(memberDialog(r.tree), n => n.props?.as === 'select').props.density, 'compact');
   assert.equal(button(memberDialog(r.tree), 'Xác nhận rời nhóm').props.variant, 'danger');
   r.dispose();
@@ -417,6 +481,26 @@ test('MR1 current leave/delete errors remain actionable and a changed context re
       fixture.useParams = () => ({ id: 'new-team' }); r.render(); await r.flush();
       assert.equal(form(r.tree), undefined); assert.equal(find(r.tree, n => n.props?.role === 'listbox'), undefined);
     }
+    r.dispose();
+  }
+});
+
+test('member action API errors appear only in the modal and clear on cancel/reopen', async () => {
+  for (const type of ['delete', 'leave', 'remove']) {
+    const r = await teamRunner();
+    if (type === 'leave') { fixture.auth.user = { _id: 'member' }; r.render(); await r.flush(); }
+    const label = type === 'delete' ? 'Xóa đội' : type === 'leave' ? 'Rời khỏi nhóm' : 'Xóa thành viên';
+    const confirmLabel = type === 'leave' ? 'Xác nhận rời nhóm' : label;
+    const message = 'Không tìm thấy endpoint.';
+    fixture.teamsApi[type === 'delete' ? 'destroy' : type] = async () => { throw { response: { status: 404, data: { message } } }; };
+    click(button(r.tree, label)); r.render();
+    await click(button(memberDialog(r.tree), confirmLabel)); await r.flush();
+    assert.ok(find(memberDialog(r.tree), n => n.props?.message === message));
+    assert.equal(nodes(r.tree).filter(n => n.props?.message === message).length, 1);
+    click(button(memberDialog(r.tree), 'Hủy')); r.render();
+    assert.equal(find(r.tree, n => n.props?.message === message), undefined);
+    click(button(r.tree, label)); r.render();
+    assert.equal(find(memberDialog(r.tree), n => n.props?.message), undefined);
     r.dispose();
   }
 });
@@ -557,6 +641,74 @@ test('MB-T05 member/assignee ProfileLink and optional email survive; member UI l
   fixture.auth.user = { _id: 'member' }; r.render(); await r.flush(); assert.equal(button(r.tree, '+ Tạo Task'), undefined); assert.equal(button(r.tree, 'Sửa'), undefined);
   openCard(r, 'Alpha future'); assert.equal(nodes(r.tree).filter(n => typeof n.props?.onClick === 'function' && text(n) === 'Gửi duyệt').length, 1); r.dispose();
 });
+test('team join management uses a private invite bar, matching public cards and confirms regeneration', async () => {
+  for (const visibility of ['private', 'public']) {
+    reset(); fixture.team.visibility = visibility;
+    let statusCalls = 0, requestCalls = 0, created = 0, revoked = 0;
+    fixture.teamsApi.inviteStatus = async () => { statusCalls++; return { hasActiveCode: false, expiresAt: null }; };
+    fixture.teamsApi.joinRequests = async () => { requestCalls++; return []; };
+    fixture.teamsApi.createInvite = async () => ({ inviteCode: `CODE${++created}`, expiresAt: new Date(Date.now() + 600000).toISOString() });
+    fixture.teamsApi.revokeInvite = async () => { revoked++; };
+    const r = new Runner(modules.TeamDetail); r.render(); await r.flush(); await r.flush();
+    assert.match(text(r.tree), /Quản lý tham gia đội/);
+    assert.equal(nodes(r.tree).filter(n => n.type === 'article' && n.props['aria-labelledby']?.startsWith('team-')).length, visibility === 'public' ? 2 : 1);
+    assert.equal(statusCalls, 1); assert.equal(requestCalls, visibility === 'public' ? 1 : 0);
+    if (visibility === 'public') assert.match(text(r.tree), /Chưa có yêu cầu tham gia/);
+    else assert.ok(!text(r.tree).includes('Yêu cầu tham gia đội'));
+    for (const removed of ['Mời thành viên bằng mã ở cả đội công khai và riêng tư.', 'Xem và duyệt yêu cầu từ người muốn tham gia đội công khai.', 'Chia sẻ mã mời hoặc duyệt thành viên mới cho đội.']) assert.ok(!text(r.tree).includes(removed));
+    await click(button(r.tree, 'Tạo mã mời')); await r.flush(); assert.match(text(r.tree), /CODE1/);
+    assert.ok(button(r.tree, 'Sao chép'));
+    click(button(r.tree, 'Tạo mã mới')); r.render();
+    assert.match(text(r.tree), /Tạo lại mã sẽ vô hiệu hóa mã mời hiện tại/); assert.equal(created, 1);
+    click(button(r.tree, 'Hủy tạo lại')); r.render(); assert.equal(created, 1); assert.match(text(r.tree), /CODE1/);
+    click(button(r.tree, 'Tạo mã mới')); r.render();
+    await click(button(r.tree, 'Xác nhận tạo lại')); await r.flush(); assert.match(text(r.tree), /CODE2/);
+    assert.ok(!button(r.tree, 'Xác nhận tạo lại'));
+    assert.ok(!text(r.tree).includes('CODE1'));
+    await click(button(r.tree, 'Hủy mã mời')); await r.flush(); assert.equal(revoked, 1);
+    assert.ok(button(r.tree, 'Tạo mã mời')); r.dispose();
+  }
+  const r = await teamRunner(); fixture.auth.user = { _id: 'member' }; r.render(); await r.flush();
+  assert.ok(!text(r.tree).includes('Quản lý tham gia đội')); r.dispose();
+});
+
+test('public invitation copy keeps manual fallback and reports successful clipboard write', async () => {
+  reset(); fixture.team.visibility = 'public';
+  const r = new Runner(modules.TeamDetail); r.render(); await r.flush(); await r.flush();
+  await click(button(r.tree, 'Tạo mã mời')); await r.flush();
+  const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  try {
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { writeText: async () => { throw new Error('denied'); } } } });
+    await click(button(r.tree, 'Sao chép')); await r.flush();
+    assert.ok(find(r.tree, n => n.props?.message === 'Không thể tự động sao chép. Hãy chọn và copy mã thủ công.'));
+    let copied; globalThis.navigator.clipboard.writeText = async value => { copied = value; };
+    await click(button(r.tree, 'Sao chép')); await r.flush();
+    assert.equal(copied, 'A1B2C3'); assert.ok(button(r.tree, 'Đã sao chép ✓'));
+    assert.equal(find(r.tree, n => n.props?.message === 'Không thể tự động sao chép. Hãy chọn và copy mã thủ công.'), undefined);
+  } finally {
+    r.dispose();
+    if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
+    else delete globalThis.navigator;
+  }
+});
+
+test('public join requests count pending only and review errors preserve the actionable list', async () => {
+  reset(); fixture.team.visibility = 'public';
+  fixture.teamsApi.joinRequests = async () => [
+    { _id: 'pending', user: { _id: 'candidate', name: '<Candidate>' }, status: 'pending', message: '<script>long text</script>', createdAt: '2026-12-26T00:00:00Z' },
+    { _id: 'approved', user: null, status: 'approved', createdAt: '2026-12-25T00:00:00Z' },
+  ];
+  const r = new Runner(modules.TeamDetail); r.render(); await r.flush(); await r.flush();
+  assert.match(text(r.tree), /1 chờ duyệt/);
+  const calls = []; fixture.teamsApi.reviewJoinRequest = async (...args) => { calls.push(args); throw new Error('offline'); };
+  await click(button(r.tree, 'Chấp nhận')); await r.flush();
+  assert.deepEqual(calls, [['team', 'pending', 'approve']]);
+  assert.ok(find(r.tree, n => n.props?.message === 'Không thể xử lý yêu cầu tham gia.'));
+  fixture.teamsApi.reviewJoinRequest = async (...args) => { calls.push(args); };
+  await click(button(r.tree, 'Từ chối')); await r.flush();
+  assert.deepEqual(calls[1], ['team', 'pending', 'reject']); r.dispose();
+});
+
 test('CQ1-06 invite ignores A→B→A success/error/finally and blocks immediate double submit', async () => {
   const r = await teamRunner();
   const old = deferred(), current = deferred(); let calls = 0;
@@ -585,7 +737,8 @@ test('CQ1-06 invite status cannot overwrite creation; unmount and logout invalid
   status.resolve({ hasActiveCode: false, expiresAt: null }); await r.flush();
   assert.ok(text(r.tree).includes('A1B2C3'));
   const request = deferred(); fixture.teamsApi.createInvite = () => request.promise;
-  const generating = click(button(r.tree, 'Tạo mã mới')); r.render();
+  click(button(r.tree, 'Tạo mã mới')); r.render();
+  const generating = click(button(r.tree, 'Xác nhận tạo lại')); r.render();
   r.dispose(); const snapshot = r.slots.slice();
   request.reject(new Error('unmounted')); await generating;
   assert.deepEqual(r.slots, snapshot);
@@ -954,7 +1107,7 @@ test('MB-T02 Admin form reduced motion/focus, validation, failure, edit save and
 test('MyTasks modal status action refreshes filtered results, preserves queries and blocks duplicates', async () => {
   reset(); fixture.query = new URLSearchParams('status=todo');
   let status = 'todo', reads = 0, writes = 0;
-  fixture.getMyTasks = async params => { reads++; return { items: params.status && params.status !== status ? [] : [{ ...fixture.tasks[0], status, teamId: 'team' }], teams: [], total: status === 'todo' ? 1 : 0, page: 1, limit: 20, asOf: '2026-12-24T00:00:00Z', summary: { total: 1, todo: status === 'todo' ? 1 : 0, in_progress: status === 'in_progress' ? 1 : 0, in_review: 0, done: 0, completionRate: 0 } }; };
+  fixture.getMyTasks = async params => { reads++; return { items: params.status && params.status !== status ? [] : [{ ...fixture.tasks[0], status, teamId: 'team' }], teams: [], total: status === 'todo' ? 1 : 0, page: 1, limit: 20, asOf: '2026-12-24T00:00:00Z', summary: { overdue: 1, total: 1, todo: status === 'todo' ? 1 : 0, in_progress: status === 'in_progress' ? 1 : 0, in_review: 0, done: 0, completionRate: 0 } }; };
   const r = new Runner(modules.MyTasks); r.render(); await r.flush();
   const card = find(r.tree, n => n.type?.name === 'PersonalTaskItem');
   card.props.onDetails('a'); r.render();
@@ -966,4 +1119,31 @@ test('MyTasks modal status action refreshes filtered results, preserves queries 
   assert.ok(reads >= 2); assert.equal(fixture.query.get('status'), 'todo');
   assert.equal(find(r.tree, n => n.type?.name === 'PersonalTaskItem'), undefined);
   assert.equal(find(r.tree, n => n.type?.name === 'PersonalTaskDetail'), undefined); r.dispose();
+});
+
+
+test('MyTasks overdue summary uses global count and reuses deadline filter with page reset', async () => {
+  reset(); fixture.query = new URLSearchParams('page=2&status=todo&q=Alpha');
+  fixture.useSearchParams = () => [fixture.query, value => { fixture.query = new URLSearchParams(typeof value === 'function' ? value(fixture.query) : value); }];
+  const reads = [];
+  fixture.getMyTasks = async params => {
+    reads.push(params);
+    return { items: [], teams: [], total: 45, page: params.page, limit: 20,
+      summary: { total: 90, todo: 45, in_progress: 20, in_review: 15, done: 10, overdue: 32, completionRate: 11 } };
+  };
+  const r = new Runner(modules.MyTasks); r.render(); await r.flush();
+  const overview = find(r.tree, n => n.type === 'dl');
+  assert.equal(overview.props.children.length, 6);
+  assert.ok(!overview.props.className.includes('grid-cols-5'));
+  const card = overview.props.children.find(n => text(n).includes('Quá hạn'));
+  assert.ok(text(card).includes('32'));
+  click(button(r.tree, 'Quá hạn')); r.render(); await r.flush();
+  assert.equal(fixture.query.get('deadline'), 'overdue');
+  assert.equal(fixture.query.get('page'), null);
+  assert.equal(reads.at(-1).page, 1);
+  assert.equal(reads.at(-1).deadline, 'overdue');
+  assert.equal(reads.at(-1).status, 'todo');
+  assert.equal(reads.at(-1).q, 'Alpha');
+  assert.equal(button(r.tree, 'Quá hạn').props['aria-pressed'], true);
+  r.dispose();
 });

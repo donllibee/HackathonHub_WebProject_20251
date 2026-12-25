@@ -2,7 +2,7 @@ import { SearchInput, ResetButton, DropdownIcon } from '../components/FilterCont
 import DeadlineIcon from '../features/tasks/DeadlineIcon.jsx';
 import TaskDetailModal from '../features/tasks/TaskDetailModal.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { teamsApi } from '../api/teams.js';
 import ErrorMessage from '../components/ErrorMessage.jsx';
@@ -12,6 +12,7 @@ import Avatar from '../components/Avatar.jsx';
 import Loading from '../components/Loading.jsx';
 import Button, { buttonClassName } from '../components/Button.jsx';
 import Badge from '../components/Badge.jsx';
+import { ManagementIcon } from '../components/AdminManagementUI.jsx';
 import Input from '../components/Input.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { containDialogFocus } from '../components/dialogFocus.js';
@@ -31,6 +32,8 @@ function formatCountdown(expiresAt, nowMs) {
 export default function TeamDetail() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') === 'team' ? 'team' : 'tasks';
   const returnTo = myTasksReturn(location.state?.fromMyTasks);
   const { id } = useParams(), { user, sessionId } = useAuth();
   const generation = sessionId.current;
@@ -40,10 +43,12 @@ export default function TeamDetail() {
   const [editorAssigneeId, setEditorAssigneeId] = useState('');
   const [assigneePickerOpen, setAssigneePickerOpen] = useState(false);
   const [memberAction, setMemberAction] = useState(null);
+  const [memberError, setMemberError] = useState('');
   const [reassignTo, setReassignTo] = useState('');
   const [taskQuery, setTaskQuery] = useState(''), [assigneeFilter, setAssigneeFilter] = useState(''), [overdueOnly, setOverdueOnly] = useState(false);
   const [inviteState, setInviteState] = useState({ hasActiveCode: false, expiresAt: null, code: '' });
   const [inviteBusy, setInviteBusy] = useState(false), [inviteError, setInviteError] = useState(''), [copied, setCopied] = useState(false);
+  const [inviteConfirm, setInviteConfirm] = useState(false);
   const [joinRequests, setJoinRequests] = useState([]), [joinReqError, setJoinReqError] = useState(''), [joinReqBusy, setJoinReqBusy] = useState(false);
   const [visibilityBusy, setVisibilityBusy] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -74,6 +79,27 @@ export default function TeamDetail() {
   const member = Boolean(user && data?.team.members.some(item => item._id === user._id));
   const isPublic = data?.team.visibility === 'public';
 
+  function selectTab(tab) {
+    if (tab === activeTab) return;
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', tab);
+    setSearchParams(next, { state: location.state, preventScrollReset: true });
+  }
+  function navigateTabs(event) {
+    const tabs = [...event.currentTarget.querySelectorAll('[role="tab"]')];
+    const index = tabs.indexOf(document.activeElement);
+    if (index < 0) return;
+    let next;
+    switch (event.key) {
+      case 'ArrowRight': next = (index + 1) % tabs.length; break;
+      case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = tabs.length - 1; break;
+      default: return;
+    }
+    event.preventDefault(); tabs[next].focus(); tabs[next].click();
+  }
+
   useEffect(() => {
     setData(null); setEditor(null); editorRef.current = null;
     setDetail(null); detailRef.current = null; setDetailMode('view'); setReassignment(null); reassignmentRef.current = null;
@@ -81,10 +107,10 @@ export default function TeamDetail() {
     clearTimeout(copiedTimer.current);
     setBusy(false); setInviteBusy(false); setVisibilityBusy(false); setJoinReqBusy(false); setNotice('');
     setEditorAssigneeId(''); setAssigneePickerOpen(false);
-    setMemberAction(null); setReassignTo('');
+    setMemberAction(null); setMemberError(''); setReassignTo('');
     setTaskQuery(''); setAssigneeFilter(''); setOverdueOnly(false);
     setInviteState({ hasActiveCode: false, expiresAt: null, code: '' });
-    setInviteError(''); setCopied(false); setReviewComments({});
+    setInviteError(''); setCopied(false); setInviteConfirm(false); setReviewComments({});
     setReview(null); reviewRef.current = null; setReviewError('');
     setJoinRequests([]); setJoinReqError('');
   }, [context]);
@@ -95,7 +121,7 @@ export default function TeamDetail() {
     return () => controller.abort();
   }, [context, revision]);
   useEffect(() => {
-    if (!leader || isPublic || !teamsApi.inviteStatus) return;
+    if (!leader || !teamsApi.inviteStatus) return;
     const controller = new AbortController();
     const version = inviteVersion.current;
     teamsApi.inviteStatus(id, controller.signal)
@@ -218,24 +244,32 @@ export default function TeamDetail() {
   function openLeaveModal(event) {
     if (!isCurrent(context) || pending.current || !member || leader) return;
     memberTrigger.current = event.currentTarget;
+    setMemberError('');
     setReassignTo(data?.team.leaderId || '');
     setMemberAction({ type: 'leave', member: user, context });
   }
   function openRemoveModal(member, event) {
     if (!isCurrent(context) || pending.current || !leader || member._id === data.team.leaderId) return;
     memberTrigger.current = event.currentTarget;
+    setMemberError('');
     setReassignTo(data?.team.leaderId || '');
     setMemberAction({ type: 'remove', member, context });
   }
   function openDeleteModal(event) {
     if (!isCurrent(context) || pending.current || !leader) return;
     memberTrigger.current = event.currentTarget;
+    setMemberError('');
     setMemberAction({ type: 'delete', member: user, context });
+  }
+  function closeMemberModal() {
+    if (pending.current) return;
+    setMemberAction(null); setMemberError('');
   }
   async function confirmMemberAction() {
     if (!memberAction || pending.current || !isCurrent(context) || memberAction.context !== context) return;
     const { type, member } = memberAction;
     if (type === 'leave' ? leader || !data.team.members.some(item => item._id === user?._id) : !leader) return;
+    setMemberError('');
     if (type === 'leave' || type === 'delete') {
       const request = routeRef.current; pending.current = request;
       setBusy(true); setError(''); setNotice('');
@@ -246,7 +280,7 @@ export default function TeamDetail() {
         setMemberAction(null);
         navigate('/teams', { replace: true });
       } catch (e) {
-        if (isCurrent(request)) setError(e.response?.data?.message || (type === 'delete' ? 'Không thể xóa đội.' : 'Không thể rời khỏi nhóm.'));
+        if (isCurrent(request)) setMemberError(e.response?.data?.message || (type === 'delete' ? 'Không thể xóa đội.' : 'Không thể rời khỏi nhóm.'));
       } finally {
         if (pending.current === request && isCurrent(request)) { pending.current = null; setBusy(false); }
       }
@@ -255,7 +289,8 @@ export default function TeamDetail() {
     act(
       () => teamsApi.remove(id, member._id, reassignTo || undefined),
       () => setMemberAction(null),
-      `Đã xóa ${member.name} khỏi nhóm.`
+      `Đã xóa ${member.name} khỏi nhóm.`,
+      setMemberError
     );
   }
 
@@ -275,7 +310,7 @@ export default function TeamDetail() {
     const trigger = editorTrigger.current;
     (trigger?.isConnected ? trigger : createButtonRef.current)?.focus();
   }
-  async function act(action, onDone, successMessage = '') {
+  async function act(action, onDone, successMessage = '', onError = setError) {
     if (pending.current || !isCurrent(context)) return;
     const request = routeRef.current; pending.current = request;
     setBusy(true); setError(''); setNotice('');
@@ -285,7 +320,7 @@ export default function TeamDetail() {
       if (successMessage) setNotice(successMessage);
       onDone?.(); setRevision(v => v + 1);
     }
-    catch (e) { if (isCurrent(request)) setError(e.response?.data?.message || 'Không kết nối được máy chủ.'); }
+    catch (e) { if (isCurrent(request)) onError(e.response?.data?.message || 'Không kết nối được máy chủ.'); }
     finally { if (pending.current === request && isCurrent(request)) { pending.current = null; setBusy(false); } }
   }
   async function submitReview(event) {
@@ -324,6 +359,7 @@ export default function TeamDetail() {
       const result = await teamsApi.createInvite(id);
       if (!isCurrent(request) || inviteVersion.current !== version) return;
       setInviteState({ hasActiveCode: true, expiresAt: result.expiresAt, code: result.inviteCode });
+      setInviteConfirm(false);
       setNowMs(Date.now());
     } catch (e) {
       if (isCurrent(request) && inviteVersion.current === version) setInviteError(e.response?.data?.message || 'Không thể tạo mã mời.');
@@ -341,6 +377,7 @@ export default function TeamDetail() {
       await teamsApi.revokeInvite(id);
       if (!isCurrent(request) || inviteVersion.current !== version) return;
       setInviteState({ hasActiveCode: false, expiresAt: null, code: '' });
+      setInviteConfirm(false);
     } catch (e) {
       if (isCurrent(request) && inviteVersion.current === version) setInviteError(e.response?.data?.message || 'Không thể hủy mã mời.');
     } finally {
@@ -350,6 +387,7 @@ export default function TeamDetail() {
   async function copyInvite() {
     if (!inviteState.code || !isCurrent(context)) return;
     const request = context, version = inviteVersion.current;
+    setInviteError('');
     try {
       await navigator.clipboard.writeText(inviteState.code);
       if (!isCurrent(request) || inviteVersion.current !== version) return;
@@ -368,7 +406,6 @@ export default function TeamDetail() {
       await teamsApi.updateVisibility(id, nextVisibility);
       if (!isCurrent(request)) return;
       inviteVersion.current++;
-      if (nextVisibility === 'public') setInviteState({ hasActiveCode: false, expiresAt: null, code: '' });
       setNotice(nextVisibility === 'public' ? 'Đã chuyển đội sang Công khai.' : 'Đã chuyển đội sang Riêng tư.');
       setRevision(v => v + 1);
     } catch (e) {
@@ -555,35 +592,20 @@ export default function TeamDetail() {
           </div>
         )}
       </div>
-      {leader && pendingReviewTasks.length > 0 && (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 shadow-sm">
-          <div>
-            <p className="font-bold">Có {pendingReviewTasks.length} công việc đang chờ bạn duyệt hoàn thành</p>
-            <p className="mt-0.5 text-xs text-amber-800">Thành viên đã báo xong việc. Hãy xem cột “Chờ duyệt” và để lại nhận xét khi chấp nhận hoặc yêu cầu làm lại.</p>
-          </div>
-          <span className="inline-flex rounded-full bg-amber-200/80 px-3 py-1 text-xs font-bold text-amber-900">{pendingReviewTasks.length} chờ duyệt</span>
-        </div>
-      )}
+      <div role="tablist" aria-label="Nội dung đội" onKeyDown={navigateTabs} className="hh-segments w-full sm:w-fit">
+        {[['team', 'Quản lý đội'], ['tasks', 'Công việc']].map(([key, label]) => <button key={key}
+          id={`team-tab-${key}`} type="button" role="tab" aria-selected={activeTab === key}
+          aria-controls={`team-panel-${key}`} tabIndex={activeTab === key ? 0 : -1}
+          onClick={() => selectTab(key)}
+          className="hh-motion flex-1 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+        >{label}</button>)}
+      </div>
+      {/* Keep panels mounted so drafts, filters and invitation state survive tab changes. */}
+      <div id="team-panel-team" role="tabpanel" aria-labelledby="team-tab-team" hidden={activeTab !== 'team'} tabIndex={0}
+        className="min-w-0 space-y-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-700">
       <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">Thành viên <Badge className="bg-slate-50 text-slate-600 ring-slate-200">{data.team.members.length}</Badge></h2>
-          {member && (!leader ? (
-            <Button variant="dangerOutline" density="compact"
-              type="button"
-              disabled={busy}
-              onClick={openLeaveModal}
-            >
-              Rời khỏi nhóm
-            </Button>
-          ) : (
-            <Button variant="dangerOutline" density="compact"
-              type="button"
-              disabled={busy}
-              onClick={openDeleteModal}
-            >
-              Xóa đội
-            </Button>
-          ))}
         </div>
         <div className="grid auto-rows-fr gap-3 md:grid-cols-2">
           {data.team.members.map(member => <div key={member._id} className="flex min-w-0 flex-col gap-3 rounded-lg border border-slate-200 p-4">
@@ -600,89 +622,81 @@ export default function TeamDetail() {
             </div>
           </div>)}
         </div>
-        {leader && !isPublic && (
-          <div className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/40 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-slate-900">Mã mời vào đội</h3>
-              {inviteActive && (
-                <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-emerald-800">
-                  Còn {formatCountdown(inviteState.expiresAt, nowMs)}
-                </span>
-              )}
-            </div>
-            {inviteActive && inviteState.code && (
-              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-indigo-200 bg-white px-3.5 py-2.5">
-                <code className="select-all text-base font-bold tracking-widest text-indigo-800">{inviteState.code}</code>
-                <Button density="compact" variant="secondary" type="button" onClick={copyInvite} className="ml-auto">
-                  {copied ? 'Đã sao chép ✓' : 'Sao chép'}
-                </Button>
-              </div>
-            )}
-            <div className="flex flex-wrap gap-2">
-              <Button busy={inviteBusy} onClick={generateInvite} className="px-4 py-2 text-sm">
-                {inviteActive ? 'Tạo mã mới' : 'Tạo mã mời'}
-              </Button>
-              {inviteActive && (
-                <Button density="compact" variant="danger" type="button" disabled={inviteBusy} onClick={revokeInvite} >
-                  Hủy mã mời
-                </Button>
-              )}
-            </div>
-            {inviteError && <ErrorMessage message={inviteError} />}
-          </div>
-        )}
-        {leader && isPublic && (
-          <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-slate-900">Yêu cầu tham gia đội</h3>
-              <span className="inline-flex shrink-0 items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                {pendingJoinRequests.length} chờ duyệt
-              </span>
-            </div>
-            {joinReqError && <ErrorMessage message={joinReqError} />}
-            {!joinRequests.length ? (
-              <p className="rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-600">Chưa có yêu cầu tham gia nào.</p>
-            ) : (
-              <ul className="space-y-2">
-                {joinRequests.map(reqItem => (
-                  <li key={reqItem._id} className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3">
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2 text-sm">
-                        {reqItem.user ? <ProfileLink member={reqItem.user} /> : <span className="font-semibold">Người dùng</span>}
-                        <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${reqItem.status === 'pending' ? 'bg-amber-50 text-amber-800 ring-amber-200' : reqItem.status === 'approved' ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-red-50 text-red-700 ring-red-200'}`}>
-                          {reqItem.status === 'pending' ? 'Chờ duyệt' : reqItem.status === 'approved' ? 'Đã chấp nhận' : 'Đã từ chối'}
-                        </span>
-                      </div>
-                      {reqItem.message && <p className="whitespace-pre-wrap break-words text-xs text-slate-600">“{reqItem.message}”</p>}
-                      <p className="text-[11px] text-slate-400">{new Date(reqItem.createdAt).toLocaleString('vi-VN')}</p>
-                    </div>
-                    {reqItem.status === 'pending' && (
-                      <div className="flex flex-wrap gap-2">
-                        <Button density="compact" variant="primary"
-                          type="button"
-                          disabled={joinReqBusy}
-                          onClick={() => handleJoinRequest(reqItem, 'approve')}
-
-                        >
-                          Chấp nhận
-                        </Button>
-                        <Button density="compact" variant="danger"
-                          type="button"
-                          disabled={joinReqBusy}
-                          onClick={() => handleJoinRequest(reqItem, 'reject')}
-
-                        >
-                          Từ chối
-                        </Button>
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
       </section>
+      {leader && <section aria-labelledby="team-join-title" className="space-y-3">
+        <h2 id="team-join-title" className="text-lg font-bold text-slate-900">Quản lý tham gia đội</h2>
+        <div className={`grid min-w-0 gap-3 ${isPublic ? 'lg:grid-cols-2' : ''}`}>
+          <article aria-labelledby="team-invite-title" className={`hh-card flex min-w-0 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${isPublic ? 'flex-col' : 'flex-col sm:flex-row sm:items-center sm:justify-between'}`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-lg bg-indigo-50 p-2 text-indigo-700"><ManagementIcon name="key" /></span>
+              <h3 id="team-invite-title" className="text-sm font-bold text-slate-900">Mã mời vào đội</h3>
+              {inviteActive && <Badge className="bg-emerald-50 text-emerald-700 ring-emerald-200">Còn {formatCountdown(inviteState.expiresAt, nowMs)}</Badge>}
+            </div>
+            <div className="min-w-0 space-y-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                {inviteActive && inviteState.code ? <>
+                  <code className="min-w-0 select-all break-all rounded-lg border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-base font-bold tracking-wider text-indigo-800">{inviteState.code}</code>
+                  <Button density="compact" variant="secondary" type="button" onClick={copyInvite}>{copied ? 'Đã sao chép ✓' : 'Sao chép'}</Button>
+                </> : <p className="text-sm text-slate-500">{inviteActive ? 'Mã đang có hiệu lực.' : 'Chưa có mã mời.'}</p>}
+                <Button density="compact" variant={inviteActive ? 'secondary' : 'primary'} type="button" busy={inviteBusy} onClick={() => inviteActive ? setInviteConfirm(true) : generateInvite()}>{inviteActive ? 'Tạo mã mới' : 'Tạo mã mời'}</Button>
+                {inviteActive && <Button density="compact" variant="dangerGhost" type="button" disabled={inviteBusy} onClick={revokeInvite}>Hủy mã mời</Button>}
+              </div>
+              {inviteConfirm && inviteActive && <div role="alert" className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                <p>Tạo lại mã sẽ vô hiệu hóa mã mời hiện tại.</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button density="compact" variant="secondary" disabled={inviteBusy} onClick={() => setInviteConfirm(false)}>Hủy tạo lại</Button>
+                  <Button density="compact" busy={inviteBusy} onClick={generateInvite}>Xác nhận tạo lại</Button>
+                </div>
+              </div>}
+              {inviteError && <ErrorMessage message={inviteError} />}
+            </div>
+          </article>
+          {isPublic && <article aria-labelledby="team-requests-title" className="hh-card flex min-w-0 flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="rounded-lg bg-indigo-50 p-2 text-indigo-700"><ManagementIcon name="users" /></span>
+                <h3 id="team-requests-title" className="text-sm font-bold text-slate-900">Yêu cầu tham gia đội</h3>
+              </div>
+              {isPublic && <Badge className="bg-amber-50 text-amber-800 ring-amber-200">{pendingJoinRequests.length} chờ duyệt</Badge>}
+            </div>
+              {joinReqError && <ErrorMessage message={joinReqError} />}
+              {!joinRequests.length ? <p className="py-2 text-sm text-slate-500">Chưa có yêu cầu tham gia.</p> : (
+                <ul className="space-y-2">
+                  {joinRequests.map(reqItem => <li key={reqItem._id} className="min-w-0 space-y-2 rounded-lg border border-slate-200 p-3">
+                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 text-sm">
+                      {reqItem.user ? <ProfileLink member={reqItem.user} /> : <span className="font-semibold">Người dùng</span>}
+                      <Badge className={reqItem.status === 'pending' ? 'bg-amber-50 text-amber-800 ring-amber-200' : reqItem.status === 'approved' ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-slate-50 text-slate-600 ring-slate-200'}>{reqItem.status === 'pending' ? 'Chờ duyệt' : reqItem.status === 'approved' ? 'Đã chấp nhận' : 'Đã từ chối'}</Badge>
+                    </div>
+                    {reqItem.message && <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm text-slate-600">“{reqItem.message}”</p>}
+                    <p className="text-xs text-slate-500">{new Date(reqItem.createdAt).toLocaleString('vi-VN')}</p>
+                    {reqItem.status === 'pending' && <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+                      <Button density="compact" type="button" disabled={joinReqBusy} onClick={() => handleJoinRequest(reqItem, 'approve')}>Chấp nhận</Button>
+                      <Button density="compact" variant="dangerGhost" type="button" disabled={joinReqBusy} onClick={() => handleJoinRequest(reqItem, 'reject')}>Từ chối</Button>
+                    </div>}
+                  </li>)}
+                </ul>
+              )}
+          </article>}
+        </div>
+      </section>}
+      {member && <div className="flex justify-end border-t border-slate-200 pt-4">
+        <Button variant="dangerOutline" density="compact" type="button" disabled={busy}
+          onClick={leader ? openDeleteModal : openLeaveModal}>
+          {leader ? 'Xóa đội' : 'Rời khỏi nhóm'}
+        </Button>
+      </div>}
+      </div>
+      <div id="team-panel-tasks" role="tabpanel" aria-labelledby="team-tab-tasks" hidden={activeTab !== 'tasks'} tabIndex={0}
+        className="min-w-0 space-y-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-700">
+      {leader && pendingReviewTasks.length > 0 && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 shadow-sm">
+          <div>
+            <p className="font-bold">Có {pendingReviewTasks.length} công việc đang chờ bạn duyệt hoàn thành</p>
+            <p className="mt-0.5 text-xs text-amber-800">Thành viên đã báo xong việc. Hãy xem cột “Chờ duyệt” và để lại nhận xét khi chấp nhận hoặc yêu cầu làm lại.</p>
+          </div>
+          <span className="inline-flex rounded-full bg-amber-200/80 px-3 py-1 text-xs font-bold text-amber-900">{pendingReviewTasks.length} chờ duyệt</span>
+        </div>
+      )}
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="font-semibold">Tiến độ: {doneTasks}/{totalTasks} hoàn thành ({progress}%)</span>
@@ -716,6 +730,7 @@ export default function TeamDetail() {
           </span>
         </button>;
       })}</section>)}</div></>}
+      </div>
     </>}
     {detail && detail.context === context && detailTask && <TaskDetailModal dialogRef={detailDialogRef}
       task={detailTask} team={data.team} asOf={now.toISOString()} closeRef={detailCloseRef} onClose={closeDetail} busy={busy} error={error}
@@ -832,7 +847,7 @@ export default function TeamDetail() {
             aria-modal="true"
             aria-labelledby="member-action-title"
             onKeyDown={containDialogFocus}
-            onCancel={event => { event.preventDefault(); if (!pending.current) setMemberAction(null); }}
+            onCancel={event => { event.preventDefault(); closeMemberModal(); }}
             className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl backdrop:bg-slate-900/40"
           >
             <div className="flex items-center justify-between gap-2">
@@ -843,7 +858,7 @@ export default function TeamDetail() {
                 type="button"
                 aria-label="Đóng"
                 disabled={busy}
-                onClick={() => setMemberAction(null)}
+                onClick={closeMemberModal}
               >
                 ×
               </Button>
@@ -855,7 +870,7 @@ export default function TeamDetail() {
                 ? <>Bạn có chắc chắn muốn rời khỏi đội <strong>{data.team.name}</strong>?</>
                 : <>Bạn có chắc chắn muốn xóa <strong>{memberAction.member?.name}</strong> khỏi đội <strong>{data.team.name}</strong>?</>}
             </p>
-            {error && <ErrorMessage message={error} />}
+            {memberError && <ErrorMessage message={memberError} />}
             {!isDelete && incompleteCount > 0 && remainingMembers.length > 0 && (
               <label className="block text-sm font-medium text-slate-700">
                 Bàn giao {incompleteCount} công việc chưa hoàn thành cho
@@ -878,7 +893,7 @@ export default function TeamDetail() {
               </p>
             )}
             <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
-              <Button ref={memberCancelRef} density="compact" variant="secondary" disabled={busy} onClick={() => setMemberAction(null)}>Hủy</Button>
+              <Button ref={memberCancelRef} density="compact" variant="secondary" disabled={busy} onClick={closeMemberModal}>Hủy</Button>
               <Button density="compact" variant="danger" busy={busy} onClick={confirmMemberAction}>
                 {isDelete ? 'Xóa đội' : isLeave ? 'Xác nhận rời nhóm' : 'Xóa thành viên'}
               </Button>

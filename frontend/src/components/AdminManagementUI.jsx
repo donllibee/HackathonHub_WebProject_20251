@@ -14,6 +14,8 @@ export function ManagementIcon({ name }) {
     check: 'm5 12 4 4L19 6',
     arrowLeft: 'm12 5-7 7 7 7M5 12h14',
     arrowRight: 'm12 5 7 7-7 7M19 12H5',
+    key: 'M15 14a6 6 0 1 0-5-5L2 17v5h5v-3h3v-3l5-2ZM16 7h.01',
+    users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
   };
   return <svg aria-hidden="true" className="hh-icon-action shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
 }

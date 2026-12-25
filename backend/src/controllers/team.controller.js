@@ -66,10 +66,6 @@ exports.updateVisibility = async (req, res) => {
   const visibility = normalizeVisibility(req.body.visibility);
   const team = await mutate(req, true, async (team, session) => {
     team.visibility = visibility;
-    if (visibility === 'public') {
-      team.inviteCodeHash = null;
-      team.inviteCodeExpiresAt = null;
-    }
     await team.save({ session });
     return team;
   });
@@ -167,6 +163,7 @@ exports.createJoinRequest = async (req, res) => {
 
 exports.listJoinRequests = async (req, res) => {
   if (!req.team.leaderId.equals(req.user._id)) fail(403, 'Chỉ Trưởng nhóm được xem yêu cầu tham gia.');
+  if (req.team.visibility !== 'public') fail(409, 'Yêu cầu tham gia chỉ dành cho đội công khai.');
   const requests = await TeamJoinRequest.find({ teamId: req.team._id })
     .sort({ createdAt: -1, _id: -1 })
     .lean();
@@ -198,6 +195,7 @@ exports.reviewJoinRequest = async (req, res) => {
   if (!['approve', 'reject'].includes(decision)) fail(400, 'Quyết định duyệt không hợp lệ.');
 
   const result = await mutate(req, true, async (team, session) => {
+    if (team.visibility !== 'public') fail(409, 'Yêu cầu tham gia chỉ dành cho đội công khai.');
     const joinRequest = await TeamJoinRequest.findOne({ _id: req.params.requestId, teamId: team._id }).session(session);
     if (!joinRequest) fail(404, 'Không tìm thấy yêu cầu tham gia.');
     if (joinRequest.status !== 'pending') fail(409, 'Yêu cầu này đã được xử lý.');
@@ -257,9 +255,6 @@ exports.getInviteCode = async (req, res) => {
 exports.createInviteCode = async (req, res) => {
   body(req.body || {}, []);
   const result = await mutate(req, true, async (team, session) => {
-    if (team.visibility === 'public') {
-      fail(409, 'Đội công khai dùng yêu cầu tham gia, không dùng mã mời.');
-    }
     let inviteCode = '';
     let hash = '';
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -297,7 +292,6 @@ exports.joinByInviteCode = async (req, res) => {
     joinedTeam = await session.withTransaction(async () => {
       const team = await Team.findOne({ inviteCodeHash: hash }).select('+inviteCodeHash +inviteCodeExpiresAt').session(session);
       if (!team) fail(404, 'Mã mời không hợp lệ hoặc không tồn tại.');
-      if (team.visibility === 'public') fail(409, 'Đội công khai không dùng mã mời. Hãy gửi yêu cầu tham gia từ trang Hackathon.');
       if (!team.inviteCodeExpiresAt || team.inviteCodeExpiresAt <= new Date()) {
         fail(410, 'Mã mời đã hết hạn. Hãy nhờ Trưởng nhóm tạo mã mới.');
       }

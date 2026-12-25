@@ -81,16 +81,18 @@ Chốt Phase 4 ngày 2026-12-15: name trim 1–100; body/query lạ 400. ID sai 
 | GET | /teams/:id | Member/Leader | Không | 200 đội, thành viên {_id,name,avatarColor?,email?} |
 | GET | /hackathons/:id/public-teams | Public, optional Bearer | Không | 200 public summaries; ID sai400, missing/archived404; lỗi nội bộ500 đã ẩn chi tiết |
 | PATCH | /teams/:id/visibility | Leader | {visibility: private hoặc public} | 200 team |
-| POST | /teams/join | Login + onboarding | {inviteCode} | 200 team; private invite hợp lệ; expired410 |
+| POST | /teams/join | Login + onboarding | {inviteCode} | 200 team; invite hợp lệ cho đội private/public; expired410 |
 | POST | /teams/:id/join-requests | Login + onboarding | {message?} tối đa500 | 201 request; đội public, chưa có đội trong H; duplicate409 |
-| GET | /teams/:id/join-requests | Leader | Không | 200 requests với user summary theo privacy |
-| POST | /teams/:id/join-requests/:requestId/review | Leader | {decision: approve hoặc reject} | 200 request; pending, team-bound; approval transactional |
+| GET | /teams/:id/join-requests | Leader | Không | 200 requests với user summary theo privacy; đội private409 |
+| POST | /teams/:id/join-requests/:requestId/review | Leader | {decision: approve hoặc reject} | 200 request; đội public, pending, team-bound; approval transactional; đội private409 |
 | GET | /teams/:id/invite-code | Leader | Không | 200 {hasActiveCode,expiresAt}; không trả raw code/hash |
-| POST | /teams/:id/invite-code | Leader | {} | 200 {inviteCode,expiresAt}; private team; TTL10 phút |
+| POST | /teams/:id/invite-code | Leader | {} | 200 {inviteCode,expiresAt}; đội private/public; TTL10 phút, tạo lại vô hiệu mã cũ |
 | DELETE | /teams/:id/invite-code | Leader | Không | 200 null |
 | POST | /teams/:id/leave | Member, không phải Leader | {reassignTo?} | 200 null |
 | DELETE | /teams/:id/members/:userId | Leader | {reassignTo?} hoặc không body | 200 null |
 | DELETE | /teams/:id | Leader | Không hoặc {} | 200 null |
+
+Theo yêu cầu 2026-12-26, đổi visibility không thu hồi mã mời; mã còn hiệu lực dùng được ở cả private/public. Yêu cầu tham gia chỉ được tạo/xem/duyệt ở đội public; request cũ giữ nguyên khi chuyển private, có thể xử lý sau khi chuyển lại public. Giữ quyền Leader, unique membership theo Hackathon và kiểm tra mã hết hạn/thu hồi hiện có.
 
 Hợp đồng hiện hành MR1 (2026-12-23), tích hợp MAIN `d168905`: `POST /teams/:id/members` theo email đã bỏ; tham gia qua invite hoặc request như bảng trên. Các route riêng tư đều authenticate + onboarding, Leader cũng phải là member; Admin không bypass teamAccess. Team record có visibility private/public; không trả invite hash/expiry nội bộ trong Team DTO. Kiểm tra Hackathon còn hiển thị khi tạo, caller đã lưu/đăng ký; một đội/người/cuộc thi được unique index bảo vệ. Không xóa Leader; Leader rời đội trả409. Leave/remove bàn giao Task chưa done cho reassignTo là thành viên còn lại, mặc định Leader; target sai400. Task bàn giao về todo và reset review; Task done giữ review, assigneeId=null, formerAssigneeLabel='someone we used to know'. Xóa đội xóa cả Task/TeamJoinRequest của đội; không xóa User/Registration/Hackathon. Mọi mutation dùng Team transaction touch/retry/recheck, lỗi rollback. PATCH đội chỉ route visibility. Archive acquisition policy vẫn PD04 chưa chốt. [API catalog](../submission/catalogs/API_CATALOG.md) và [CQ2](CQ2_IMPLEMENTATION_AND_CQ3_HANDOFF.md) là snapshot trước MR1.
 
@@ -154,13 +156,7 @@ Date bounds có thể truyền riêng hoặc cả hai, khi có cả hai bắt bu
 
 MT5 dùng một reference timestamp `asOf` trong mỗi request. Overdue là status!=done và dueDate<asOf. Due Soon là status!=done và asOf<=dueDate<=asOf+72 giờ thực tế, inclusive cả hai biên. In_review còn active. Done không bao giờ thuộc hai nhóm này. Legacy dueDate null/missing vẫn được liệt kê an toàn trong tất cả thời hạn; không có filter none. Schema giữ required dueDate; PATCH dữ liệu Task cũ cần bổ sung deadline, không tự backfill hoặc migration. Malformed non-null legacy date không gọi là no deadline, bị loại khỏi date-range/overdue/due-soon, cần kiểm dữ liệu thật ở Final.
 
-Sort priority xếp active overdue date tăng, active có deadline chưa qua date tăng, active không có valid deadline, rồi done. Hai nhóm sau dùng updatedAt giảm. due_asc/due_desc xếp valid deadlines tăng/giảm, null/missing/malformed date cuối. updated_desc xếp updatedAt giảm. Mọi mode có _id tăng tie-break, filter/sort trước skip/limit. Computed aggregation sort keys bị loại bởi projection, không thành fields trong DTO/schema. Legacy malformed date dùng nhóm sau valid date khi sort, không suy ra một dueDate giả.
-
-Response200 `{data:{items,total,page,limit,summary,teams,asOf}}`.
-
-- items mỗi Task có allowlist `_id,teamId,assigneeId,title,description,status,dueDate,submittedAt,reviewedAt,lastReviewDecision,reviewComment,createdAt,updatedAt` nếu tồn tại, thêm `team:{_id,name,hackathon:{_id,title,archived}|null}`. IDs JSON string, dates ISO UTC, nullable metadata giữ dữ liệu gốc, thiếu field legacy được omit, không dựng review giả. Không trả members/email/profile/security/invite/__v.
-- total đếm filtered results trước pagination. page/limit echo query, page quá cuối trả items=[] với total đúng, frontend tự chuyển về last page hợp lệ khi refresh/mutation làm giảm total.
-- summary `{total,todo,in_progress,in_review,done,completionRate}` trên toàn scope assigned/current memberships trước mọi filter/range/page. completionRate Math.round(done/total×100), total0→0. Unknown legacy status vẫn góp total, không tạo count trạng thái giả.
+Sort priority xếp active overdue uses the deadline=overdue condition (Date dueDate < asOf, status != done). Unknown legacy status vẫn góp total, không tạo count trạng thái giả.
 - teams là toàn bộ current-team options `{_id,name}`, sort name rồi _id tăng, độc lập page/filter. asOf là một instant UTC cho response và overdue evaluation.
 
 Query strategy là một current Team read với projection nhỏ, một batch Hackathon read theo IDs nếu có đội, một Task aggregation scoped với ba facet summary/filtered total/paginated items. Không Team Task fan-out hoặc N+1 context reads, không tải toàn tập tasks về frontend. Các reads dùng current data tại từng query, không hứa snapshot transaction xuyên Team/Hackathon/Task hay xuyên nhiều trang.

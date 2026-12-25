@@ -21,9 +21,10 @@ const summaryIcons = {
   todo: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z',
   in_progress: 'M12 8v4l3 2M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0',
   in_review: 'M8 3h8v4H8zM8 5H5v16h14V5h-3M8 12h8M8 16h5',
+  overdue: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2ZM12 13v3m0 3h.01',
   done: 'm8 12 3 3 5-6M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0',
 };
-const summaryFields = [['total', 'Tổng công việc'], ...Object.entries(statuses)];
+const summaryFields = [['total', 'Tổng công việc'], ...Object.entries(statuses), ['overdue', 'Quá hạn']];
 const statusTabs = [['', 'Tất cả'], ...Object.entries(statuses)];
 
 
@@ -193,13 +194,13 @@ function PersonalTaskWorkspace() {
     {!data && loading && <Loading>Đang tải danh sách Task…</Loading>}
     {data && !summaryReady && <ErrorMessage message="Chưa tải được số liệu công việc. Vui lòng thử lại." onRetry={() => setRevision(value => value + 1)} />}
     {data && summaryReady && <>
-      <dl aria-label="Tổng quan công việc cá nhân" className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        {summaryFields.map(([key, label]) => <div key={key} className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <dl aria-label="Tổng quan công việc cá nhân" className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3">
+        {summaryFields.map(([key, label]) => <div key={key} className="relative min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <dt className="flex flex-col items-start gap-2 text-sm font-medium text-slate-600">
-            <span className={`inline-flex rounded-lg p-2 ${statusMeta[key === 'total' ? 'in_progress' : key].badge}`}>
+            <span className={`inline-flex rounded-lg p-2 ${key === 'overdue' ? 'bg-red-50 text-red-700' : statusMeta[key === 'total' ? 'in_progress' : key].badge}`}>
               <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={summaryIcons[key]} /></svg>
             </span>
-            <span className="break-words">{label}</span>
+            {key === 'overdue' ? <button type="button" aria-pressed={deadlineFilter === 'overdue'} aria-controls="mytasks-results" onClick={() => updateFilters({ deadline: 'overdue' })} className="break-words text-left text-red-700 after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-red-700">{label}</button> : <span className="break-words">{label}</span>}
           </dt>
           <dd className="mt-2 break-words text-3xl font-bold tabular-nums text-slate-900">{summary[key].toLocaleString('vi-VN')}</dd>
         </div>)}
