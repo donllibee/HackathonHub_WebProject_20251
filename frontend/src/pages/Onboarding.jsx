@@ -64,7 +64,7 @@ function OnboardingWizard() {
       if (!controller.signal.aborted && sessionId.current === generation && sessionStorage.getItem('authToken') === token) { setConflict(e.response?.status === 409); setError(e.response?.data?.message || 'Không thể lưu. Bản nháp vẫn được giữ, hãy thử lại.'); }
     } finally { saving.current = false; if (!controller.signal.aborted) setBusy(false); }
   }
-  return <div className="onboarding-page min-h-screen bg-hh-canvas">
+  return <div className="onboarding-page astroship-scope min-h-screen bg-hh-canvas">
     <header className="border-b border-hh-border bg-hh-panel">
       <div className="onboarding-header mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <BrandLogo className="w-48" />

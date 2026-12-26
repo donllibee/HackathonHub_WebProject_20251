@@ -96,7 +96,7 @@ export default function Navbar() {
         className="hh-navigation group fixed inset-y-0 left-0 z-40 hidden w-16 flex-col border-r border-hh-border bg-hh-panel motion-safe:transition-[width] motion-safe:duration-200 hover:w-60 focus-within:w-60 md:flex"
       >
         <div className="flex h-16 items-center border-b border-slate-200/70 px-3">
-          <NavLink to={home} aria-label="Trang chủ Hackline" className="flex min-h-11 min-w-0 items-center">
+          <NavLink to={home} aria-label="Trang chủ Hackahub" className="flex min-h-11 min-w-0 items-center">
             <BrandLogo variant="mark" decorative className="hh-rail-mark w-10" />
             <BrandLogo decorative className="hh-rail-lockup w-48" />
           </NavLink>
@@ -166,7 +166,7 @@ export default function Navbar() {
                 )}
               </svg>
             </button>
-            <NavLink to={home} aria-label="Trang chủ Hackline" className="flex min-h-11 min-w-0 items-center"><BrandLogo variant="mark" decorative className="w-10 min-[400px]:hidden" /><BrandLogo decorative className="hidden w-40 min-[400px]:block" /></NavLink>
+            <NavLink to={home} aria-label="Trang chủ Hackahub" className="flex min-h-11 min-w-0 items-center"><BrandLogo variant="mark" decorative className="w-10 min-[400px]:hidden" /><BrandLogo decorative className="hidden w-40 min-[400px]:block" /></NavLink>
           </div>
           <div className="text-sm font-medium">
             {user ? (
@@ -193,7 +193,7 @@ export default function Navbar() {
             className="hh-navigation relative flex h-full w-64 max-w-[80vw] flex-col border-r border-hh-border bg-hh-panel shadow-xl"
           >
             <div className="flex h-14 items-center justify-between gap-2 border-b border-slate-200 px-4">
-              <NavLink to={home} aria-label="Trang chủ Hackline" onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center">
+              <NavLink to={home} aria-label="Trang chủ Hackahub" onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center">
                 <BrandLogo variant="mark" decorative className="w-10 min-[400px]:hidden" />
                 <BrandLogo decorative className="hidden w-40 min-[400px]:block" />
               </NavLink>

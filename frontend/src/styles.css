@@ -1,9 +1,10 @@
 @import "tailwindcss";
 @import "./assets/brand/brand-tokens.css";
-@import "./assets/brand/fonts/hackline-fonts.css";
+@import "./assets/brand/fonts/hackahub-fonts.css";
 @import "./product-tokens.css";
 @import "./components/navigationLinks.css";
 @import "./components/formControls.css";
+@import "./features/theme/astroship.css";
 
 
 /* Tailwind 4 aliases; leave all existing semantic/color utilities intact. */
@@ -12,7 +13,7 @@
   --font-mono: var(--hh-font-mono);
   --font-hh-heading: var(--hh-font-heading);
   --font-hh-mono: var(--hh-font-mono);
-  /* Hackline blue replaces the previous indigo accents. */
+  /* Hackahub blue replaces the previous indigo accents. */
   --color-indigo-50: #EEF0FF;
   --color-indigo-100: #DFE3FF;
   --color-indigo-200: #C7CEFF;
@@ -24,7 +25,7 @@
   --color-indigo-800: #1E2F99;
   --color-indigo-900: #1B287D;
   --color-indigo-950: #101646;
-  /* Hackline zinc replaces the previous slate neutrals. */
+  /* Hackahub zinc replaces the previous slate neutrals. */
   --color-slate-50: #FAFAFA;
   --color-slate-100: #F4F4F5;
   --color-slate-200: #E4E4E7;

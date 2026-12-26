@@ -69,13 +69,13 @@ export default function AuthForm({ register = false }) {
         <PasswordField id="auth-password" name="password" label="Mật khẩu" value={values.password} onChange={change} onBlur={blur} error={errors.password} descriptionId={register ? 'auth-requirements' : undefined} required autoComplete={register ? 'new-password' : 'current-password'} />
         {register && <><PasswordRequirements id="auth-requirements" password={values.password} /><PasswordStrength password={values.password} name={values.name} email={values.email} /><PasswordField id="auth-confirm" name="confirmPassword" label="Xác nhận mật khẩu" value={values.confirmPassword} onChange={change} onBlur={blur} error={errors.confirmPassword} required autoComplete="new-password" /></>}
         {!register && <Link to="/forgot-password" className="hh-link inline-block py-2 text-sm">Quên mật khẩu?</Link>}
-        <Button density="comfortable" type="submit" busy={busy} disabled={busy || accountCreated} className="w-full">{register ? 'Tạo tài khoản Hackline' : 'Đăng nhập'}</Button>
+        <Button density="comfortable" type="submit" busy={busy} disabled={busy || accountCreated} className="w-full">{register ? 'Tạo tài khoản Hackahub' : 'Đăng nhập'}</Button>
         {busy && <Loading>Đang xác thực, vui lòng chờ…</Loading>}
         {accountCreated && <p><Link className="hh-link" to="/login">Đăng nhập để tiếp tục</Link></p>}
         {success && <p role="status">Xác thực thành công. Đang chuyển trang…</p>}
       </form>
       {!register && ['Đổi mật khẩu thành công. Vui lòng đăng nhập lại.', 'Đã đăng xuất tất cả phiên. Vui lòng đăng nhập lại.', 'Thay đổi email thành công. Vui lòng đăng nhập lại bằng địa chỉ email mới.'].includes(location.state?.securityMessage) && <p role="status" className="mt-4 rounded-lg bg-emerald-50 p-4 text-emerald-800">{location.state.securityMessage}</p>}
-      <p className="mt-6 border-t border-slate-100 pt-5 text-sm text-slate-600">{register ? 'Đã có tài khoản? ' : 'Bạn mới đến Hackline? '}<Link className="hh-link hh-link--prose inline-block rounded py-2 focus-visible:outline-2 focus-visible:outline-indigo-700" to={register ? '/login' : '/register'} state={location.state}>{register ? 'Đăng nhập' : 'Tạo tài khoản'}</Link></p>
+      <p className="mt-6 border-t border-slate-100 pt-5 text-sm text-slate-600">{register ? 'Đã có tài khoản? ' : 'Bạn mới đến Hackahub? '}<Link className="hh-link hh-link--prose inline-block rounded py-2 focus-visible:outline-2 focus-visible:outline-indigo-700" to={register ? '/login' : '/register'} state={location.state}>{register ? 'Đăng nhập' : 'Tạo tài khoản'}</Link></p>
     </div></div>
   </section>;
 }

@@ -61,7 +61,7 @@ test('NAV-T01/02/06/08 SSR desktop and open mobile drawer share ordered user lin
       assert.match(nav, /HACKATHON/); assert.match(nav, /WORKSPACE/);
       assert.match(nav, /Khám phá/); assert.doesNotMatch(nav, /Tổng quan|title=/);
     }
-    assert.match(html, /aria-label="Trang chủ Hackline"[^>]*href="\/"/);
+    assert.match(html, /aria-label="Trang chủ Hackahub"[^>]*href="\/"/);
   }
 });
 test('NAV-T02/09 SSR active route is exact at root and nested for workspace; admin links preserved', () => {
@@ -72,7 +72,7 @@ test('NAV-T02/09 SSR active route is exact at root and nested for workspace; adm
   const html = render('admin', '/admin/dashboard');
   assert.match(html, /Tổng quan/); assert.match(html, /Quản lý Hackathon/); assert.match(html, /Quản lý người dùng/);
   assert.doesNotMatch(html, /WORKSPACE|HACKATHON/);
-  assert.match(html, /aria-label="Trang chủ Hackline"[^>]*href="\/admin\/dashboard"/);
+  assert.match(html, /aria-label="Trang chủ Hackahub"[^>]*href="\/admin\/dashboard"/);
 });
 test('NAV-T03/04 safe destination helpers preserve deep links and reject unsafe targets', () => {
   for (const target of [undefined, 'https://evil.test', '//evil.test', '/\\evil', '/bad\npath']) assert.equal(safeAuthTarget(target), '/');
