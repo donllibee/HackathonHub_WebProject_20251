@@ -3,6 +3,7 @@ import Loading from '../../components/Loading.jsx';
 import ErrorMessage from '../../components/ErrorMessage.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import { useSearchParams } from 'react-router-dom';
+import OfflineCacheNotice from './OfflineCacheNotice.jsx';
 export default function ListResults({ state, children, retry, admin = false }) {
   const [query, setQuery] = useSearchParams();
   if (admin) {
@@ -19,6 +20,7 @@ export default function ListResults({ state, children, retry, admin = false }) {
   const pages = Math.max(1, Math.ceil(total / limit));
   function change(next) { const params = new URLSearchParams(query); params.set('page', next); setQuery(params); }
   return <>
+    {state.fromCache && <OfflineCacheNotice savedAt={state.cachedAt} onRetry={retry} />}
     <p role="status" className="my-4 text-sm font-medium text-slate-600">{total.toLocaleString('vi-VN')} cuộc thi{total > 0 && ` · Trang ${page} / ${pages}`}</p>
     {state.data.items.length ? children : <div className="space-y-3"><EmptyState artwork title="Không có cuộc thi phù hợp." hint="Thử tìm tên ngắn hơn hoặc bỏ bớt bộ lọc." /><button type="button" className="min-h-11 text-sm font-semibold text-indigo-700 underline underline-offset-4" onClick={() => setQuery({})}>Xóa bộ lọc và xem tất cả</button></div>}
     {total > 0 && <ManagementPagination page={page} totalPages={pages} onPrevious={() => change(page > pages ? 1 : page - 1)} onNext={() => change(page + 1)} label="Phân trang khám phá Hackathon" />}

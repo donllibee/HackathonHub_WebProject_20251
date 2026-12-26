@@ -1,5 +1,11 @@
 # Tiến độ dự án
 
+## Checkpoint — Browser cache cho Hackathon công khai (2026-12-26)
+
+- Pull `origin/main` lên `87c69be` (working tree sạch trước thay đổi). Thêm `features/hackathons/hackathonCache.js`: cache danh sách/chi tiết Hackathon công khai vào `localStorage` (key `hh:hackathon-cache:v1`, chuẩn hóa query key, giới hạn 20 query/500 item/1.5M ký tự, prune + retry khi quota, bỏ qua JSON hỏng/version cũ/storage bị chặn). Dùng `localStorage` chuẩn Chrome/Firefox, không lưu dữ liệu admin/cá nhân.
+- `useHackathons` và `HackathonDetail` ghi cache khi tải thành công; khi lỗi mạng/timeout/5xx sẽ đọc bản cache (list exact hoặc lọc/sắp xếp/phân trang lại từ catalog; detail theo `_id`) và hiển thị `OfflineCacheNotice` kèm nút thử kết nối lại. Không fallback cho 4xx/cancel; Admin list không dùng cache. `ListResults` hiển thị notice ở chế độ công khai.
+- Kiểm tra: `hackathonCache.test.js` 7 PASS (lưu/đọc, refresh detail cập nhật list, derive filter/sort/page, storage lỗi/hỏng/quota/prune, error classification); `detailSections.test.js` 5 PASS; `productIntegration.test.js` 51 PASS (thêm test offline detail fallback + retry). Tổng 63 PASS; `npm run build` PASS (190 modules, cảnh báo chunk>500kB cũ). `git diff --check` PASS. Chưa chạy browser thật Chrome/Firefox; chưa commit/push/deploy.
+
 ## Checkpoint — Frontend native dialog replacement (2026-12-26)
 
 - Phạm vi theo yêu cầu: thay 5 `window.confirm` tại LogoutAllSection (AccountSecurity), AdminHackathons archive/restore, Profile/PrivacyForm/Onboarding reload bỏ bản nháp. Tách presentation xác nhận bỏ lưu thành `components/ConfirmAction.jsx` (`ConfirmDialog` dùng lại tại SaveButton); dùng Button/ErrorMessage/ManagementIcon/focus utility hiện có, xác nhận nguy hiểm màu đỏ. Không đổi API/backend/quyền.

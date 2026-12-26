@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { getHackathon } from '../api/hackathons.js';
+import { cacheHackathonDetail, getCachedHackathon, isCacheFallbackError } from '../features/hackathons/hackathonCache.js';
+import OfflineCacheNotice from '../features/hackathons/OfflineCacheNotice.jsx';
 import { myTasksReturn } from '../features/tasks/myTasksNavigation.js';
 import { teamsApi } from '../api/teams.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -34,8 +36,17 @@ export default function HackathonDetail() {
 
   useEffect(() => {
     const controller = new AbortController(); setState({ loading: true });
-    getHackathon(id, controller.signal).then(item => { if (!controller.signal.aborted) setState({ item }); }).catch(error => {
-      if (!controller.signal.aborted) setState({ error: error.response?.data?.message || 'Không thể kết nối máy chủ.' });
+    getHackathon(id, controller.signal).then(item => {
+      if (controller.signal.aborted) return;
+      cacheHackathonDetail(item);
+      setState({ item });
+    }).catch(error => {
+      if (controller.signal.aborted) return;
+      if (isCacheFallbackError(error)) {
+        const cached = getCachedHackathon(id);
+        if (cached) { setState({ item: cached.item, fromCache: true, cachedAt: cached.savedAt }); return; }
+      }
+      setState({ error: error.response?.data?.message || 'Không thể kết nối máy chủ.' });
     });
     return () => controller.abort();
   }, [id, revision]);
@@ -86,6 +97,7 @@ export default function HackathonDetail() {
 
   return <article className="hd-page">
     <nav className="hd-breadcrumb" aria-label="Điều hướng đường dẫn"><Link className="hh-link" to={backTo}><DetailIcon name="arrow" />{tasksReturn ? 'Công việc' : 'Khám phá'}</Link><span aria-hidden="true">/</span><span aria-current="page">Chi tiết cuộc thi</span></nav>
+    {state.fromCache && <OfflineCacheNotice savedAt={state.cachedAt} onRetry={() => setRevision(value => value + 1)} />}
     <EventHeader item={item} isOpen={isOpen} stage={stage} />
     <div className="hd-main-grid">
       <div className="hd-main-content">

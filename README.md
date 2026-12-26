@@ -16,7 +16,7 @@ Website và endpoint health đều trả HTTP 200 khi kiểm tra ngày **2026-12
 
 ## Chức năng đã triển khai
 
-- **Khám phá:** tìm kiếm, lọc, phân trang, chi tiết cuộc thi, hạn đăng ký, liên kết nguồn và website ban tổ chức. Backend có 13 adapter nguồn công khai, đồng bộ khi khởi động và mỗi 12 giờ, chống trùng và cô lập lỗi từng nguồn; không bảo đảm mọi nguồn luôn truy cập được.
+- **Khám phá:** tìm kiếm, lọc, phân trang, chi tiết cuộc thi, hạn đăng ký, liên kết nguồn và website ban tổ chức. Backend có 13 adapter nguồn công khai, đồng bộ khi khởi động và mỗi 12 giờ, chống trùng và cô lập lỗi từng nguồn; không bảo đảm mọi nguồn luôn truy cập được. Frontend lưu danh sách/chi tiết Hackathon công khai vào `localStorage` và tự hiển thị bản lưu kèm thông báo khi API không phản hồi (lỗi mạng/timeout/5xx).
 - **Tài khoản và hồ sơ:** đăng ký/đăng nhập, onboarding, sửa hồ sơ, kỹ năng/liên kết và quyền hiển thị với thành viên hoặc đồng đội. Đổi mật khẩu, đăng xuất mọi phiên; khôi phục mật khẩu và xác minh đổi email cần cấu hình Brevo riêng.
 - **Cuộc thi đã lưu:** theo dõi trạng thái đăng ký thủ công, lọc và bỏ lưu. Người dùng đăng ký dự thi thật tại website ban tổ chức.
 - **Đội thi:** tạo đội, danh sách thành viên, tuyển thành viên công khai, yêu cầu tham gia và mã mời; Leader duyệt yêu cầu và quản lý thành viên theo quyền.

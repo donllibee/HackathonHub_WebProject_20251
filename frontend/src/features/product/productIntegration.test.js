@@ -791,6 +791,36 @@ test('MB-T01/F03 card supplies full query/page to its stretched link; detail acc
   card.dispose(); detail.dispose();
 });
 
+test('Offline cache shows a browser-stored Hackathon when the server is unavailable, then refreshes on retry', async () => {
+  reset();
+  const storage = (() => {
+    const data = new Map();
+    return { getItem: key => data.has(key) ? data.get(key) : null, setItem: (key, value) => data.set(key, String(value)), removeItem: key => data.delete(key) };
+  })();
+  window.localStorage = storage;
+  try {
+    fixture.useParams = () => ({ id: 'cached' });
+    fixture.getHackathon = async () => ({ ...fixture.item, _id: 'cached', title: 'Cached Hackathon' });
+    const online = new Runner(modules.HackathonDetail);
+    online.render(); await online.flush();
+    assert.equal(find(online.tree, n => n.type?.name === 'EventHeader').props.item.title, 'Cached Hackathon');
+    online.dispose();
+    fixture.getHackathon = async () => { throw new Error('offline'); };
+    const detail = new Runner(modules.HackathonDetail);
+    detail.render(); await detail.flush();
+    assert.equal(find(detail.tree, n => n.type?.name === 'EventHeader').props.item.title, 'Cached Hackathon');
+    const notice = find(detail.tree, n => typeof n.props?.onRetry === 'function' && n.props?.savedAt !== undefined);
+    assert.ok(notice);
+    fixture.getHackathon = async () => ({ ...fixture.item, _id: 'cached', title: 'Fresh Hackathon' });
+    notice.props.onRetry(); detail.render(); await detail.flush();
+    assert.equal(find(detail.tree, n => typeof n.props?.onRetry === 'function' && n.props?.savedAt !== undefined), undefined);
+    assert.equal(find(detail.tree, n => n.type?.name === 'EventHeader').props.item.title, 'Fresh Hackathon');
+    detail.dispose();
+  } finally {
+    delete window.localStorage;
+  }
+});
+
 test('Detail V2 recruitment stays lazy, loads once, refreshes and retries failure', async () => {
   reset(); let calls = 0;
   fixture.teamsApi.publicByHackathon = async () => { calls++; return []; };
