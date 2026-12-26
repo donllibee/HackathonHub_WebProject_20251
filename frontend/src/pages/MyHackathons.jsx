@@ -16,7 +16,7 @@ import Loading from '../components/Loading.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 
 const PAGE_SIZE = 12;
-const badge = { saved: 'bg-[#F1F5F9] text-[#475569]', registered: 'bg-[#D1FAE5] text-[#047857]' };
+const badge = { saved: 'bg-[#F4F4F5] text-[#52525B]', registered: 'bg-[#D1FAE5] text-[#047857]' };
 // The app uses inline SVG icons; reuse its shared search/calendar/reset icons.
 function SavedIcon({ name }) {
   const paths = {

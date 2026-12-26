@@ -38,7 +38,7 @@ export default function VerifyEmailChange() {
     } finally { pending.current = false; if (!controller.signal.aborted) setBusy(false); }
   }
   return <section className="mx-auto max-w-xl space-y-5 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"><BrandLogo className="w-48" /><PageHeader title="Xác nhận thay đổi email" />
-    <p>Chỉ xác nhận nếu bạn đã yêu cầu thay đổi địa chỉ email đăng nhập HackathonHub. Việc xác nhận sẽ vô hiệu hóa các phiên đăng nhập cũ.</p>
+    <p>Chỉ xác nhận nếu bạn đã yêu cầu thay đổi địa chỉ email đăng nhập Hackline. Việc xác nhận sẽ vô hiệu hóa các phiên đăng nhập cũ.</p>
     <ErrorMessage message={error || (!token && !success ? 'Liên kết không hợp lệ, đã hết hạn hoặc đã được sử dụng.' : '')} />
     {success ? <p role="status" className="text-emerald-800">Thay đổi email thành công. Vui lòng đăng nhập lại bằng địa chỉ email mới.</p> : <Button busy={busy} disabled={busy || !token || loading} onClick={confirm}>Xác nhận thay đổi email</Button>}
     <Link className="hh-link block" to={user ? '/profile' : '/login'}>{user ? 'Trở về hồ sơ' : 'Đăng nhập'}</Link>

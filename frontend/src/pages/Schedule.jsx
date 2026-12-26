@@ -17,18 +17,18 @@ import EmptyState from '../components/EmptyState.jsx';
 
 const weekdays = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
 const badgeStyles = {
-  saved: 'bg-[#F1F5F9] text-[#475569]', todo: 'bg-[#F1F5F9] text-[#475569]',
-  in_progress: 'bg-[#DBEAFE] text-[#1D4ED8]', in_review: 'bg-[#EDE9FE] text-[#6D28D9]',
+  saved: 'bg-[#F4F4F5] text-[#52525B]', todo: 'bg-[#F4F4F5] text-[#52525B]',
+  in_progress: 'bg-[#DBEAFE] text-[#1D4ED8]', in_review: 'bg-[#EEF0FF] text-[#1E2F99]',
   registered: 'bg-[#D1FAE5] text-[#047857]', done: 'bg-[#D1FAE5] text-[#047857]',
 };
 const typeStyles = {
-  registration_deadline: { bar: 'border-l-[#4F46E5]', dot: 'bg-[#4F46E5]' },
+  registration_deadline: { bar: 'border-l-[#2F4BFF]', dot: 'bg-[#2F4BFF]' },
   task_deadline: { bar: 'border-l-[#D97706]', dot: 'bg-[#D97706]' },
 };
 function eventSurface(event) {
   if (isOverdue(event)) return 'bg-[#FEE2E2] text-[#B91C1C]';
   if (event.category === 'task' || event.status === 'registered') return 'bg-[#DCFCE7] text-[#166534]';
-  return 'bg-[#F1F5F9] text-[#475569]';
+  return 'bg-[#F4F4F5] text-[#52525B]';
 }
 function isOverdue(event) {
   return event.date.getTime() < Date.now() && (event.category === 'task' ? event.status !== 'done' : event.status === 'saved');
@@ -146,8 +146,8 @@ function CalendarWorkspace() {
         {[['all', 'Tất cả'], ['hackathon', 'Hackathon'], ['task', 'Công việc']].map(([value, label]) => <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
       </div>
       <div className="flex flex-wrap gap-x-6 gap-y-2 px-4 pb-3 text-xs text-slate-600" aria-label="Chú thích sự kiện">
-        <div className="flex flex-wrap items-center gap-3"><span className="font-semibold">Phân loại:</span><span className="inline-flex items-center gap-1"><span className="h-3 w-[3px] bg-[#4F46E5]" aria-hidden="true" />Hackathon</span><span className="inline-flex items-center gap-1"><span className="h-3 w-[3px] bg-[#D97706]" aria-hidden="true" />Công việc</span></div>
-        <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">Tình trạng:</span><span className="rounded bg-[#F1F5F9] px-2 py-1 text-[#475569]">Đang theo dõi</span><span className="rounded bg-[#DCFCE7] px-2 py-1 text-[#166534]">Đã đăng ký / Công việc</span><span className="rounded bg-[#FEE2E2] px-2 py-1 text-[#B91C1C]">Quá hạn</span></div>
+        <div className="flex flex-wrap items-center gap-3"><span className="font-semibold">Phân loại:</span><span className="inline-flex items-center gap-1"><span className="h-3 w-[3px] bg-[#2F4BFF]" aria-hidden="true" />Hackathon</span><span className="inline-flex items-center gap-1"><span className="h-3 w-[3px] bg-[#D97706]" aria-hidden="true" />Công việc</span></div>
+        <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">Tình trạng:</span><span className="rounded bg-[#F4F4F5] px-2 py-1 text-[#52525B]">Đang theo dõi</span><span className="rounded bg-[#DCFCE7] px-2 py-1 text-[#166534]">Đã đăng ký / Công việc</span><span className="rounded bg-[#FEE2E2] px-2 py-1 text-[#B91C1C]">Quá hạn</span></div>
       </div>
       <div className="px-4 pb-3 md:hidden">
         <label className="block text-sm font-medium">Chọn ngày
@@ -167,7 +167,7 @@ function CalendarWorkspace() {
                 const dayEvents = cell.inMonth ? (byDay.get(cell.key) || []) : [];
                 const isToday = cell.key === todayKey;
                 const selected = cell.key === selectedDate;
-                return <td key={cell.key} className={`border-b border-r border-slate-100 p-1 align-top ${selected ? 'bg-[#EEF2FF] ring-1 ring-inset ring-indigo-500' : cell.inMonth ? 'bg-white' : 'bg-slate-50'}`}>
+                return <td key={cell.key} className={`border-b border-r border-slate-100 p-1 align-top ${selected ? 'bg-[#EEF0FF] ring-1 ring-inset ring-indigo-500' : cell.inMonth ? 'bg-white' : 'bg-slate-50'}`}>
                   <div className="h-40 overflow-hidden">
                     <button type="button" disabled={!cell.inMonth} onClick={() => selectDay(cell.key)} aria-pressed={selected} aria-label={`Chọn ${formatDayHeading(cell.date)}`} aria-current={isToday ? 'date' : undefined} className={`mb-1 flex h-7 w-full items-center rounded px-1 text-xs focus-visible:outline-2 focus-visible:outline-indigo-700 ${!cell.inMonth ? 'text-slate-400' : ''}`}>
                       <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full ${isToday ? 'bg-indigo-700 text-white' : ''}`}>{cell.day}</span>

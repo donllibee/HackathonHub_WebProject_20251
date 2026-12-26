@@ -45,7 +45,7 @@ export default function AdminUsers() {
   }
   const data = state.data;
   return <section className="min-w-0 space-y-6">
-    <PageHeader eyebrow="Quản trị tài khoản" title="Quản lý người dùng" description="Theo dõi các tài khoản trên HackathonHub." />
+    <PageHeader eyebrow="Quản trị tài khoản" title="Quản lý người dùng" description="Theo dõi các tài khoản trên Hackline." />
     <form key={query.toString()} onSubmit={search} className="hh-filter-toolbar sm:grid-cols-2 lg:grid-cols-3">
       <label className="text-sm font-medium">Tìm theo tên hoặc email<SearchInput name="q" maxLength={100} defaultValue={query.get('q') || ''} placeholder="Tìm kiếm theo tên hoặc email..." /></label>
       <label className="text-sm font-medium">Vai trò<Input density="compact" as="select" name="role" defaultValue={query.get('role') || ''}><option value="">Tất cả vai trò</option><option value="admin">Quản trị viên</option><option value="user">Thành viên</option></Input></label>

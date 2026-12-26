@@ -1,28 +1,41 @@
 @import "tailwindcss";
 @import "./assets/brand/brand-tokens.css";
+@import "./assets/brand/fonts/hackline-fonts.css";
 @import "./product-tokens.css";
 @import "./components/navigationLinks.css";
 @import "./components/formControls.css";
 
-@font-face {
-  font-family: "Inter";
-  src: url("./assets/brand/Inter-ui.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Plus Jakarta Sans";
-  src: url("./assets/brand/PlusJakartaSans-headings.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 600 700;
-  font-display: swap;
-}
 
 /* Tailwind 4 aliases; leave all existing semantic/color utilities intact. */
 @theme inline {
   --font-sans: var(--hh-font-body);
+  --font-mono: var(--hh-font-mono);
   --font-hh-heading: var(--hh-font-heading);
+  --font-hh-mono: var(--hh-font-mono);
+  /* Hackline blue replaces the previous indigo accents. */
+  --color-indigo-50: #EEF0FF;
+  --color-indigo-100: #DFE3FF;
+  --color-indigo-200: #C7CEFF;
+  --color-indigo-300: #A3ADFF;
+  --color-indigo-400: #7C8AFF;
+  --color-indigo-500: #4D5EFF;
+  --color-indigo-600: #2F4BFF;
+  --color-indigo-700: #2438D6;
+  --color-indigo-800: #1E2F99;
+  --color-indigo-900: #1B287D;
+  --color-indigo-950: #101646;
+  /* Hackline zinc replaces the previous slate neutrals. */
+  --color-slate-50: #FAFAFA;
+  --color-slate-100: #F4F4F5;
+  --color-slate-200: #E4E4E7;
+  --color-slate-300: #D4D4D8;
+  --color-slate-400: #A1A1AA;
+  --color-slate-500: #71717A;
+  --color-slate-600: #52525B;
+  --color-slate-700: #3F3F46;
+  --color-slate-800: #27272A;
+  --color-slate-900: #09090B;
+  --color-slate-950: #09090B;
   --color-hh-brand: var(--hh-brand-indigo);
   --color-hh-deep: var(--hh-brand-deepIndigo);
   --color-hh-tint: var(--hh-brand-lightIndigo);
@@ -43,9 +56,15 @@
 }
 
 @layer components {
-  .hh-logo { display: block; flex-shrink: 0; height: auto; object-fit: contain; }
-  .hh-logo-lockup { min-width: 160px; }
-  .hh-logo-mark { min-width: 24px; }
+  .hh-logo { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; color: var(--hh-text-primary); font-family: var(--hh-font-heading); font-weight: 700; letter-spacing: -0.02em; line-height: 1; text-decoration: none; }
+  .hh-logo-symbol { display: block; flex-shrink: 0; }
+  .hh-logo-lockup .hh-logo-symbol { width: 24px; height: 24px; }
+  .hh-logo-wordmark { font-size: 22px; white-space: nowrap; }
+  .hh-logo-mark { min-width: 24px; line-height: 0; }
+  .hh-logo-mark .hh-logo-symbol { width: 100%; height: auto; }
+  .hh-logo-on-dark { color: #FFFFFF; }
+  .hh-logo-on-dark .hh-logo-accent { fill: #6B7DFF; }
+  .event-deadline time, .hd-milestone time, .sh-deadline time { font-family: var(--hh-font-mono); }
   .hh-auth-shell { border-radius: var(--hh-radius-large); box-shadow: var(--hh-shadow-small); }
   .hh-auth-brand { background: var(--hh-neutral-slate900); }
   .hh-button { border-radius: var(--hh-component-button-radius); min-height: var(--hh-component-button-minHeight); }
@@ -56,7 +75,7 @@
   .hh-motion { transition: color var(--hh-motion-fast) var(--hh-motion-easing), background-color var(--hh-motion-fast) var(--hh-motion-easing), border-color var(--hh-motion-fast) var(--hh-motion-easing); }
   /* The full lockup is displayed only when the existing rail is expanded. */
   .hh-rail-lockup { display: none; }
-  .group:is(:hover, :focus-within) .hh-rail-lockup { display: block; }
+  .group:is(:hover, :focus-within) .hh-rail-lockup { display: inline-flex; }
   .group:is(:hover, :focus-within) .hh-rail-mark { display: none; }
   .hh-navigation a[aria-current="page"] { box-shadow: inset 3px 0 var(--hh-brand-indigo); }
   .hh-page-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--hh-spacing-12); }

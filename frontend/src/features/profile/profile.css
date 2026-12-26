@@ -1,6 +1,6 @@
 .profile-page { min-width: 0; color: var(--hh-text-primary); }
 .profile-page :where(h1,h2,h3,p,dd,a,li,span), .profile-fields { overflow-wrap: anywhere; }
-.profile-header { overflow: hidden; border: 1px solid var(--hh-border); border-radius: 1.25rem; background: white; box-shadow: 0 2px 5px rgb(15 23 42 / 2%); }
+.profile-header { overflow: hidden; border: 1px solid var(--hh-border); border-radius: 1.25rem; background: white; box-shadow: 0 2px 5px rgb(9 9 11 / 2%); }
 .profile-cover { height: 5rem; background: var(--color-indigo-50); border-bottom: 1px solid var(--color-indigo-100); position: relative; overflow: hidden; }
 .profile-cover span { position: absolute; inset: 0 1.5rem 0 auto; width: 10rem; background: url("../../assets/brand/connected-nodes.svg") center / contain no-repeat; }
 .profile-identity { display: flex; align-items: flex-start; gap: 1.5rem; padding: 0 2rem 1.5rem; }

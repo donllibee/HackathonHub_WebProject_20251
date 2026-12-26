@@ -1,5 +1,5 @@
 export const palette = {
-  indigo: { background: '#4F46E5', foreground: '#FFFFFF', label: 'Chàm' },
+  indigo: { background: '#2F4BFF', foreground: '#FFFFFF', label: 'Chàm' },
   blue: { background: '#2563EB', foreground: '#FFFFFF', label: 'Xanh dương' },
   emerald: { background: '#059669', foreground: '#000000', label: 'Xanh ngọc' },
   orange: { background: '#EA580C', foreground: '#000000', label: 'Cam' },

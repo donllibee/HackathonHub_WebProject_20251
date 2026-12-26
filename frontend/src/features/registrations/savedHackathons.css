@@ -13,7 +13,7 @@
   border: 1px solid var(--hh-border);
   border-radius: var(--hh-radius-medium);
   background: var(--hh-surface-panel);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 3%);
+  box-shadow: 0 1px 2px rgb(9 9 11 / 3%);
 }
 .sh-metric-icon, .sh-event-icon {
   display: inline-flex;
@@ -25,8 +25,8 @@
   border-radius: 12px;
 }
 .sh-metric-icon svg, .sh-event-icon svg { width: 21px; height: 21px; }
-.sh-tone-indigo, .sh-event-icon { background: #EEF2FF; color: var(--hh-brand-indigo); }
-.sh-tone-slate { background: var(--hh-neutral-slate100); color: #475569; }
+.sh-tone-indigo, .sh-event-icon { background: #EEF0FF; color: var(--hh-brand-indigo); }
+.sh-tone-slate { background: var(--hh-neutral-slate100); color: #52525B; }
 .sh-tone-emerald { background: #ECFDF5; color: #047857; }
 .sh-tone-red { background: #FEF2F2; color: #B91C1C; }
 .sh-toolbar { grid-template-columns: minmax(0, 1fr); }
@@ -40,16 +40,16 @@
   border: 1px solid var(--hh-border);
   border-radius: var(--hh-radius-large);
   background: var(--hh-surface-panel);
-  box-shadow: 0 1px 3px rgb(15 23 42 / 3%);
+  box-shadow: 0 1px 3px rgb(9 9 11 / 3%);
   overflow-wrap: anywhere;
 }
-.sh-card:hover { border-color: #C7D2FE; box-shadow: 0 3px 10px rgb(15 23 42 / 5%); }
+.sh-card:hover { border-color: #A3ADFF; box-shadow: 0 3px 10px rgb(9 9 11 / 5%); }
 .sh-card-header { display: flex; align-items: flex-start; gap: 12px; }
 .sh-badges { display: flex; min-width: 0; flex: 1; flex-wrap: wrap; align-self: center; gap: 6px; }
 .sh-card-title { font-size: 18px; line-height: 1.5; font-weight: 600; }
 .sh-deadline { display: flex; align-items: flex-start; gap: 10px; padding: 14px; border-radius: 10px; }
 .sh-deadline > svg { margin-top: 2px; }
-.sh-deadline-saved { background: var(--hh-surface-canvas); color: #475569; }
+.sh-deadline-saved { background: var(--hh-surface-canvas); color: #52525B; }
 .sh-deadline-overdue { background: #FEF2F2; color: #B91C1C; }
 .sh-deadline-registered { background: #ECFDF5; color: #047857; }
 .sh-card-footer { display: flex; flex-direction: column; gap: 14px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--hh-neutral-slate100); }

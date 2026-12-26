@@ -1,5 +1,5 @@
 const variants = {
-  primary: 'bg-hh-brand text-white hover:bg-hh-deep disabled:cursor-wait',
+  primary: 'bg-hh-ink text-white hover:bg-slate-800 disabled:cursor-wait',
   secondary: 'border border-slate-400 text-slate-700 hover:bg-slate-100 disabled:cursor-wait',
   danger: 'bg-red-700 text-white hover:bg-red-800 disabled:cursor-wait',
   dangerOutline: 'border border-red-200 text-red-700 hover:border-red-300 hover:bg-red-50',

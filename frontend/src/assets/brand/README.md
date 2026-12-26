@@ -1,14 +1,8 @@
-# Production brand assets
+# Production Hackline brand assets
 
-Master files: `branding/`. Only assets consumed by the product are copied here; Vite resolves imports/CSS URLs with its configured base. Browser icons live in `frontend/public/brand/`. Master artwork remains unchanged.
+The Hackline theme replaces the previous HackathonHub palette and logo. The site uses the Hackline mark (two offset rounded bars) and wordmark, self-hosted typography, and a white/zinc/electric-blue palette.
 
-`brand-tokens.css` mirrors all declarations from `branding/tokens/brand-tokens.css`; only its explanatory header differs. Update the master first and synchronize this mirror when tokens change. `styles.css` imports this once; html carries `.hh-brand`, including native dialogs and future portals. Do not define duplicate `--hh-*` values in product styles.
-
-Fonts derive from the kit's licensed originals, preserving every glyph and both OFL notices:
-
-- `Inter-ui.ttf`: Inter, optical size fixed at 14, variable weight limited to 400–700 (512,920 bytes).
-- `PlusJakartaSans-headings.ttf`: Plus Jakarta Sans, variable weight limited to 600–700 (141,364 bytes).
-
-Generated using existing FontTools 4.69.1 `fontTools.varLib.instancer.instantiateVariableFont`: `{'opsz': 14, 'wght': (400, 700)}` for Inter and `{'wght': (600, 700)}` for Jakarta; save as TTF. No subsetting or renaming of font families. Preserve source provenance in `branding/fonts/README.md` and notices [Inter](inter-OFL.txt), [Plus Jakarta Sans](plusjakartasans-OFL.txt).
-
-The existing tooling lacks the Brotli encoder required for WOFF2; no dependencies were installed. Use TTF with `font-display: swap` and system fallbacks. WOFF2 conversion and runtime transfer/rendering checks remain for BI Final. No preload: each family is requested when needed by rendered content.
+- Tokens: `brand-tokens.css` holds Hackline colors, Bricolage Grotesque headings, Geist body, Geist Mono numerics, focus `#2F4BFF`, and zinc borders/surfaces. `product-tokens.css` uses `#09090B` for the dark hero header.
+- Logo: `BrandLogo.jsx` renders the inline Hackline mark and wordmark; `brand-mark.svg`, `logo-primary.svg`, and `logo-dark.svg` are matching static fallbacks. Browser icons live in `frontend/public/brand/` (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`).
+- Typography: `fonts/hackline-fonts.css` declares self-hosted WOFF2 subsets for Vietnamese, Latin Extended, and Latin: Bricolage Grotesque (600–700), Geist (400–600), and Geist Mono (400–500). Sources are Google Fonts under the SIL Open Font License; notices live beside the files (`bricolage-grotesque-OFL.txt`, `geist-OFL.txt`, `geist-mono-OFL.txt`).
+- Motifs: `connected-nodes.svg` and `hero-dark.svg` use the Hackline line/bar language and `#09090B` / `#2F4BFF` palette.

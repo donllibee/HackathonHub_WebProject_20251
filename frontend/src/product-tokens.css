@@ -2,7 +2,7 @@
    Shell transitions retain Tailwind's sm640/md768/lg1024/xl1280 defaults.
    Content-specific queries remain with their owning feature. */
 .hh-brand {
-  --hh-surface-hero: #252052;
+  --hh-surface-hero: #09090B;
   --hh-control-compact: 44px;
   --hh-control-standard: 48px;
   --hh-control-comfortable: 50px;
