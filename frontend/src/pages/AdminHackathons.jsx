@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { archiveHackathon, restoreHackathon } from '../api/hackathons.js';
 import Button from '../components/Button.jsx';
+import ConfirmAction from '../components/ConfirmAction.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import Filters from '../features/hackathons/Filters.jsx';
 import HackathonEditor from '../features/hackathons/HackathonEditor.jsx';
@@ -18,10 +19,9 @@ export default function AdminHackathons() {
   const [editor, setEditor] = useState(null); const [busy, setBusy] = useState(false); const [message, setMessage] = useState('');
   async function archive(item) {
     if (pending.current) return;
-    if (!window.confirm(item.archived ? `Khôi phục “${item.title}”? Cuộc thi sẽ hiển thị trở lại theo chính sách công khai.` : `Lưu trữ “${item.title}”? Cuộc thi sẽ ẩn khỏi danh sách công khai.`)) return;
     pending.current = true; setBusy(true); setMessage(''); setError('');
     try { await (item.archived ? restoreHackathon(item._id) : archiveHackathon(item._id)); setMessage(item.archived ? 'Đã khôi phục Hackathon.' : 'Đã lưu trữ Hackathon.'); setRevision(value => value + 1); }
-    catch (e) { setError(e.response?.data?.message || 'Không thể kết nối máy chủ.'); }
+    catch (e) { setError(e.response?.data?.message || 'Không thể kết nối máy chủ.'); throw e; }
     finally { pending.current = false; setBusy(false); }
   }
   return <section className="min-w-0 space-y-6">
@@ -38,7 +38,7 @@ export default function AdminHackathons() {
           <td className="px-4 py-4"><h2 className="min-w-40 max-w-sm break-words font-semibold text-slate-900">{item.title}</h2><p className="mt-1 max-w-sm break-words text-xs text-slate-500">{item.organizer} · {item.topic} · {item.format}</p></td>
           <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-600"><p className="flex items-center gap-2 font-medium text-slate-700"><ManagementIcon name="calendar" />Hạn đăng ký: {new Date(item.registrationDeadline).toLocaleString('vi-VN')}</p><p className="mt-1">Bắt đầu: {new Date(item.startDate).toLocaleString('vi-VN')}</p></td>
           <td className="whitespace-nowrap px-4 py-4"><Badge className={`ring-inset ring-black/5 ${item.archived ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-700'}`}>{item.archived ? 'Đã lưu trữ' : 'Đang hiển thị'}</Badge></td>
-          <td className="px-4 py-4"><div className="flex gap-2"><Button variant="ghost" className="text-indigo-700 hover:bg-indigo-50" disabled={busy || !!editor} aria-label={`Sửa ${item.title}`} onClick={() => { setEditor(item); setMessage(''); setError(''); }}><ManagementIcon name="edit" />Sửa</Button><Button variant="ghost" className={item.archived ? 'text-emerald-700 hover:bg-emerald-50' : 'text-amber-700 hover:bg-amber-50'} disabled={busy || !!editor} aria-label={`${item.archived ? 'Khôi phục' : 'Lưu trữ'} ${item.title}`}  onClick={() => archive(item)}><ManagementIcon name={item.archived ? 'restore' : 'archive'} />{item.archived ? 'Khôi phục' : 'Lưu trữ'}</Button></div></td>
+          <td className="px-4 py-4"><div className="flex gap-2"><Button variant="ghost" className="text-indigo-700 hover:bg-indigo-50" disabled={busy || !!editor} aria-label={`Sửa ${item.title}`} onClick={() => { setEditor(item); setMessage(''); setError(''); }}><ManagementIcon name="edit" />Sửa</Button><ConfirmAction variant="ghost" className={item.archived ? 'text-emerald-700 hover:bg-emerald-50' : 'text-amber-700 hover:bg-amber-50'} disabled={busy || !!editor} aria-label={`${item.archived ? 'Khôi phục' : 'Lưu trữ'} ${item.title}`}  danger={!item.archived} icon={item.archived ? 'restore' : 'archive'} title={`${item.archived ? 'Khôi phục' : 'Lưu trữ'} Hackathon?`} description={`${item.archived ? 'Khôi phục' : 'Lưu trữ'} “${item.title}”? ${item.archived ? 'Cuộc thi sẽ hiển thị trở lại theo chính sách công khai.' : 'Cuộc thi sẽ ẩn khỏi danh sách công khai.'}`} confirmLabel={item.archived ? 'Khôi phục' : 'Lưu trữ'} onConfirm={() => archive(item)}><ManagementIcon name={item.archived ? 'restore' : 'archive'} />{item.archived ? 'Khôi phục' : 'Lưu trữ'}</ConfirmAction></div></td>
         </tr>)}
       </tbody></table></div>
     </ListResults>

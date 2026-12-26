@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useRegistrations } from './RegistrationsContext.jsx';
 import Button from '../../components/Button.jsx';
-import { containDialogFocus } from '../../components/dialogFocus.js';
+import { ConfirmDialog } from '../../components/ConfirmAction.jsx';
 import './bookmark.css';
 
 // Shared bookmark interaction for Discovery, Detail and Saved Hackathons.
@@ -50,15 +50,9 @@ export default function SaveButton({ hackathonId, compact = false, disabled = fa
       className={`hh-bookmark ${saved ? 'is-saved' : ''}`} disabled={disabled || loading || busy} onClick={() => toggle()}>
       {icon}{!compact && (saved ? 'Đã lưu' : 'Lưu cuộc thi')}
     </button>
-    {confirming && <dialog ref={dialog} aria-modal="true" aria-labelledby="unsave-title" aria-describedby="unsave-description"
-      onKeyDown={containDialogFocus} onCancel={event => { event.preventDefault(); if (!isPending(hackathonId)) setConfirmation(null); }}
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl backdrop:bg-slate-900/40">
-      <h2 id="unsave-title" className="text-lg font-bold">Bỏ lưu Hackathon?</h2>
-      <p id="unsave-description">{confirmation.item.status === 'registered' ? 'Thao tác này xóa trạng thái Đã đăng ký bạn đã ghi nhận, không hủy đăng ký tại ban tổ chức.' : 'Cuộc thi không còn khả dụng để lưu lại.'} Không thể hoàn tác thao tác này.</p>
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button ref={cancel} variant="secondary" disabled={busy} onClick={() => setConfirmation(null)}>Giữ lại</Button>
-        <Button variant="danger" busy={busy} onClick={() => toggle(true)}>Bỏ lưu</Button>
-      </div>
-    </dialog>}
+    {confirming && <ConfirmDialog dialogRef={dialog} cancelRef={cancel} titleId="unsave-title" descriptionId="unsave-description"
+      title="Bỏ lưu Hackathon?" description={`${confirmation.item.status === 'registered' ? 'Thao tác này xóa trạng thái Đã đăng ký bạn đã ghi nhận, không hủy đăng ký tại ban tổ chức.' : 'Cuộc thi không còn khả dụng để lưu lại.'} Không thể hoàn tác thao tác này.`}
+      confirmLabel="Bỏ lưu" cancelLabel="Giữ lại" icon="archive" busy={busy}
+      onCancel={() => { if (!isPending(hackathonId)) setConfirmation(null); }} onConfirm={() => toggle(true)} />}
   </>;
 }

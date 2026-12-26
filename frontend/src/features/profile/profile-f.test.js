@@ -51,7 +51,7 @@ test('F07 shared security tab, confirmation POST, session guard and no password/
   assert.ok(!profile.includes("['security', 'Bảo mật']")); assert.ok(read('../../pages/AccountSecurity.jsx').includes('<AccountSecuritySections'));
   assert.ok(app.includes('path="account/security"'));
   assert.ok(profile.includes("!isAdmin && <div hidden={tab !== 'privacy'}"));
-  assert.equal((source.match(/<PasswordRequirements /g) || []).length, 1); assert.ok(source.includes('window.confirm(')); assert.ok(source.includes('pending.current'));
+  assert.equal((source.match(/<PasswordRequirements /g) || []).length, 1); assert.ok(source.includes('<ConfirmAction ')); assert.ok(!source.includes('window.confirm(')); assert.ok(source.includes('pending.current'));
   assert.ok(source.includes('sessionId.current === generation')); assert.ok(source.includes('request.current?.abort()')); assert.ok(source.includes('currentPassword: values.currentPassword, newPassword: values.newPassword'));
   assert.ok(!source.includes('sessionStorage.setItem')); assert.ok(!verify.includes('sessionStorage.setItem')); assert.ok(verify.includes("meta.content = 'no-referrer'"));
   assert.ok(verify.includes("navigate('/verify-email-change', { replace: true })")); assert.ok(verify.includes('onClick={confirm}')); assert.ok(verify.includes('shouldClearVerifiedSession('));

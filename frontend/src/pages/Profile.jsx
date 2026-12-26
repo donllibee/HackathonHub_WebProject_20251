@@ -9,6 +9,7 @@ import { buttonClassName } from '../components/Button.jsx';
 import Button from '../components/Button.jsx';
 import Loading from '../components/Loading.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import ConfirmAction from '../components/ConfirmAction.jsx';
 import ProfileFields from '../features/profile/ProfileFields.jsx';
 import { errorsFor } from '../features/profile/profileForm.js';
 import ProfileStatistics from '../features/profile/ProfileStatistics.jsx';
@@ -74,7 +75,7 @@ export default function Profile() {
     {!isAdmin && <div hidden={tab !== 'privacy'}><PrivacyForm onReload={value => setDraft(clone(value))} key={`${user._id}:${sessionId.current}`} onSaved={value => setDraft(old => ({ ...old, revision: value.revision, privacy: value.privacy }))} /></div>}
     {!isAdmin && tab === 'overview' ? <div className="space-y-5"><ProfilePortfolio profile={data} email={profile.email} owner /><ProfileStatistics key={`${user._id}:${sessionId.current}`} /></div> : isAdmin || tab === 'edit' ? <form noValidate onSubmit={save} className={isAdmin ? "space-y-6" : "profile-editor space-y-6"} aria-busy={busy}>
       <ErrorMessage message={error} />
-      {conflict && <div className="rounded-lg border border-amber-300 bg-amber-50 p-4"><p>Hồ sơ đã thay đổi ở nơi khác. Bản nháp vẫn được giữ. Tải lại sẽ bỏ bản nháp hiện tại.</p><Button variant="secondary" busy={profileLoading} onClick={async () => { if (window.confirm('Bỏ bản nháp và tải hồ sơ mới nhất?')) { const value = await loadProfile(); if (value) { setDraft(clone(value)); setConflict(false); setError(''); } } }}>Tải lại hồ sơ</Button>{profileError && <ErrorMessage message={profileError} />}</div>}
+      {conflict && <div className="rounded-lg border border-amber-300 bg-amber-50 p-4"><p>Hồ sơ đã thay đổi ở nơi khác. Bản nháp vẫn được giữ. Tải lại sẽ bỏ bản nháp hiện tại.</p><ConfirmAction key={sessionId.current} variant="secondary" busy={profileLoading} icon="reset" title="Bỏ bản nháp hồ sơ?" description="Các thay đổi chưa lưu sẽ bị bỏ. Hồ sơ sẽ được thay bằng dữ liệu mới nhất đã lưu." confirmLabel="Bỏ bản nháp và tải lại" onConfirm={async () => { const value = await loadProfile(); if (!value) throw new Error('Không tải được hồ sơ. Bản nháp vẫn được giữ. Hãy thử lại.'); setDraft(clone(value)); setConflict(false); setError(''); }}>Tải lại hồ sơ</ConfirmAction>{profileError && <ErrorMessage message={profileError} />}</div>}
       <fieldset disabled={busy} className="space-y-6">
         <ProfileFields group={isAdmin ? 'admin' : 'all'} draft={draft} change={change} errors={errors} setErrors={setErrors} skill={skill} setSkill={setSkill} skillError={skillError} setSkillError={setSkillError} nameInput={nameInput} profile={profile} user={user} />
         <div className="profile-form-actions"><Button type="submit" busy={busy} disabled={busy || conflict}>Lưu thay đổi</Button><Button variant="ghost" onClick={cancel}>Hủy</Button></div>

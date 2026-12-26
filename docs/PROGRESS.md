@@ -1,5 +1,12 @@
 # Tiến độ dự án
 
+## Checkpoint — Frontend native dialog replacement (2026-12-26)
+
+- Phạm vi theo yêu cầu: thay 5 `window.confirm` tại LogoutAllSection (AccountSecurity), AdminHackathons archive/restore, Profile/PrivacyForm/Onboarding reload bỏ bản nháp. Tách presentation xác nhận bỏ lưu thành `components/ConfirmAction.jsx` (`ConfirmDialog` dùng lại tại SaveButton); dùng Button/ErrorMessage/ManagementIcon/focus utility hiện có, xác nhận nguy hiểm màu đỏ. Không đổi API/backend/quyền.
+- Modal có focus ban đầu ở Hủy, Tab containment, trả focus/scroll, Escape/hủy không gọi action; khóa hủy và chặn submit trùng khi đang chạy, lỗi trong modal và thử lại. Modal portal tránh submit form cha; giữ bản nháp khi reload lỗi, giữ session guard/abort của logout-all.
+- Kiểm tra: 6 test mới ConfirmAction PASS, 7 Bookmark regression PASS, 5 security + 1 dialogFocus PASS, 3 Profile/Onboarding source regression PASS (**22 PASS**). D08 cũ FAIL tại `profile-d.test.js:27`: yêu cầu `m.email ?` đã vắng trong TeamDetail ở HEAD trước thay đổi; cả assertion và TeamDetail không sửa trong lượt này. Không mở rộng sửa lỗi test cũ. Production build PASS188 modules, cảnh báo chunk>500kB cũ; scan source không còn native dialog call/alias (confirm trong VerifyEmailChange là handler cục bộ).
+- Chưa kiểm tra visual/keyboard trên browser thật; unit/handler/source checks không thay nghiệm thu browser. Không audit/report riêng/commit/push/deploy/mở Phase. Chờ owner review UI; giữ gates cũ.
+
 ## Checkpoint ? MyTasks overdue summary (2026-12-26)
 
 - Requested change only: MyTasks adds a sixth, red calendar card; desktop grid is 3 columns by 2 rows, mobile 2 columns. Clicking the card sets the existing deadline=overdue filter and resets pagination.

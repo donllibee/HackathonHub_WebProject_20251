@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { changePassword, requestEmailChange, logoutAll } from '../../api/accountSecurity.js';
 import Button from '../../components/Button.jsx';
+import ConfirmAction from '../../components/ConfirmAction.jsx';
 import Input from '../../components/Input.jsx';
 import ErrorMessage from '../../components/ErrorMessage.jsx';
 import PasswordField from '../auth/PasswordField.jsx';
@@ -15,14 +16,14 @@ function useSecurityAction() {
   const { sessionId } = useAuth(); const request = useRef(null); const pending = useRef(false);
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   useEffect(() => () => request.current?.abort(), []);
-  async function run(action, onSuccess) {
+  async function run(action, onSuccess, rethrow = false) {
     if (pending.current) return;
     pending.current = true; setBusy(true); setError('');
     const token = sessionStorage.getItem('authToken'); const generation = sessionId.current;
     const controller = new AbortController(); request.current = controller;
     const current = () => !controller.signal.aborted && sessionId.current === generation && sessionStorage.getItem('authToken') === token;
     try { await action(controller.signal); if (current()) onSuccess(); }
-    catch (e) { if (current()) setError(e.response?.data?.message || 'Không thể hoàn tất thao tác. Vui lòng thử lại.'); }
+    catch (e) { if (current()) { setError(e.response?.data?.message || 'Không thể hoàn tất thao tác. Vui lòng thử lại.'); if (rethrow) throw e; } }
     finally { pending.current = false; if (!controller.signal.aborted) setBusy(false); }
   }
   return { busy, error, run };
@@ -59,8 +60,8 @@ export function ChangeEmailForm({ onCancel }) {
     <PasswordField id="security-email-password" name="currentPassword" label="Mật khẩu hiện tại" value={values.currentPassword} onChange={change} error={errors.currentPassword} autoComplete="current-password" required /><p className="text-sm text-slate-600">Email hiện tại chỉ thay đổi sau khi bạn xác nhận liên kết tại địa chỉ email mới.</p><Button type="submit" busy={action.busy} disabled={action.busy}>Gửi email xác minh</Button>{onCancel && <Button variant="text" onClick={onCancel} disabled={action.busy}>Hủy thay đổi</Button>}</fieldset></form>;
 }
 export function LogoutAllSection() {
-  const { logout } = useAuth(); const navigate = useNavigate(); const action = useSecurityAction();
-  return <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6"><header className="space-y-1 border-b border-slate-100 pb-4"><p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Thiết bị</p><h2 className="text-xl font-bold">Phiên đăng nhập</h2></header><p>Đăng xuất tất cả phiên đăng nhập của tài khoản, bao gồm thiết bị hiện tại.</p><ErrorMessage message={action.error} /><Button variant="secondary" busy={action.busy} disabled={action.busy} onClick={() => { if (window.confirm('Đăng xuất tất cả thiết bị, bao gồm thiết bị hiện tại?')) action.run(logoutAll, () => { logout(); navigate('/login', { replace: true, state: { securityMessage: 'Đã đăng xuất tất cả phiên. Vui lòng đăng nhập lại.' } }); }); }}>Đăng xuất tất cả thiết bị</Button></section>;
+  const { logout, sessionId } = useAuth(); const navigate = useNavigate(); const action = useSecurityAction();
+  return <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-6"><header className="space-y-1 border-b border-slate-100 pb-4"><p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Thiết bị</p><h2 className="text-xl font-bold">Phiên đăng nhập</h2></header><p>Đăng xuất tất cả phiên đăng nhập của tài khoản, bao gồm thiết bị hiện tại.</p><ErrorMessage message={action.error} /><ConfirmAction key={sessionId.current} variant="dangerOutline" busy={action.busy} icon="logout" title="Đăng xuất tất cả thiết bị?" description="Tất cả phiên đăng nhập sẽ kết thúc, bao gồm thiết bị hiện tại. Bạn cần đăng nhập lại để tiếp tục." confirmLabel="Đăng xuất tất cả" onConfirm={() => action.run(logoutAll, () => { logout(); navigate('/login', { replace: true, state: { securityMessage: 'Đã đăng xuất tất cả phiên. Vui lòng đăng nhập lại.' } }); }, true)}>Đăng xuất tất cả thiết bị</ConfirmAction></section>;
 }
 export default function AccountSecurity() {
   const { user } = useAuth();

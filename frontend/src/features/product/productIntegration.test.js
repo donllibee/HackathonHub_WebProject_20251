@@ -40,7 +40,7 @@ const hooks = globalThis.__productHooks = {
 };
 function nodes(tree) {
   if (tree == null || typeof tree === 'boolean') return [];
-  if (tree?.type?.name === 'TaskDetailModal') return nodes(tree.type(tree.props));
+  if (['TaskDetailModal', 'ConfirmDialog'].includes(tree?.type?.name)) return nodes(tree.type(tree.props));
   if (Array.isArray(tree)) return tree.flatMap(nodes);
   return typeof tree === 'object' ? [tree, ...nodes(tree.props?.children), ...nodes(tree.props?.actions)] : [];
 }
