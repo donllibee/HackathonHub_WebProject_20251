@@ -24,5 +24,5 @@ test('D08 protected routes and privacy revision share owner state (source contra
   const link = read('../../components/ProfileLink.jsx'); assert.ok(link.includes("import Avatar from './Avatar.jsx'")); assert.ok(link.includes('event.stopPropagation()'));
   const publicPage = read('../../pages/PublicProfile.jsx'); assert.ok(publicPage.includes('result?.key === key')); assert.ok(publicPage.includes('sessionId.current === generation'));
   assert.ok(!publicPage.includes('sessionStorage.setItem')); assert.ok(publicPage.includes('controller.abort()'));
-  const team = read('../../pages/TeamDetail.jsx'); assert.ok(team.includes('m.email ?')); assert.ok(team.includes('value={m._id}'));
+  const team = read('../../pages/TeamDetail.jsx'); assert.ok(team.includes('member.email &&')); assert.ok(team.includes('value={m._id}'));
 });

@@ -30,6 +30,22 @@ exports.update = async (req, res) => {
   const record = await Hackathon.findById(req.params.id);
   if (!record) return missing(res);
   validateDates({ ...record.toObject(), ...input });
+  const hasDateUpdate = ['registrationDeadline', 'startDate', 'endDate'].some(k => Object.hasOwn(input, k));
+  if (hasDateUpdate) {
+    const query = {
+      _id: req.params.id,
+      registrationDeadline: record.registrationDeadline ?? null,
+      startDate: record.startDate ?? null,
+      endDate: record.endDate ?? null,
+    };
+    const updated = await Hackathon.findOneAndUpdate(query, { $set: input }, { new: true, runValidators: true });
+    if (!updated) {
+      const exists = await Hackathon.exists({ _id: req.params.id });
+      if (!exists) return missing(res);
+      return res.status(409).json({ message: 'Ngày cuộc thi vừa được cập nhật đồng thời. Vui lòng tải lại và thử lại.' });
+    }
+    return res.json({ data: updated });
+  }
   Object.assign(record, input);
   // Save only edited fields; do not change archive state.
   try { await record.save(); }
