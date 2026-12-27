@@ -16,7 +16,7 @@ import Loading from '../components/Loading.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 
 const PAGE_SIZE = 12;
-const badge = { saved: 'bg-[#F4F4F5] text-[#52525B]', registered: 'bg-[#D1FAE5] text-[#047857]' };
+const badge = { saved: 'bg-slate-100 text-slate-600', registered: 'bg-emerald-50 text-emerald-800' };
 // The app uses inline SVG icons; reuse its shared search/calendar/reset icons.
 function SavedIcon({ name }) {
   const paths = {
@@ -93,7 +93,7 @@ export default function MyHackathons() {
         return <article key={item._id} className="sh-card">
           <div className="sh-card-header">
             <span className="sh-event-icon"><ManagementIcon name="calendar" /></span>
-            <div className="sh-badges"><Badge className={`${badge[item.status] || badge.saved} ring-inset ring-black/5`}>{statuses[item.status]}</Badge>{isOverdue && <Badge className="bg-red-100 text-red-700 ring-red-200">Quá hạn</Badge>}{hackathon?.archived && <Badge className="bg-slate-100 text-slate-600 ring-slate-200">Đã lưu trữ</Badge>}</div>
+            <div className="sh-badges"><Badge className={`${badge[item.status] || badge.saved} ring-inset ring-slate-200`}>{statuses[item.status]}</Badge>{isOverdue && <Badge className="bg-red-100 text-red-700 ring-red-200">Quá hạn</Badge>}{hackathon?.archived && <Badge className="bg-slate-100 text-slate-600 ring-slate-200">Đã lưu trữ</Badge>}</div>
             <SaveButton hackathonId={item.hackathonId} compact />
           </div>
           <div>

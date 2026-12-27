@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import AccountDropdown from './AccountDropdown.jsx';
 import BrandLogo from './BrandLogo.jsx';
+import ThemeToggle from '../features/theme/ThemeToggle.jsx';
 import { containDialogFocus } from './dialogFocus.js';
 
 function NavIcon({ name }) {
@@ -46,15 +47,15 @@ const userGroups = [
 const railItemClass = ({ isActive }) =>
   `flex h-11 items-center gap-3 overflow-hidden rounded-xl px-2.5 text-sm font-medium motion-safe:transition-colors ${
     isActive
-      ? 'bg-hh-tint text-hh-deep font-semibold'
-      : 'text-slate-600 hover:bg-slate-100 hover:text-hh-deep'
+      ? 'bg-slate-100 text-slate-900 font-semibold'
+      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
   }`;
 
 const mobileItemClass = ({ isActive }) =>
   `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium motion-safe:transition-colors ${
     isActive
-      ? 'bg-hh-tint text-hh-deep font-semibold'
-      : 'text-slate-700 hover:bg-slate-100 hover:text-hh-deep'
+      ? 'bg-slate-100 text-slate-900 font-semibold'
+      : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
   }`;
 
 export default function Navbar() {
@@ -118,6 +119,10 @@ export default function Navbar() {
         </nav>
 
         <div className="border-t border-slate-200/70 p-2.5">
+          <ThemeToggle
+            className="mb-1.5 flex h-11 w-full items-center gap-3 overflow-hidden rounded-xl px-2.5 text-sm font-medium text-slate-600 motion-safe:transition-colors hover:bg-slate-100 hover:text-slate-900"
+            labelClassName="whitespace-nowrap opacity-0 motion-safe:transition-opacity motion-safe:duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+          />
           {user ? (
             <div className="flex items-center gap-2.5">
               <AccountDropdown key={`${user._id}:${sessionId.current}:rail`} user={user} logout={logout} placement="right" />
@@ -168,7 +173,8 @@ export default function Navbar() {
             </button>
             <NavLink to={home} aria-label="Trang chủ Hackahub" className="flex min-h-11 min-w-0 items-center"><BrandLogo variant="mark" decorative className="w-10 min-[400px]:hidden" /><BrandLogo decorative className="hidden w-40 min-[400px]:block" /></NavLink>
           </div>
-          <div className="text-sm font-medium">
+          <div className="flex items-center gap-1 text-sm font-medium">
+            <ThemeToggle className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100" labelClassName="sr-only" />
             {user ? (
               <AccountDropdown key={`${user._id}:${sessionId.current}:mobile`} user={user} logout={logout} placement="bottom" />
             ) : (
@@ -219,6 +225,9 @@ export default function Navbar() {
                   <span>{label}</span>
                 </NavLink>
               ))}</div>)}
+            </div>
+            <div className="border-t border-slate-200 p-3">
+              <ThemeToggle className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-slate-700 hover:bg-slate-100" labelClassName="" />
             </div>
           </nav>
         </dialog>

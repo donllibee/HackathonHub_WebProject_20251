@@ -33,7 +33,7 @@ export default function Foundation() {
         <div role="status" aria-live="polite" className={`mt-5 rounded-lg p-4 text-sm leading-6 ${status === 'success' ? 'bg-emerald-50 text-emerald-800' : status === 'error' ? 'bg-amber-50 text-amber-900' : 'bg-slate-100 text-slate-700'}`}>
           {message}
         </div>
-        <button type="button" onClick={checkConnection} disabled={status === 'loading'} className="mt-5 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60">
+        <button type="button" onClick={checkConnection} disabled={status === 'loading'} className="mt-5 rounded-lg bg-[var(--bgColor-accent-emphasis)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--bgColor-accent-emphasis-hover)] disabled:cursor-wait disabled:opacity-60">
           {status === 'loading' ? 'Đang kiểm tra…' : 'Kiểm tra kết nối'}
         </button>
       </div>

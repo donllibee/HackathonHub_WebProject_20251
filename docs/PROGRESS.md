@@ -1,5 +1,13 @@
 # Tiến độ dự án
 
+## Checkpoint — GitHub light/dark theme (2026-12-27)
+
+- Theo yêu cầu trực tiếp: pull `origin/main` lên `9185924`; thay theme Hackahub bằng color scheme GitHub Primer (light/dark) chép nguyên giá trị token, bỏ accent indigo tím và các surface lavender.
+- `frontend/src/assets/brand/brand-tokens.css`: base color scales + semantic tokens `bgColor`/`fgColor`/`borderColor`/control/header/overlay/focus/underlineNav/shadow từ Primer cho cả light và dark; alias `--hh-*` giữ nguyên tên cũ. `styles.css` map palette Tailwind (`indigo`, `emerald`, `amber`, `red`, `slate`, `blue`) sang token GitHub và override `bg-white`/nền đậm cho dark; radius component 6px/card 6px/large 12px.
+- Thêm `features/theme/colorMode.js`, `features/theme/ThemeToggle.jsx`: mặc định theo `prefers-color-scheme`, lưu `hackahub-color-mode`, nút chuyển ở rail desktop, mobile header/drawer và onboarding; script set `data-color-mode` sớm trong `index.html` để tránh nháy theme.
+- Chuyển CSS feature/astroship sang token (discovery, hackathon detail, profile, saved, account security, onboarding, bookmark, tasks, form controls); bỏ ảnh trang trí cover profile và hero auth; thay hardcoded colors trong JSX (Schedule, MyHackathons, Foundation, AdminManagementUI, AuthBrandPanel); avatar palette sang màu GitHub; SVG/favicon đổi sang xanh GitHub.
+- Kiểm tra: **123 frontend tests PASS**; `npm run build` PASS (188 modules, cảnh báo chunk>500kB cũ); `git diff --check` PASS. Chromium headless + Playwright với API mock: audit contrast 11 trang (login/register/home/detail/profile/security/saved/teams/team/tasks/schedule) + onboarding/admin ở cả light & dark **0 lỗi contrast**, screenshot không còn pixel tím, toggle đổi theme và giữ sau reload đúng, 390px không tràn ngang. Chưa chạy với backend thật; chưa commit/push/deploy.
+
 ## Checkpoint — Browser cache cho Hackathon công khai (2026-12-26)
 
 - Pull `origin/main` lên `87c69be` (working tree sạch trước thay đổi). Thêm `features/hackathons/hackathonCache.js`: cache danh sách/chi tiết Hackathon công khai vào `localStorage` (key `hh:hackathon-cache:v1`, chuẩn hóa query key, giới hạn 20 query/500 item/1.5M ký tự, prune + retry khi quota, bỏ qua JSON hỏng/version cũ/storage bị chặn). Dùng `localStorage` chuẩn Chrome/Firefox, không lưu dữ liệu admin/cá nhân.

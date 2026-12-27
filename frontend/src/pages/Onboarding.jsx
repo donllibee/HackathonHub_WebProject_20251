@@ -14,6 +14,7 @@ import ErrorMessage from '../components/ErrorMessage.jsx';
 import ConfirmAction from '../components/ConfirmAction.jsx';
 import Loading from '../components/Loading.jsx';
 import BrandLogo from '../components/BrandLogo.jsx';
+import ThemeToggle from '../features/theme/ThemeToggle.jsx';
 import { ManagementIcon } from '../components/AdminManagementUI.jsx';
 import '../features/profile/onboarding.css';
 const titles = ['Cá nhân', 'Chuyên môn', 'Kết nối', 'Xác nhận'];
@@ -69,6 +70,7 @@ function OnboardingWizard() {
       <div className="onboarding-header mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <BrandLogo className="w-48" />
         <nav aria-label="Tài khoản" className="onboarding-account flex items-center gap-1 sm:gap-2">
+          <ThemeToggle className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100" labelClassName="sr-only" />
           <Link className={buttonClassName('ghost')} to="/account/security"><ManagementIcon name="security" />Bảo mật tài khoản</Link>
           <Button variant="ghost" onClick={logout}><ManagementIcon name="logout" />Đăng xuất</Button>
         </nav>

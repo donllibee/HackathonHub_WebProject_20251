@@ -23,11 +23,11 @@ export function ManagementIcon({ name }) {
 // Presentation only: callers own totals, page correction and data fetching.
 export function ManagementPagination({ page, totalPages, onPrevious, onNext, loading = false, disabled = false, label = 'Phân trang' }) {
   if (!Number.isInteger(page) || page < 1 || !Number.isInteger(totalPages) || totalPages < 1) return null;
-  return <nav aria-label={label} aria-busy={loading} className="flex w-full min-w-0 flex-wrap items-center justify-between gap-4 border-t border-[#E4E4E7] pt-5">
+  return <nav aria-label={label} aria-busy={loading} className="flex w-full min-w-0 flex-wrap items-center justify-between gap-4 border-t border-hh-border pt-5">
     <p className="text-sm text-slate-500">Trang <span className="font-medium text-slate-800">{page}</span> / {totalPages}</p>
     <div className="flex flex-wrap gap-2">
-      <Button variant="secondary" className="min-h-11 bg-white" disabled={disabled || loading || page <= 1} onClick={onPrevious}>Trang trước</Button>
-      <Button variant="secondary" className="min-h-11 bg-white" disabled={disabled || loading || page >= totalPages} onClick={onNext}>Trang sau</Button>
+      <Button variant="secondary" className="min-h-11" disabled={disabled || loading || page <= 1} onClick={onPrevious}>Trang trước</Button>
+      <Button variant="secondary" className="min-h-11" disabled={disabled || loading || page >= totalPages} onClick={onNext}>Trang sau</Button>
     </div>
   </nav>;
 }

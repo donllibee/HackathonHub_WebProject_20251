@@ -23,7 +23,7 @@ export default function TaskDetailModal({ dialogRef, task, team = task?.team, as
   const link = (value, url, enabled) => allowNavigation && !busy && !disabled && enabled
     ? <Link className="hh-link" to={url} state={navigationState}>{value}</Link> : value;
   return <dialog ref={dialogRef} {...props} aria-modal="true"
-    className="task-detail-modal rounded-2xl border border-slate-200 bg-white p-5 shadow-xl backdrop:bg-slate-900/40"
+    className="hh-backdrop task-detail-modal rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
     onKeyDown={event => { onKeyDown?.(event); if (!event.defaultPrevented) containDialogFocus(event); }}>
     <header className="task-detail-header">
       <h2 ref={titleRef} tabIndex={-1} id={titleId}>{task.title}</h2>

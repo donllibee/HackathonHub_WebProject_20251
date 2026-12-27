@@ -1,8 +1,8 @@
 .saved-hackathons {
   container: saved-workspace / inline-size;
   min-width: 0;
-  color: var(--hh-text-primary);
-  background: var(--hh-surface-canvas);
+  color: var(--fgColor-default);
+  background: var(--bgColor-default);
 }
 .saved-hackathons .sh-metric {
   display: flex;
@@ -10,10 +10,10 @@
   align-items: center;
   gap: var(--hh-spacing-12);
   padding: var(--hh-spacing-16);
-  border: 1px solid var(--hh-border);
+  border: 1px solid var(--borderColor-default);
   border-radius: var(--hh-radius-medium);
-  background: var(--hh-surface-panel);
-  box-shadow: 0 1px 2px rgb(9 9 11 / 3%);
+  background: var(--bgColor-default);
+  box-shadow: none;
 }
 .sh-metric-icon, .sh-event-icon {
   display: inline-flex;
@@ -22,13 +22,13 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--hh-radius-medium);
 }
 .sh-metric-icon svg, .sh-event-icon svg { width: 21px; height: 21px; }
-.sh-tone-indigo, .sh-event-icon { background: #EEF0FF; color: var(--hh-brand-indigo); }
-.sh-tone-slate { background: var(--hh-neutral-slate100); color: #52525B; }
-.sh-tone-emerald { background: #ECFDF5; color: #047857; }
-.sh-tone-red { background: #FEF2F2; color: #B91C1C; }
+.sh-tone-indigo, .sh-event-icon { background: var(--bgColor-accent-muted); color: var(--fgColor-accent); }
+.sh-tone-slate { background: var(--bgColor-neutral-muted); color: var(--fgColor-muted); }
+.sh-tone-emerald { background: var(--bgColor-success-muted); color: var(--fgColor-success); }
+.sh-tone-red { background: var(--bgColor-danger-muted); color: var(--fgColor-danger); }
 .sh-toolbar { grid-template-columns: minmax(0, 1fr); }
 .sh-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hh-spacing-16); }
 .sh-card {
@@ -37,28 +37,28 @@
   flex-direction: column;
   gap: var(--hh-spacing-16);
   padding: var(--hh-spacing-16);
-  border: 1px solid var(--hh-border);
-  border-radius: var(--hh-radius-large);
-  background: var(--hh-surface-panel);
-  box-shadow: 0 1px 3px rgb(9 9 11 / 3%);
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--hh-radius-medium);
+  background: var(--bgColor-default);
+  box-shadow: none;
   overflow-wrap: anywhere;
 }
-.sh-card:hover { border-color: #A3ADFF; box-shadow: 0 3px 10px rgb(9 9 11 / 5%); }
+.sh-card:hover { border-color: var(--borderColor-emphasis); }
 .sh-card-header { display: flex; align-items: flex-start; gap: 12px; }
 .sh-badges { display: flex; min-width: 0; flex: 1; flex-wrap: wrap; align-self: center; gap: 6px; }
 .sh-card-title { font-size: 18px; line-height: 1.5; font-weight: 600; }
-.sh-deadline { display: flex; align-items: flex-start; gap: 10px; padding: 14px; border-radius: 10px; }
+.sh-deadline { display: flex; align-items: flex-start; gap: 10px; padding: 14px; border-radius: var(--hh-radius-medium); }
 .sh-deadline > svg { margin-top: 2px; }
-.sh-deadline-saved { background: var(--hh-surface-canvas); color: #52525B; }
-.sh-deadline-overdue { background: #FEF2F2; color: #B91C1C; }
-.sh-deadline-registered { background: #ECFDF5; color: #047857; }
-.sh-card-footer { display: flex; flex-direction: column; gap: 14px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--hh-neutral-slate100); }
+.sh-deadline-saved { background: var(--bgColor-muted); color: var(--fgColor-muted); }
+.sh-deadline-overdue { background: var(--bgColor-danger-muted); color: var(--fgColor-danger); }
+.sh-deadline-registered { background: var(--bgColor-success-muted); color: var(--fgColor-success); }
+.sh-card-footer { display: flex; flex-direction: column; gap: 14px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--borderColor-muted); }
 .sh-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .sh-card-actions > * { flex: 1 1 140px; min-width: 0; }
 .sh-external { display: inline-flex; align-items: center; align-self: flex-start; gap: 8px; font-size: 12px; }
 .sh-external svg { width: 14px; height: 14px; }
 
-.saved-hackathons :is(button, a, input, select):focus-visible { outline: 2px solid var(--hh-brand-indigo); outline-offset: 3px; }
+.saved-hackathons :is(button, a, input, select):focus-visible { outline: 2px solid var(--focus-outlineColor); outline-offset: 3px; }
 @container saved-workspace (min-width: 580px) {
   .sh-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
@@ -75,5 +75,5 @@
   .sh-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sh-card { transition: border-color .15s, background-color .15s, box-shadow .15s; }
+  .sh-card { transition: border-color .15s, background-color .15s; }
 }

@@ -6,37 +6,79 @@
 @import "./components/formControls.css";
 @import "./features/theme/astroship.css";
 
-
-/* Tailwind 4 aliases; leave all existing semantic/color utilities intact. */
+/* Tailwind 4 aliases. Every palette maps to GitHub Primer semantic tokens
+   from brand-tokens.css, so light and dark switch without per-utility edits. */
 @theme inline {
   --font-sans: var(--hh-font-body);
   --font-mono: var(--hh-font-mono);
   --font-hh-heading: var(--hh-font-heading);
   --font-hh-mono: var(--hh-font-mono);
-  /* Hackahub blue replaces the previous indigo accents. */
-  --color-indigo-50: #EEF0FF;
-  --color-indigo-100: #DFE3FF;
-  --color-indigo-200: #C7CEFF;
-  --color-indigo-300: #A3ADFF;
-  --color-indigo-400: #7C8AFF;
-  --color-indigo-500: #4D5EFF;
-  --color-indigo-600: #2F4BFF;
-  --color-indigo-700: #2438D6;
-  --color-indigo-800: #1E2F99;
-  --color-indigo-900: #1B287D;
-  --color-indigo-950: #101646;
-  /* Hackahub zinc replaces the previous slate neutrals. */
-  --color-slate-50: #FAFAFA;
-  --color-slate-100: #F4F4F5;
-  --color-slate-200: #E4E4E7;
-  --color-slate-300: #D4D4D8;
-  --color-slate-400: #A1A1AA;
-  --color-slate-500: #71717A;
-  --color-slate-600: #52525B;
-  --color-slate-700: #3F3F46;
-  --color-slate-800: #27272A;
-  --color-slate-900: #09090B;
-  --color-slate-950: #09090B;
+
+  /* Accent (former indigo scale) -> GitHub accent tokens. */
+  --color-indigo-50: var(--bgColor-accent-muted);
+  --color-indigo-100: var(--bgColor-accent-muted);
+  --color-indigo-200: var(--borderColor-accent-muted);
+  --color-indigo-300: var(--borderColor-accent-muted);
+  --color-indigo-400: var(--borderColor-accent-emphasis);
+  --color-indigo-500: var(--fgColor-accent);
+  --color-indigo-600: var(--bgColor-accent-emphasis);
+  --color-indigo-700: var(--fgColor-accent);
+  --color-indigo-800: var(--gh-accent-strong);
+  --color-indigo-900: var(--gh-accent-soft);
+  --color-indigo-950: var(--gh-accent-soft);
+
+  /* Success (former emerald scale) -> GitHub success tokens. */
+  --color-emerald-50: var(--bgColor-success-muted);
+  --color-emerald-100: var(--bgColor-success-muted);
+  --color-emerald-200: var(--borderColor-success-muted);
+  --color-emerald-300: var(--borderColor-success-muted);
+  --color-emerald-400: var(--fgColor-success);
+  --color-emerald-500: var(--fgColor-success);
+  --color-emerald-600: var(--bgColor-success-emphasis);
+  --color-emerald-700: var(--fgColor-success);
+  --color-emerald-800: var(--fgColor-success);
+  --color-emerald-900: var(--base-color-green-7);
+
+  /* Attention (former amber scale) -> GitHub attention tokens. */
+  --color-amber-50: var(--bgColor-attention-muted);
+  --color-amber-100: var(--bgColor-attention-muted);
+  --color-amber-200: var(--borderColor-attention-muted);
+  --color-amber-300: var(--borderColor-attention-muted);
+  --color-amber-400: var(--fgColor-attention);
+  --color-amber-500: var(--fgColor-attention);
+  --color-amber-600: var(--fgColor-attention);
+  --color-amber-700: var(--fgColor-attention);
+  --color-amber-800: var(--fgColor-attention);
+  --color-amber-900: var(--fgColor-attention);
+
+  /* Danger (former red scale) -> GitHub danger tokens. */
+  --color-red-50: var(--bgColor-danger-muted);
+  --color-red-100: var(--bgColor-danger-muted);
+  --color-red-200: var(--borderColor-danger-muted);
+  --color-red-300: var(--borderColor-danger-muted);
+  --color-red-400: var(--fgColor-danger);
+  --color-red-500: var(--fgColor-danger);
+  --color-red-600: var(--fgColor-danger);
+  --color-red-700: var(--fgColor-danger);
+  --color-red-800: var(--fgColor-danger);
+  --color-red-900: var(--fgColor-danger);
+  --color-rose-700: var(--fgColor-danger);
+  --color-blue-50: var(--bgColor-accent-muted);
+  --color-blue-700: var(--fgColor-accent);
+
+  /* Neutral (former slate scale) -> GitHub neutral tokens. */
+  --color-slate-50: var(--bgColor-muted);
+  --color-slate-100: var(--bgColor-neutral-muted);
+  --color-slate-200: var(--borderColor-default);
+  --color-slate-300: var(--borderColor-emphasis);
+  --color-slate-400: var(--fgColor-disabled);
+  --color-slate-500: var(--fgColor-muted);
+  --color-slate-600: var(--fgColor-muted);
+  --color-slate-700: var(--fgColor-default);
+  --color-slate-800: var(--fgColor-default);
+  --color-slate-900: var(--fgColor-default);
+  --color-slate-950: var(--fgColor-default);
+
   --color-hh-brand: var(--hh-brand-indigo);
   --color-hh-deep: var(--hh-brand-deepIndigo);
   --color-hh-tint: var(--hh-brand-lightIndigo);
@@ -52,24 +94,25 @@
   :where(h1, h2, h3, h4) { font-family: var(--hh-font-heading); }
   button, input, select, textarea, table { font-family: var(--hh-font-body); }
   button:not(:disabled), a { @apply cursor-pointer; }
-  :focus-visible { @apply outline-2 outline-offset-4 outline-indigo-600; }
-  :where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--hh-brand-indigo); }
+  :focus-visible { outline: 2px solid var(--focus-outlineColor); outline-offset: 2px; }
+  :where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--fgColor-accent); }
 }
 
 @layer components {
-  .hh-logo { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; color: var(--hh-text-primary); font-family: var(--hh-font-heading); font-weight: 700; letter-spacing: -0.02em; line-height: 1; text-decoration: none; }
+  .hh-logo { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; color: var(--fgColor-default); font-family: var(--hh-font-heading); font-weight: 700; letter-spacing: -0.02em; line-height: 1; text-decoration: none; }
   .hh-logo-symbol { display: block; flex-shrink: 0; }
+  .hh-logo-accent { fill: var(--hh-brand-indigo); }
   .hh-logo-lockup .hh-logo-symbol { width: 24px; height: 24px; }
   .hh-logo-wordmark { font-size: 22px; white-space: nowrap; }
   .hh-logo-mark { min-width: 24px; line-height: 0; }
   .hh-logo-mark .hh-logo-symbol { width: 100%; height: auto; }
-  .hh-logo-on-dark { color: #FFFFFF; }
-  .hh-logo-on-dark .hh-logo-accent { fill: #6B7DFF; }
+  .hh-logo-on-dark { color: var(--fgColor-onEmphasis); }
+  .hh-logo-on-dark .hh-logo-accent { fill: var(--gh-logo-accent-on-dark); }
   .event-deadline time, .hd-milestone time, .sh-deadline time { font-family: var(--hh-font-mono); }
-  .hh-auth-shell { border-radius: var(--hh-radius-large); box-shadow: var(--hh-shadow-small); }
-  .hh-auth-brand { background: var(--hh-neutral-slate900); }
+  .hh-auth-shell { border: 1px solid var(--borderColor-default); border-radius: var(--hh-radius-large); background: var(--bgColor-default); box-shadow: var(--shadow-resting-small); }
+  .hh-auth-brand { background: var(--bgColor-muted); }
   .hh-button { border-radius: var(--hh-component-button-radius); min-height: var(--hh-component-button-minHeight); }
-  .hh-input { border-radius: var(--hh-component-input-radius); min-height: var(--hh-component-input-minHeight); background-color: var(--hh-surface-panel); }
+  .hh-input { border-radius: var(--hh-component-input-radius); min-height: var(--hh-component-input-minHeight); background-color: var(--bgColor-default); }
   .hh-card { border-radius: var(--hh-component-card-radius); border-color: var(--hh-border); background-color: var(--hh-surface-panel); }
   .hh-empty { padding: var(--hh-component-card-padding); }
   .hh-empty-title { font-family: var(--hh-font-heading); }
@@ -78,7 +121,7 @@
   .hh-rail-lockup { display: none; }
   .group:is(:hover, :focus-within) .hh-rail-lockup { display: inline-flex; }
   .group:is(:hover, :focus-within) .hh-rail-mark { display: none; }
-  .hh-navigation a[aria-current="page"] { box-shadow: inset 3px 0 var(--hh-brand-indigo); }
+  .hh-navigation a[aria-current="page"] { box-shadow: inset 3px 0 var(--underlineNav-borderColor-active); }
   .hh-page-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--hh-spacing-12); }
   .hh-page-header > div { min-width:0; max-width:100%; }
   .hh-page-header > div:first-child { flex:1 1 18rem; }
@@ -94,7 +137,7 @@
 
 /* Native modal owns focus containment and background exclusion. */
 .hh-mobile-drawer, .hh-modal-overlay { position:fixed; inset:0; margin:0; border:0; padding:0; width:100%; max-width:none; height:100dvh; max-height:none; background:transparent; color:inherit; }
-.hh-mobile-drawer::backdrop, .hh-modal-overlay::backdrop { background:rgb(15 23 42 / .35); }
+.hh-mobile-drawer::backdrop, .hh-modal-overlay::backdrop, .hh-backdrop::backdrop { background: color-mix(in srgb, var(--overlay-backdrop-bgColor) 50%, transparent); }
 .hh-modal-overlay { padding:var(--hh-spacing-16); }
 .hh-modal-overlay[open] { display:grid; place-items:center; }
 
@@ -103,13 +146,26 @@
 :is(input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="image"]):not([type="hidden"]), select, textarea):focus {
   outline: none !important;
   box-shadow: none !important;
-  border-color: var(--color-indigo-700) !important;
+  border-color: var(--focus-outlineColor) !important;
 }
 :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea)[aria-invalid="true"] {
-  border-color: var(--color-red-700) !important;
+  border-color: var(--borderColor-danger-emphasis) !important;
 }
 @media (forced-colors: active) {
   :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus {
     border-color: Highlight !important;
   }
 }
+
+/* Surfaces that used literal white stay on the GitHub canvas in dark mode.
+   Solid accent backgrounds use GitHub's emphasis (not foreground) token. */
+html[data-color-mode="dark"] .bg-white { background-color: var(--bgColor-default); }
+html[data-color-mode="dark"] .border-white { border-color: var(--bgColor-default); }
+html[data-color-mode="dark"] .hover\:bg-white:hover { background-color: var(--bgColor-muted); }
+html[data-color-mode="dark"] .ring-black\/5 { --tw-ring-color: var(--borderColor-muted); }
+html[data-color-mode="dark"] :is(.bg-indigo-600, .bg-indigo-700) { background-color: var(--bgColor-accent-emphasis); }
+html[data-color-mode="dark"] :is(.hover\:bg-indigo-700:hover, .hover\:bg-indigo-800:hover) { background-color: var(--bgColor-accent-emphasis-hover); }
+html[data-color-mode="dark"] :is(.bg-emerald-600, .bg-emerald-700) { background-color: var(--bgColor-success-emphasis); }
+html[data-color-mode="dark"] .bg-amber-700 { background-color: var(--bgColor-attention-emphasis); }
+html[data-color-mode="dark"] .bg-red-700 { background-color: var(--bgColor-danger-emphasis); }
+html[data-color-mode="dark"] .hover\:bg-red-800:hover { background-color: var(--bgColor-danger-emphasis-hover); }

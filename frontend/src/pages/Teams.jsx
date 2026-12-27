@@ -200,7 +200,7 @@ export default function Teams() {
                   type="button"
                   aria-label="Xóa cuộc thi đã chọn"
                   onClick={clearHackathon}
-                  className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"
                 >
                   ×
                 </button>

@@ -7,9 +7,22 @@
     <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%brand/favicon-32.png" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%brand/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%brand/apple-touch-icon.png" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0D1117" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="Hackahub — mọi hackathon trên một dòng." />
     <title>Hackahub — Mọi hackathon trên một dòng</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('hackahub-color-mode');
+          var mode = stored === 'light' || stored === 'dark'
+            ? stored
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.dataset.colorMode = mode;
+          document.documentElement.style.colorScheme = mode;
+        } catch (error) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

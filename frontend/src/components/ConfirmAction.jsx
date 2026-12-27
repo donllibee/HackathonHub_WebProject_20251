@@ -11,7 +11,7 @@ export function ConfirmDialog({ dialogRef, cancelRef, titleId, descriptionId, ti
   return <dialog ref={dialogRef} aria-modal="true" aria-labelledby={titleId} aria-describedby={descriptionId}
     aria-busy={busy || undefined} tabIndex={-1} onKeyDown={containDialogFocus}
     onCancel={event => { event.preventDefault(); onCancel(); }}
-    className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-md space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-xl backdrop:bg-slate-900/40">
+    className="hh-backdrop fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-md space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-xl">
     <header className="flex items-start gap-3">
       <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${danger ? 'bg-red-50 text-red-700' : 'bg-indigo-50 text-indigo-700'}`}><ManagementIcon name={icon} /></span>
       <h2 id={titleId} className="min-w-0 break-words pt-1.5 text-lg font-bold">{title}</h2>

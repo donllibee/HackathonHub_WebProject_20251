@@ -24,7 +24,7 @@ export default function HackathonEditor({ item, onSaved, onCancel }) {
       requestAnimationFrame(() => { if (previous?.isConnected) previous.focus(); });
     };
   }, []);
-  return <dialog ref={dialog} aria-labelledby={titleId} onCancel={event => { event.preventDefault(); if (!pending.current) onCancel(); }} className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-900/50">
+  return <dialog ref={dialog} aria-labelledby={titleId} onCancel={event => { event.preventDefault(); if (!pending.current) onCancel(); }} className="hh-backdrop fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl">
     <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-200 bg-white p-5 sm:px-6"><h2 id={titleId} className="text-xl font-bold">{item?._id ? 'Sửa Hackathon' : 'Thêm Hackathon'}</h2><Button variant="ghost" disabled={busy} aria-label="Đóng biểu mẫu" onClick={() => { if (!pending.current) onCancel(); }}>Đóng</Button></header>
     <HackathonForm modal item={item?._id ? item : null} onBusyChange={value => { pending.current = value; setBusy(value); }} onCancel={onCancel} onSaved={onSaved} />
   </dialog>;

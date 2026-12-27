@@ -1,25 +1,23 @@
 /*
- * Astroship starter theme layer for routes outside the Hackahub design screens
- * (Discover, Schedule, Teams). Visual reference:
- * https://www.tailawesome.com/resources/astroship-starter
- * https://github.com/surjithctly/astroship
- *
- * Astroship is intentionally monochrome and typography-led: oversized tight
- * Bricolage headings, white panels with cool-gray borders, black primary
- * actions, outlined secondary actions and square-ish radii. Everything here is
- * scoped to .astroship-scope so Hackahub screens keep their own tokens.
+ * Shared GitHub Primer color layer for routes outside the Hackahub shell
+ * (Discover, Schedule, Teams, detail/profile/security).
+ * Structure and typography stay as before; every color resolves to the
+ * GitHub light/dark tokens in brand-tokens.css.
  */
 .astroship-scope {
-  --astro-ink: #09090b;
-  --astro-muted: #475569;
-  --astro-subtle: #64748b;
-  --astro-border: #d8dee9;
-  --astro-border-strong: #09090b;
-  --astro-surface: #ffffff;
-  --astro-surface-muted: #f8fafc;
-  --astro-radius-sm: 0.25rem;
-  --astro-radius-md: 0.5rem;
-  color: var(--astro-ink);
+  --astro-ink: var(--fgColor-default);
+  --astro-muted: var(--fgColor-muted);
+  --astro-subtle: var(--fgColor-muted);
+  --astro-border: var(--borderColor-default);
+  --astro-border-strong: var(--borderColor-emphasis);
+  --astro-surface: var(--bgColor-default);
+  --astro-surface-muted: var(--bgColor-muted);
+  --astro-accent: var(--fgColor-accent);
+  --astro-emphasis-bg: var(--bgColor-emphasis);
+  --astro-emphasis-fg: var(--fgColor-onEmphasis);
+  --astro-radius-sm: 6px;
+  --astro-radius-md: 6px;
+  color: var(--fgColor-default);
 }
 
 .astroship-scope :where(h1, h2, h3, h4) {
@@ -37,7 +35,7 @@
 }
 
 .astroship-scope .hh-page-header > div:first-child > p:first-child {
-  color: var(--astro-ink);
+  color: var(--fgColor-muted);
   font-size: 0.75rem;
   letter-spacing: 0.14em;
 }
@@ -52,12 +50,12 @@
 .astroship-scope .hh-page-description {
   max-width: 48rem;
   margin-top: 1rem;
-  color: var(--astro-muted);
+  color: var(--fgColor-muted);
   font-size: 1.125rem;
   line-height: 1.65;
 }
 
-/* Panels and cards: cool-gray border, square-ish corners, no floating shadow. */
+/* Panels and cards: GitHub border-default, 6px radius, flat surface. */
 .astroship-scope :is(
   .hh-card,
   .profile-card,
@@ -75,14 +73,14 @@
   [class~="rounded-xl"][class~="border-hh-border"],
   [class~="rounded-2xl"][class~="border-hh-border"]
 ) {
-  border: 1px solid var(--astro-border);
+  border: 1px solid var(--borderColor-default);
   border-radius: var(--astro-radius-md);
-  background-color: var(--astro-surface);
+  background-color: var(--bgColor-default);
   box-shadow: none;
 }
 
 .astroship-scope :is(.sh-card:hover, .profile-entity:hover) {
-  border-color: var(--astro-ink);
+  border-color: var(--borderColor-emphasis);
   box-shadow: none;
 }
 
@@ -93,98 +91,75 @@
 
 .astroship-scope .hh-empty {
   border-style: solid;
-  background: var(--astro-surface-muted);
+  background: var(--bgColor-muted);
 }
 
 .astroship-scope .hh-filter-toolbar {
-  border: 1px solid var(--astro-border);
+  border: 1px solid var(--borderColor-default);
   border-radius: var(--astro-radius-md);
-  background: var(--astro-surface-muted);
+  background: var(--bgColor-muted);
 }
 
 .astroship-scope .hh-segments {
   gap: 0;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--astro-border);
+  border: 1px solid var(--borderColor-default);
   border-radius: var(--astro-radius-md);
-  background: var(--astro-surface);
+  background: var(--bgColor-default);
 }
 
 .astroship-scope .hh-segments > button {
   border-radius: 0;
-  color: var(--astro-muted);
+  color: var(--fgColor-muted);
 }
 
 .astroship-scope .hh-segments > button:hover {
-  background: var(--astro-surface-muted);
-  color: var(--astro-ink);
+  background: var(--bgColor-muted);
+  color: var(--fgColor-default);
 }
 
 .astroship-scope .hh-segments > button:is([aria-pressed="true"], [aria-selected="true"]) {
-  background: var(--astro-ink);
-  color: #fff;
+  background: var(--astro-emphasis-bg);
+  color: var(--astro-emphasis-fg);
   box-shadow: none;
 }
 
 .astroship-scope .hh-segments > button:is([aria-pressed="true"], [aria-selected="true"]) > span {
-  background: #27272a;
-  color: #fff;
+  background: var(--bgColor-neutral-muted);
+  color: var(--astro-emphasis-fg);
 }
 
-/* Astroship buttons: black fill or black 2px outline, small radius. */
 .astroship-scope .hh-button {
   border-radius: var(--astro-radius-sm);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-.astroship-scope .hh-button[class~="bg-hh-ink"] {
-  border: 2px solid transparent;
-  background: var(--astro-ink);
-  color: #fff;
-}
-
-.astroship-scope .hh-button[class~="bg-hh-ink"]:hover:not(:disabled) {
-  background: #1f2937;
-}
-
-.astroship-scope .hh-button[class~="border-slate-400"] {
-  border: 2px solid var(--astro-border-strong);
-  background: #fff;
-  color: var(--astro-ink);
-}
-
-.astroship-scope .hh-button[class~="border-slate-400"]:hover:not(:disabled) {
-  background: var(--astro-ink);
-  color: #fff;
-}
-
-/* Astroship form controls: 2px light border, black focus, soft gray halo. */
+/* Form controls: 1px GitHub control border, accent focus ring. */
 .astroship-scope .hh-input {
-  border: 2px solid #d1d5db;
-  border-radius: 0.375rem;
-  background: #fff;
-  color: var(--astro-ink);
+  border: 1px solid var(--control-borderColor-rest);
+  border-radius: var(--astro-radius-sm);
+  background: var(--bgColor-default);
+  color: var(--fgColor-default);
 }
 
 .astroship-scope .hh-input::placeholder {
-  color: #6b7280;
+  color: var(--control-fgColor-placeholder);
 }
 
 .astroship-scope .hh-input:focus {
-  border-color: var(--astro-border-strong) !important;
-  box-shadow: 0 0 0 4px #f3f4f6 !important;
+  border-color: var(--focus-outlineColor) !important;
+  box-shadow: 0 0 0 1px var(--focus-outlineColor) !important;
   outline: none !important;
 }
 
 .astroship-scope :where(input[type="checkbox"], input[type="radio"]) {
-  accent-color: var(--astro-ink);
+  accent-color: var(--fgColor-accent);
 }
 
 .astroship-scope :where(a.hh-link, .hh-link) {
-  color: var(--astro-ink);
-  text-decoration-color: currentColor;
+  color: var(--fgColor-accent);
 }
 
 .astroship-scope :is(table) {
@@ -192,36 +167,28 @@
 }
 
 .astroship-scope :is(thead) {
-  background: var(--astro-surface-muted);
+  background: var(--bgColor-muted);
 }
 
 .astroship-scope :is(tbody tr:hover) {
-  background: #fafafa;
+  background: var(--bgColor-muted);
 }
 
-/* Auth pages: light Astroship brand column instead of the dark Hackahub panel. */
+/* Auth pages: light GitHub sidebar column instead of a dark marketing panel. */
 .astroship-scope .hh-auth-shell {
-  border: 1px solid var(--astro-border);
+  border: 1px solid var(--borderColor-default);
   border-radius: var(--astro-radius-md);
-  box-shadow: none;
+  box-shadow: var(--shadow-floating-small);
 }
 
 .astroship-scope .hh-auth-brand {
-  border-right: 1px solid var(--astro-border);
-  background: var(--astro-surface-muted);
-  color: var(--astro-ink);
-}
-
-.astroship-scope .hh-auth-brand .hh-logo-on-dark {
-  color: var(--astro-ink);
-}
-
-.astroship-scope .hh-auth-brand .hh-logo-accent {
-  fill: var(--astro-ink);
+  border-right: 1px solid var(--borderColor-default);
+  background: var(--bgColor-muted);
+  color: var(--fgColor-default);
 }
 
 .astroship-scope .hh-auth-brand h2 {
-  color: var(--astro-ink);
+  color: var(--fgColor-default);
   font-size: clamp(2.25rem, 3.5vw, 2.75rem);
   font-weight: 700;
   line-height: 1.04;
@@ -229,21 +196,18 @@
 }
 
 .astroship-scope .hh-auth-brand h2 span {
-  color: var(--astro-ink);
+  color: var(--fgColor-accent);
   text-decoration: underline;
+  text-decoration-color: var(--underlineNav-borderColor-active);
   text-decoration-thickness: 4px;
   text-underline-offset: 6px;
 }
 
 .astroship-scope .hh-auth-brand p {
   max-width: 28rem;
-  color: var(--astro-muted);
+  color: var(--fgColor-muted);
   font-size: 1rem;
   line-height: 1.65;
-}
-
-.astroship-scope .hh-auth-brand img {
-  filter: grayscale(1);
 }
 
 .astroship-scope .hh-auth-shell #auth-title {
@@ -253,48 +217,47 @@
 }
 
 .astroship-scope .hh-auth-shell p.text-indigo-700 {
-  color: var(--astro-ink);
+  color: var(--fgColor-accent);
   letter-spacing: 0.12em;
 }
 
 /* Profile + security pages. */
 .astroship-scope .profile-cover {
-  border-bottom: 1px solid var(--astro-border);
-  background: var(--astro-surface-muted);
+  border-bottom: 1px solid var(--borderColor-default);
+  background: var(--bgColor-muted);
 }
 
 .astroship-scope .profile-cover span {
-  opacity: 0.08;
-  filter: grayscale(1);
+  display: none;
 }
 
 .astroship-scope .profile-eyebrow {
-  color: var(--astro-ink);
+  color: var(--fgColor-muted);
 }
 
 .astroship-scope .profile-header-actions {
-  border-top: 1px solid var(--astro-border);
-  background: var(--astro-surface-muted);
+  border-top: 1px solid var(--borderColor-muted);
+  background: var(--bgColor-muted);
 }
 
 .astroship-scope .profile-skill {
-  border: 1px solid var(--astro-border);
-  border-radius: var(--astro-radius-sm);
-  background: var(--astro-surface-muted);
-  color: var(--astro-ink);
+  border: 1px solid var(--bgColor-accent-muted);
+  border-radius: 9999px;
+  background: var(--bgColor-accent-muted);
+  color: var(--fgColor-accent);
 }
 
 .astroship-scope .profile-social:hover {
-  background: var(--astro-surface-muted);
+  background: var(--bgColor-muted);
 }
 
 .astroship-scope .profile-tabs {
   gap: 0;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--astro-border);
+  border: 1px solid var(--borderColor-default);
   border-radius: var(--astro-radius-md);
-  background: #fff;
+  background: var(--bgColor-default);
 }
 
 .astroship-scope .profile-tabs button {
@@ -302,19 +265,19 @@
 }
 
 .astroship-scope .profile-tabs button[aria-current] {
-  background: var(--astro-ink);
-  color: #fff;
-  box-shadow: none;
+  background: transparent;
+  color: var(--fgColor-default);
+  box-shadow: inset 0 -2px var(--underlineNav-borderColor-active);
 }
 
 .astroship-scope .profile-metric {
-  border: 1px solid var(--astro-border);
+  border: 1px solid var(--borderColor-default);
   border-radius: var(--astro-radius-md);
-  background: var(--astro-surface-muted);
+  background: var(--bgColor-muted);
 }
 
 .astroship-scope .profile-entity {
-  border-color: var(--astro-border);
+  border-color: var(--borderColor-default);
   border-radius: var(--astro-radius-md);
 }
 
@@ -323,38 +286,41 @@
 }
 
 .astroship-scope .security-setting-icon {
+  border: 1px solid var(--borderColor-muted);
   border-radius: 9999px;
-  background: var(--astro-ink);
-  color: #fff;
+  background: var(--bgColor-neutral-muted);
+  color: var(--fgColor-muted);
 }
 
-/* Onboarding stepper inherits the same monochrome progress language. */
+/* Onboarding stepper follows GitHub's completed-green / current-accent steps. */
 .astroship-scope .onboarding-step.is-complete,
 .astroship-scope .onboarding-step.is-active {
-  color: var(--astro-ink);
+  color: var(--fgColor-default);
 }
 
 .astroship-scope .onboarding-step.is-complete::after {
-  background: var(--astro-ink);
+  background: var(--fgColor-success);
 }
 
 .astroship-scope .onboarding-step.is-complete .onboarding-step-circle {
-  border-color: var(--astro-ink);
-  background: var(--astro-ink);
-  color: #fff;
+  border-color: var(--fgColor-success);
+  background: var(--fgColor-success);
+  color: var(--fgColor-onEmphasis);
 }
 
 .astroship-scope .onboarding-step.is-active .onboarding-step-circle {
-  border-color: var(--astro-ink);
-  background: var(--astro-surface-muted);
-  outline: 4px solid #e5e7eb;
+  border-color: var(--fgColor-accent);
+  background: var(--bgColor-accent-muted);
+  color: var(--fgColor-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--bgColor-accent-muted);
 }
 
-/* Saved / task detail pages: square icon tiles and black highlights. */
+/* Saved / task detail pages: neutral icon tiles, GitHub link accents. */
 .astroship-scope :is(.sh-metric-icon, .sh-event-icon, .hd-panel-icon) {
   border-radius: 9999px;
-  background: var(--astro-ink);
-  color: #fff;
+  background: var(--bgColor-neutral-muted);
+  color: var(--fgColor-muted);
 }
 
 .astroship-scope .sh-deadline {
@@ -362,15 +328,15 @@
 }
 
 .astroship-scope .sh-card-footer {
-  border-top-color: var(--astro-border);
+  border-top-color: var(--borderColor-muted);
 }
 
-/* Hackathon detail: Astroship hero and content cards. */
+/* Hackathon detail: GitHub bordered header card and content cards. */
 .astroship-scope .hd-header {
-  border: 1px solid var(--astro-border);
+  border: 1px solid var(--borderColor-default);
   border-radius: var(--astro-radius-md);
-  background: #fff;
-  color: var(--astro-ink);
+  background: var(--bgColor-default);
+  color: var(--fgColor-default);
   padding: 32px 32px 0;
 }
 
@@ -386,75 +352,75 @@
 .astroship-scope .hd-header .hd-organizer-label,
 .astroship-scope .hd-header .hd-stage,
 .astroship-scope .hd-header .hd-meta svg {
-  color: var(--astro-subtle);
+  color: var(--fgColor-muted);
 }
 
 .astroship-scope .hd-header .hd-organizer,
 .astroship-scope .hd-header .hd-meta,
 .astroship-scope .hd-header .hd-registration {
-  color: #334155;
+  color: var(--fgColor-default);
 }
 
 .astroship-scope .hd-header .hd-organizer-mark {
-  border: 1px solid var(--astro-border);
+  border: 1px solid var(--borderColor-default);
   border-radius: var(--astro-radius-sm);
-  background: var(--astro-surface-muted);
-  color: var(--astro-ink);
+  background: var(--bgColor-muted);
+  color: var(--fgColor-default);
 }
 
 .astroship-scope .hd-header-footer {
-  border-top-color: var(--astro-border);
+  border-top-color: var(--borderColor-muted);
 }
 
 .astroship-scope .hd-header .hd-format,
 .astroship-scope .hd-header .hd-stage {
-  border-left-color: var(--astro-border);
+  border-left-color: var(--borderColor-default);
 }
 
 .astroship-scope .hd-header .hd-registration.is-open i {
-  background: var(--astro-ink);
+  background: var(--fgColor-success);
 }
 
 .astroship-scope .hd-timeline-marker {
-  background: var(--astro-ink);
-  color: #fff;
+  background: var(--bgColor-accent-muted);
+  color: var(--fgColor-accent);
 }
 
 .astroship-scope .hd-timeline .is-elapsed .hd-timeline-marker {
-  background: #f1f5f9;
-  color: var(--astro-subtle);
+  background: var(--bgColor-neutral-muted);
+  color: var(--fgColor-muted);
 }
 
 .astroship-scope .hd-action-panel {
-  border: 1px solid var(--astro-border);
+  border: 1px solid var(--borderColor-default);
   border-radius: var(--astro-radius-md);
-  background: var(--astro-surface-muted);
+  background: var(--bgColor-muted);
 }
 
 .astroship-scope .hd-action-panel .hd-eyebrow {
-  color: var(--astro-ink);
+  color: var(--fgColor-muted);
 }
 
 .astroship-scope .hd-team-placeholder,
 .astroship-scope .hd-team-empty {
-  border: 1px solid var(--astro-border);
+  border: 1px solid var(--borderColor-default);
   border-radius: var(--astro-radius-md);
-  background: var(--astro-surface-muted);
+  background: var(--bgColor-muted);
 }
 
 .astroship-scope .hd-teams {
-  border-top-color: var(--astro-border);
+  border-top-color: var(--borderColor-muted);
 }
 
 .astroship-scope .hd-overview {
-  border-bottom-color: var(--astro-border);
+  border-bottom-color: var(--borderColor-muted);
 }
 
-/* Astroship feature list language: black circular icon bullets. */
+/* Feature list language: GitHub checked-checkbox accent bullets. */
 .astroship-scope dl[aria-label] > div span.inline-flex.rounded-lg {
   border-radius: 9999px;
-  background: var(--astro-ink);
-  color: #fff;
+  background: var(--fgColor-accent);
+  color: var(--fgColor-onEmphasis);
 }
 
 @media (max-width: 767px) {

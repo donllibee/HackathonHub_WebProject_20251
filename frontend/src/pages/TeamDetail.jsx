@@ -848,7 +848,7 @@ export default function TeamDetail() {
             aria-labelledby="member-action-title"
             onKeyDown={containDialogFocus}
             onCancel={event => { event.preventDefault(); closeMemberModal(); }}
-            className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl backdrop:bg-slate-900/40"
+            className="hh-backdrop m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md space-y-4 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 id="member-action-title" className="text-lg font-bold text-slate-900">

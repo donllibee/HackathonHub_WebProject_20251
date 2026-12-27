@@ -1,12 +1,13 @@
+// GitHub Primer base colors (blue/green/orange/red/pink/yellow/neutral).
 export const palette = {
-  indigo: { background: '#2F4BFF', foreground: '#FFFFFF', label: 'Chàm' },
-  blue: { background: '#2563EB', foreground: '#FFFFFF', label: 'Xanh dương' },
-  emerald: { background: '#059669', foreground: '#000000', label: 'Xanh ngọc' },
-  orange: { background: '#EA580C', foreground: '#000000', label: 'Cam' },
-  rose: { background: '#E11D48', foreground: '#FFFFFF', label: 'Hồng đỏ' },
-  violet: { background: '#7C3AED', foreground: '#FFFFFF', label: 'Tím' },
-  cyan: { background: '#0E7490', foreground: '#FFFFFF', label: 'Xanh lam' },
-  slate: { background: '#475569', foreground: '#FFFFFF', label: 'Xám' },
+  indigo: { background: '#0969da', foreground: '#ffffff', label: 'Xanh dương' },
+  blue: { background: '#1f6feb', foreground: '#ffffff', label: 'Xanh than' },
+  emerald: { background: '#1a7f37', foreground: '#ffffff', label: 'Xanh lá' },
+  orange: { background: '#bc4c00', foreground: '#ffffff', label: 'Cam' },
+  rose: { background: '#cf222e', foreground: '#ffffff', label: 'Đỏ' },
+  violet: { background: '#bf3989', foreground: '#ffffff', label: 'Hồng' },
+  cyan: { background: '#0d419d', foreground: '#ffffff', label: 'Xanh lam' },
+  slate: { background: '#59636e', foreground: '#ffffff', label: 'Xám' },
 };
 export function avatarColor(value) { return typeof value === 'string' && Object.hasOwn(palette, value) ? value : 'indigo'; }
 const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('vi', { granularity: 'grapheme' }) : null;
